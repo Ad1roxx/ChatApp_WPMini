@@ -201,3 +201,28 @@ test('the helpers', () => {
   assert.equal(restoredText('typed since', 'the refused text'), 'typed since', 'what was typed since is not overwritten');
   assert.equal(restoredText('', ''), '');
 });
+
+// The chat page's Back button follows `location.state.from` only if it is a plain path
+// inside the app (src/lib/backTo.js, BUILD_NOTES Entry 159). Here a page's history entry
+// carries a hostile `from`, as a crafted link could leave it, and Back is pressed.
+for (const [from, expected] of [
+  ['//evil.example/x', '/users'],
+  ['/\\evil.example', '/users'],
+  ['/mentorships', '/mentorships']
+]) {
+  test(`Back from a chat with from=${JSON.stringify(from)} goes to ${expected}`, async () => {
+    const { page, close } = await open(`/chat/${PEER}`);
+    // React Router keeps a location's state in history.state.usr: set it, then load the page again from it.
+    await page.evaluate((value) => {
+      window.history.replaceState({ usr: { from: value }, key: 'crafted', idx: 0 }, '', window.location.pathname);
+    }, from);
+    await page.reload();
+    await page.getByPlaceholder('Write a message…').waitFor();
+    await page.getByRole('button', { name: 'Go back' }).click();
+    await page.waitForURL((url) => url.pathname !== `/chat/${PEER}`);
+    const url = new URL(page.url());
+    assert.equal(url.host, `localhost:${PORT}`, 'Back left the app');
+    assert.equal(url.pathname, expected);
+    await close();
+  });
+}

@@ -323,6 +323,26 @@ def test_asked_to_stop_the_wrapper_ends_the_whole_command_before_freeing_the_loc
     first.communicate(timeout=40)
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="the command's processes are gathered in a Windows job")
+def test_end_command_returns_only_when_the_whole_command_has_gone(tmp_path):
+    # end_command's own promise, which the lock relies on: when it returns, nothing of the
+    # command is left running, its own subprocesses included. Checked at once, with no waiting.
+    pids = tmp_path / "pids.txt"
+    grandchild = "import time; time.sleep(120)"
+    code = (f"import os, subprocess, sys, time; g = subprocess.Popen([sys.executable, '-c', {grandchild!r}]); "
+            f"open({str(pids)!r}, 'w').write(f'{{os.getpid()}} {{g.pid}}'); time.sleep(120)")
+    child = subprocess.Popen([sys.executable, "-c", code])
+    assert si.tie_to_this_process(child)
+    end = time.time() + 20
+    while not (pids.exists() and len(pids.read_text().split()) == 2) and time.time() < end:
+        time.sleep(0.05)
+    real, grand = (int(x) for x in pids.read_text().split())
+    assert si.process_alive(real) and si.process_alive(grand)
+    si.end_command(child)
+    assert not si.process_alive(grand), "a process the command started was still running when end_command returned"
+    assert not si.process_alive(real), "the command was still running when end_command returned"
+
+
 def test_process_alive_is_true_for_this_process_and_false_for_one_that_ended():
     assert si.process_alive(os.getpid())
     p = subprocess.Popen([sys.executable, "-c", "pass"])
