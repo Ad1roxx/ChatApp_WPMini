@@ -62,7 +62,7 @@ async function open({ me, createdBy = mentor, members = [mentor, member, other],
   const page = await context.newPage();
   page.setDefaultTimeout(timeout);
   page.setDefaultNavigationTimeout(180000);
-  const seen = { posts: [], deletes: [], pageErrors: [] };
+  const seen = { posts: [], deletes: [], pageErrors: [], groupFetches: 0 };
   page.on('pageerror', (e) => seen.pageErrors.push(e.message));
 
   let current = { _id: GROUP, name: 'Study group', members, createdBy };
@@ -80,7 +80,7 @@ async function open({ me, createdBy = mentor, members = [mentor, member, other],
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     if (p.startsWith('/socket.io')) return route.abort();
     if (p === '/api/auth/login') return json(route, me);
-    if (p === '/api/groups') return json(route, [current]);
+    if (p === '/api/groups') { seen.groupFetches += 1; return json(route, [current]); }
     if (p === '/api/users') return json(route, everyone.filter((u) => u._id !== me._id));
     if (p === '/api/mentorships') return json(route, mentorships.filter((m) => m.status === url.searchParams.get('status')));
     if (p === '/api/assignments/counts') return json(route, {});
@@ -102,11 +102,16 @@ async function open({ me, createdBy = mentor, members = [mentor, member, other],
     return json(route, []);
   });
 
+  // Every socket the page has connected; the page may open more than one (a dev
+  // socket can be made twice), so an event goes to each.
+  const sockets = [];
+  let socketOpen;
+  const socketReady = new Promise((r) => { socketOpen = r; });
   await page.routeWebSocket(/stubbed\.invalid\/socket\.io/, (ws) => {
     ws.send('0{"sid":"engine-1","upgrades":[],"pingInterval":25000,"pingTimeout":20000,"maxPayload":1000000}');
     ws.onMessage((raw) => {
       const text = String(raw);
-      if (text.startsWith('40')) return ws.send('40{"sid":"socket-1"}');
+      if (text.startsWith('40')) { ws.send('40{"sid":"socket-1"}'); sockets.push(ws); return socketOpen(); }
       if (text === '2') return ws.send('3');
       return undefined;
     });
@@ -123,6 +128,14 @@ async function open({ me, createdBy = mentor, members = [mentor, member, other],
     removeButtons: panel.getByRole('button', { name: /^Remove / }),
     addButtons: panel.getByRole('button', { name: /^Add / }),
     names: async () => (await panel.locator('ul').first().locator('li').allTextContents()),
+    /** Somebody else changes the members; the server then tells the room, by id. */
+    changeElsewhere: async (nextMembers, groupId = GROUP) => {
+      current = { ...current, members: nextMembers };
+      await socketReady;
+      for (const ws of sockets) {
+        try { ws.send('42' + JSON.stringify(['group-members-changed', { groupId }])); } catch { /* closed */ }
+      }
+    },
     close: () => context.close()
   };
 }
@@ -240,5 +253,42 @@ test('a server refusal is shown in the server\'s words and the list is unchanged
   assert.deepEqual(seen.posts, [mentee._id]);
   assert.deepEqual(await names(), before);
   assert.equal(await panel.getByRole('button', { name: 'Add Tara Menon' }).count(), 1, 'still offered');
+  await close();
+});
+
+// Membership changed by someone else: the server tells the group's room only the
+// group id (server/routes/groups.js, membersChanged), and the page asks again.
+// The member list is the panel's first list; the Add list may name the same people.
+const panelHas = (name) =>
+  `document.querySelector('[aria-label="Group members"] ul')?.textContent.includes(${JSON.stringify(name)})`;
+
+for (const [who, me] of [['the creator', mentor], ['an admin', admin], ['another member', member]]) {
+  test(`${who}: an open page takes a change made elsewhere from the server, without a reload`, async () => {
+    const { page, names, seen, changeElsewhere, close } = await open({ me });
+    assert.equal((await names()).length, 3);
+    await page.waitForTimeout(300);
+    const fetchesBefore = seen.groupFetches;
+
+    await changeElsewhere([mentor, member, other, mentee]); // somebody added Tara
+    await page.waitForFunction(panelHas('Tara Menon'));
+    assert.equal((await names()).length, 4);
+
+    await changeElsewhere([mentor, other, mentee]); // somebody removed Rohan
+    await page.waitForFunction(`!(${panelHas('Rohan Kapoor')})`);
+    assert.equal((await names()).length, 3);
+    assert.ok(seen.groupFetches > fetchesBefore, 'the members came from the server');
+    assert.deepEqual([seen.posts, seen.deletes, seen.pageErrors], [[], [], []]);
+    await close();
+  });
+}
+
+test('a change to another group leaves this page alone', async () => {
+  const { page, names, seen, changeElsewhere, close } = await open({ me: mentor });
+  await page.waitForTimeout(300);
+  const fetchesBefore = seen.groupFetches;
+  await changeElsewhere([mentor], 'dddddddddddddddddddddddd');
+  await page.waitForTimeout(800);
+  assert.equal(seen.groupFetches, fetchesBefore, "no refetch for somebody else's group");
+  assert.equal((await names()).length, 3);
   await close();
 });

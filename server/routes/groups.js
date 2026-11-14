@@ -331,12 +331,27 @@ app.get('/api/groups/:groupId/messages', requireAuth, async (req, res) => {
 
 const GROUP_MEMBER_FIELDS = 'displayName photoURL role';
 
-/** After someone stops being a member: off the live room, read mark gone, and told. */
+/**
+ * Tell every page that has this group open that its members changed. Only the
+ * group's id goes out: each page asks for the group again over the authorized
+ * route, so nobody learns from the event anything they could not already read.
+ * It goes to the group's room, which only members and admins can join.
+ */
+function membersChanged(groupId) {
+  io.to(`group:${groupId}`).emit('group-members-changed', { groupId: String(groupId) });
+}
+
+/**
+ * After someone stops being a member: off the live room, read mark gone, told,
+ * and then the room told. The room is told only after they have been taken out
+ * of it, so the person who went hears 'group-removed' and nothing else.
+ */
 async function memberGone(groupId, userId) {
   dropFromRoom(io, onlineUsers, userId, groupId);
   // Their read mark feeds the "seen by" line under other people's messages.
   await GroupRead.deleteOne({ group: groupId, user: userId });
   emitToUser(userId, 'group-removed', { groupId: String(groupId) });
+  membersChanged(groupId);
 }
 
 /**
@@ -382,6 +397,7 @@ app.post('/api/groups/:groupId/members', requireAuth, async (req, res) => {
     ).populate('members', GROUP_MEMBER_FIELDS);
 
     emitToUser(userId, 'group-added', { groupId: String(group._id), groupName: group.name });
+    membersChanged(group._id);
     console.log(`➕ ${req.authUser.displayName} added someone to group ${group.name}`);
     res.json(group);
   } catch (err) {

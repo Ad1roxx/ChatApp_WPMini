@@ -218,7 +218,7 @@ export default function GroupChatPage() {
     };
 
     // Added to, or the membership changed, somewhere else: take the group as the server has it.
-    const handleGroupAdded = async () => {
+    const refetchGroup = async () => {
       try {
         const res = await authFetch('/api/groups');
         if (!res.ok) return;
@@ -228,8 +228,15 @@ export default function GroupChatPage() {
         console.error('Error refreshing group:', err);
       }
     };
+    // Somebody was added, removed or left. The event carries only the group id;
+    // the members come from the server, asked again.
+    const handleMembersChanged = (payload) => {
+      if (String(payload?.groupId) !== String(groupId)) return;
+      refetchGroup();
+    };
 
-    socket.on('group-added', handleGroupAdded);
+    socket.on('group-added', refetchGroup);
+    socket.on('group-members-changed', handleMembersChanged);
     socket.on('group-removed', handleRemoved);
     socket.on('group-receipt', handleReceipt);
     socket.on('new-group-message', handleNewMessage);
@@ -238,7 +245,8 @@ export default function GroupChatPage() {
 
     return () => {
       socket.emit('leave-group', groupId);
-      socket.off('group-added', handleGroupAdded);
+      socket.off('group-added', refetchGroup);
+      socket.off('group-members-changed', handleMembersChanged);
       socket.off('group-removed', handleRemoved);
       socket.off('group-receipt', handleReceipt);
       socket.off('new-group-message', handleNewMessage);

@@ -409,3 +409,82 @@ test('the creator, and admins, can remove a member', async (t) => {
     assert.equal((await members()).includes(USERS.mentor._id), true);
   });
 });
+
+// ---------------------------------------------------------------- telling open pages
+
+test('a membership change is told to everyone with the group open, by its id alone', async (t) => {
+  // Its own group, so the order of the tests above does not matter: made by the
+  // mentor with their mentee, the student; the admin adds student2.
+  const made = await api('/api/groups', {
+    as: USERS.mentor, method: 'POST', body: { name: 'Told group', memberIds: [USERS.student._id] }
+  });
+  const G2 = (await made.json())._id;
+  assert.equal((await api(`/api/groups/${G2}/members`, {
+    as: USERS.admin, method: 'POST', body: { userId: USERS.student2._id }
+  })).status, 200);
+
+  // What each socket hears about group membership, from here on.
+  const KINDS = ['group-added', 'group-removed', 'group-members-changed'];
+  const heard = new Map();
+  const open = async (user, joinRoom = true) => {
+    const socket = await online(user);
+    const got = [];
+    heard.set(socket, got);
+    socket.onAny((event, payload) => { if (KINDS.includes(event)) got.push([event, payload]); });
+    if (joinRoom) socket.emit('join-group', G2);
+    return socket;
+  };
+  const creator = await open(USERS.mentor);
+  const admin = await open(USERS.admin);       // not a member: admins may have any group open
+  const member = await open(USERS.student2);   // a member who did not make it
+  const student = await open(USERS.student);
+  const outsider = await open(MENTOR2, false); // not in the group, not in its room
+  await settle();
+  const clear = () => { for (const got of heard.values()) got.length = 0; };
+  const changed = [['group-members-changed', { groupId: G2 }]];
+
+  await t.test('an add reaches every open page, carrying only the group id; the person added is told they were', async () => {
+    clear();
+    assert.equal((await api(`/api/groups/${G2}/members`, {
+      as: USERS.admin, method: 'POST', body: { userId: MENTOR2._id }
+    })).status, 200);
+    await settle(700);
+    for (const [name, s] of [['creator', creator], ['admin', admin], ['member', member], ['student', student]]) {
+      assert.deepEqual(heard.get(s), changed, `the ${name}'s page`);
+    }
+    assert.deepEqual(heard.get(outsider), [['group-added', { groupId: G2, groupName: 'Told group' }]],
+      'someone without the group open hears only that they were added');
+    outsider.emit('join-group', G2);
+    await settle();
+  });
+
+  await t.test('a removal reaches every open page, and the removed person hears only group-removed', async () => {
+    clear();
+    assert.equal((await api(`/api/groups/${G2}/members/${USERS.student._id}`, { as: USERS.mentor, method: 'DELETE' })).status, 200);
+    await settle(700);
+    for (const [name, s] of [['creator', creator], ['admin', admin], ['member', member], ['newly added', outsider]]) {
+      assert.deepEqual(heard.get(s), changed, `the ${name}'s page`);
+    }
+    assert.deepEqual(heard.get(student), [['group-removed', { groupId: G2 }]]);
+  });
+
+  await t.test('leaving reaches every open page, and the one who left hears only group-removed', async () => {
+    clear();
+    assert.equal((await api(`/api/groups/${G2}/leave`, { as: USERS.student2, method: 'POST', body: {} })).status, 200);
+    await settle(700);
+    for (const [name, s] of [['creator', creator], ['admin', admin], ['newly added', outsider]]) {
+      assert.deepEqual(heard.get(s), changed, `the ${name}'s page`);
+    }
+    assert.deepEqual(heard.get(member), [['group-removed', { groupId: G2 }]]);
+    assert.deepEqual(heard.get(student), [], 'someone already out hears nothing more');
+  });
+
+  await t.test('a refused change tells nobody', async () => {
+    clear();
+    assert.equal((await api(`/api/groups/${G2}/members/${USERS.admin._id}`, { as: USERS.student2, method: 'DELETE' })).status, 403);
+    await settle(700);
+    for (const got of heard.values()) assert.deepEqual(got, []);
+  });
+
+  for (const s of heard.keys()) s.close();
+});
