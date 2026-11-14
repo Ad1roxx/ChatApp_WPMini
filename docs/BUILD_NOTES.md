@@ -8699,11 +8699,20 @@ Mutation checks, in the worktree: **20 of 21 caught** after two rounds. The firs
 
 **The chat Back link** (`src/lib/backTo.js`, the human's order after Entry 159). `location.state.from` is followed only when it is a string starting with a single `/`, whose second character is not `/` or `\`, with no `\` anywhere and no control character or space; anything else goes to `/users`. Tests: 17 values in `back-to-lib.test.mjs`, and, after a mutation check found that nothing showed the page used the helper, a browser test that gives the chat page's history entry a hostile `from` and presses Back: `//evil.example/x` and `/\evil.example` stay in the app at `/users`, `/mentorships` goes there. Mutation checks: 7 of 8; the one not caught is equivalent (a backslash second is refused by the "no backslash anywhere" rule too). Codex: nothing to act on. By the implementer.
 
+### Entry 162 — Groups: the members panel
+
+The routes for adding and removing members (Entry 159) had no screen. The group page gains a **Members** button that opens a panel listing everyone in the group, the creator marked. For an admin, or for the group's creator while still a member (`canManageGroup` in `src/lib/groups.js`, the same rule as `canManage` on the server), each member other than yourself has **Remove**, which asks first ("They will stop seeing this group and its messages at once."), and an **Add people** list. A mentor is offered only their own active mentees not already in the group; an admin, everyone not in it. For anyone else the controls are absent, not disabled. Every change goes to the existing routes, which decide it; the panel shows the server's own words when it refuses. No server code changed. By the implementer.
+
+Tests: `tests/frontend/group-members.test.mjs`, 7 in a real browser with the server stubbed: the creator's view and what it offers (not a pending student, not another mentor's mentee, not a member); Remove asks, Cancel sends nothing, Confirm sends one DELETE; Add sends one POST for that person; a member who did not make the group, and a mentor who is a member but not the creator, see no controls and send nothing; a non-member admin's view; a refusal shows its text and changes nothing. And `canManageGroup` and `addableToGroup` in `groups-lib.test.mjs`. Mutation checks, in the worktree: 13 of 13.
+
+Review: Codex found one thing, real and **left open for the human**: when someone else adds or removes a member, other people with the group open keep the old member list until they reload, because the server tells only the person added or removed. Not a security matter: every request is decided by the server, and a removed person's sockets leave the room at once. Fixing it needs a new server event to the group's room, outside "using the routes that already exist", so it is asked about rather than done. Open item.
+
 ---
 
 ### Open items / "later" list
 
-- **Groups: no screen yet for adding someone to an existing group or removing a member (Entry 159).** The routes exist and are tested.
+- ~~**Groups: no screen yet for adding or removing members (Entry 159)**~~ — built in Entry 162.
+- **For the human (Entry 162): an open group page does not hear of a membership change made by someone else** until it reloads. Needs a new server event to the group's room. Not a security matter.
 - ~~**`backTo` in the chat page (Entry 159)**~~ — done in Entry 161.
 - **S6 run 2 is being made again for both models (the human's ruling, Entry 160).** S8 v2b's run 2, which decides nothing, stays as committed with its note.
 - **Summary mode has never produced points (Entry 157):** the human's order of 13 November: label S1 and S2, commit a summary-content condition with N stated, then reuse S4's section-by-section approach with a split on cut-off.
