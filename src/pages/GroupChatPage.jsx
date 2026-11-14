@@ -28,6 +28,8 @@ import styles from './Chat.module.css';
 import { mayHaveEarlier, earlierPath, withEarlier, placeOf, restorePlace } from '../lib/history';
 import { useNotSent, restoredText } from '../lib/notSent';
 import { isGroupMember } from '../lib/groups';
+import Button from '../components/Button';
+import GroupMembers from '../components/GroupMembers';
 import groupStyles from './GroupChatPage.module.css';
 
 export default function GroupChatPage() {
@@ -42,6 +44,7 @@ export default function GroupChatPage() {
   const [reads, setReads] = useState({});
 
   const [group, setGroup] = useState(null);
+  const [membersOpen, setMembersOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [typingUsers, setTypingUsers] = useState({});  // senderId -> displayName
@@ -214,6 +217,19 @@ export default function GroupChatPage() {
       navigate('/groups');
     };
 
+    // Added to, or the membership changed, somewhere else: take the group as the server has it.
+    const handleGroupAdded = async () => {
+      try {
+        const res = await authFetch('/api/groups');
+        if (!res.ok) return;
+        const found = (await res.json()).find((g) => g._id === groupId);
+        if (found) setGroup(found);
+      } catch (err) {
+        console.error('Error refreshing group:', err);
+      }
+    };
+
+    socket.on('group-added', handleGroupAdded);
     socket.on('group-removed', handleRemoved);
     socket.on('group-receipt', handleReceipt);
     socket.on('new-group-message', handleNewMessage);
@@ -222,6 +238,7 @@ export default function GroupChatPage() {
 
     return () => {
       socket.emit('leave-group', groupId);
+      socket.off('group-added', handleGroupAdded);
       socket.off('group-removed', handleRemoved);
       socket.off('group-receipt', handleReceipt);
       socket.off('new-group-message', handleNewMessage);
@@ -332,6 +349,14 @@ export default function GroupChatPage() {
            already say. The name and the member count live in the bar itself,
            so repeating them here would print both twice. */
         <span className={groupStyles.members}>
+          <Button
+            size="sm"
+            variant="secondary"
+            aria-expanded={membersOpen}
+            onClick={() => setMembersOpen((open) => !open)}
+          >
+            Members
+          </Button>
           {group?.members?.slice(0, 5).map((m) => (
             <Avatar
               key={m._id || m}
@@ -347,6 +372,7 @@ export default function GroupChatPage() {
         </span>
       }
     >
+      {membersOpen && group && <GroupMembers group={group} onGroupChange={setGroup} />}
       <div className={styles.chat}>
         {/* Transcript */}
         <div className={styles.transcript} ref={transcriptRef}>
