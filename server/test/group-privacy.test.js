@@ -480,8 +480,10 @@ test('a membership change is told to everyone with the group open, by its id alo
   });
 
   await t.test('a refused change tells nobody', async () => {
+    // A member who did not make the group, so the refusal is the "may manage" one.
     clear();
-    assert.equal((await api(`/api/groups/${G2}/members/${USERS.admin._id}`, { as: USERS.student2, method: 'DELETE' })).status, 403);
+    assert.equal((await api(`/api/groups/${G2}/members/${USERS.mentor._id}`, { as: MENTOR2, method: 'DELETE' })).status, 403);
+    assert.equal((await api(`/api/groups/${G2}/members`, { as: MENTOR2, method: 'POST', body: { userId: USERS.student._id } })).status, 403);
     await settle(700);
     for (const got of heard.values()) assert.deepEqual(got, []);
   });
