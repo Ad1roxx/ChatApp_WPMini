@@ -8683,15 +8683,31 @@ The run 2s made by two copies, and the report computed from them, are set aside 
 
 **What should have been done:** a second copy of a script that writes a result file must not be able to start. A single-instance lock for every resume script, tested, comes before the rerun (next entry).
 
+### Entry 161 — One copy of a resume script at a time; the S8 harness reads only cases; the chat Back link
+
+**The lock** (`ai/eval/single_instance.py`, the human's order after Entry 160). Every resume script now starts under it, by a guard at its top that re-runs the script under the lock; a second start is refused, says who holds the lock, and exits 75 without running anything. The two resume scripts live in the repo now, `ai/eval/resume/s6_judge2_run2.sh` and `ai/eval/resume/s8_eval_runs.sh`, not in a session's scratch folder, and a test fails if a script there lacks the guard, does work before it, or shares a lock name with another.
+
+Built first by the implementer as a pid written to a file, judged stale when that pid was no longer running. **Replaced before review**, because that design has the very fault it is for: two starts that both find a leftover file can each judge it stale, delete it, and both go ahead, and its tests did not try it. It is now an operating-system lock on the file, held for the life of the process, which the system gives to exactly one process and frees however that process ends. The file still records the holder's pid, start time and command, for the refusal message and to say "stale lock ... taking it over" after a crash; it is emptied on release and never deleted. **The command dies with the lock**: on Windows it is put in a job the system ends when the lock holder ends, so killing the holder alone cannot leave the command running unlocked.
+
+Review: Codex found that on a request to stop, only the command's first process was ended, so a script's own subprocesses could outlive the lock (real: the whole command is now ended and waited for before the lock is given up). A test written for that found a second fault: on Windows the wrapper's wait could not be interrupted, so a request to stop was not heard at all until the command ended (fixed).
+
+Tests: 37, three runs in a row each time, among them six and twelve simultaneous starts with exactly one running, eight simultaneous starts over a stale lock three rounds running, a killed holder taking its command with it, and a guarded bash script refused on a second start. A rehearsal before the rerun: the S6 script started and held the lock while waiting, a second start was refused with exit 75, and killing the holder left no process behind.
+
+Mutation checks, in the worktree: **20 of 21 caught** after two rounds. The first round missed three; one was a gap now tested (`end_command` must return only when the whole command has gone), one is equivalent (no explicit release at the end of the command line: the process ends a moment later and the system frees the lock), and one is **not caught and not equivalent**: the wait for the job to be empty before the lock is freed. On this machine ending the job had finished by the time the command's own wait returned, in every run, so no test could see the difference. It stays, as a guard for when that is not so.
+
+**The S8 harness** (`ai/eval/s8_eval.py`, Entry 157's open item). A local run read its own tagged result file, `s8-x2b-local-run.json`, as a case and ended with `KeyError: 'id'`. Result files are now recognised by one pattern covering untagged and tagged names, and anything else in a cases folder must be a JSON object with a string `id`, or the run stops naming the file: a silent skip would hide a missing case. Tests: the Entry 157 situation, which fails on the old filter; every tagged form; a stray file; and the pattern matched against the names the harness itself writes. Mutation checks: 5 of 5. Codex: nothing to act on. By the implementer.
+
+**The chat Back link** (`src/lib/backTo.js`, the human's order after Entry 159). `location.state.from` is followed only when it is a string starting with a single `/`, whose second character is not `/` or `\`, with no `\` anywhere and no control character or space; anything else goes to `/users`. Tests: 17 values in `back-to-lib.test.mjs`, and, after a mutation check found that nothing showed the page used the helper, a browser test that gives the chat page's history entry a hostile `from` and presses Back: `//evil.example/x` and `/\evil.example` stay in the app at `/users`, `/mentorships` goes there. Mutation checks: 7 of 8; the one not caught is equivalent (a backslash second is refused by the "no backslash anywhere" rule too). Codex: nothing to act on. By the implementer.
+
 ---
 
 ### Open items / "later" list
 
 - **Groups: no screen yet for adding someone to an existing group or removing a member (Entry 159).** The routes exist and are tested.
-- **`backTo` in the chat page (Entry 159):** accept `location.state.from` only when it starts with a single `/`. Three lines; not asked for.
+- ~~**`backTo` in the chat page (Entry 159)**~~ — done in Entry 161.
 - **S6 run 2 is being made again for both models (the human's ruling, Entry 160).** S8 v2b's run 2, which decides nothing, stays as committed with its note.
 - **Summary mode has never produced points (Entry 157):** the human's order of 13 November: label S1 and S2, commit a summary-content condition with N stated, then reuse S4's section-by-section approach with a split on cut-off.
-- **`s8_eval.py --local` reads its own result files as cases (Entry 157):** ends with `KeyError: 'id'` after the two real cases.
+- ~~**`s8_eval.py --local` reads its own result files as cases (Entry 157)**~~ — fixed in Entry 161.
 - **Marks are almost never kept at extraction; weight is untested; the coverage report and export are in no saved run (Entry 157).**
 - **The user list and the group list are unpaginated (audit H8, Entry 154): deferred by the human, Entry 156.** A server cap needs paging or search in the two pages first, or it hides people past it.
 - ~~**The chat pages do not show the socket's `error` event (Entry 152)**~~ — done in Entry 156.
