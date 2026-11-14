@@ -354,6 +354,70 @@ def test_a_tagged_run_never_touches_the_scored_files():
 
 
 # --------------------------------------------------------------------------
+# Which files in a cases folder are cases (BUILD_NOTES Entry 157)
+# --------------------------------------------------------------------------
+def write_json(folder, name, obj):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_text(json.dumps(obj), encoding="utf-8")
+
+
+def local_folder(tmp_path, monkeypatch):
+    folder = tmp_path / "s8-local"
+    monkeypatch.setattr(ev, "LOCAL", folder)
+    write_json(folder, "R9-original.json", {"id": "R9-original"})
+    write_json(folder, "R8-original.json", {"id": "R8-original"})
+    return folder
+
+
+RESULT_SHAPED = {"R8-original": {"calls": 3, "result": {"verdicts": []}}}
+
+
+def test_result_files_of_every_run_are_not_loaded_as_cases(tmp_path, monkeypatch):
+    folder = local_folder(tmp_path, monkeypatch)
+    for name in ("s8-local-run.json", "s8-x2b-local-run.json", "s8-x2-local-run.json", "s8-v3.1-local-run.json"):
+        write_json(folder, name, RESULT_SHAPED)
+    assert [c["id"] for c in ev.load_cases(local=True)] == ["R8-original", "R9-original"]
+
+
+def test_a_tagged_result_beside_two_cases_does_not_end_the_run_with_a_key_error(tmp_path, monkeypatch):
+    folder = local_folder(tmp_path, monkeypatch)
+    write_json(folder, "s8-x2b-local-run.json", RESULT_SHAPED)
+    assert [c["id"] for c in ev.load_cases(local=True)] == ["R8-original", "R9-original"]
+
+
+@pytest.mark.parametrize("content", [{"title": "no id"}, {"id": 7}, ["R1"]])
+def test_a_stray_json_that_is_not_a_case_stops_the_run_naming_the_file(tmp_path, monkeypatch, content):
+    folder = local_folder(tmp_path, monkeypatch)
+    write_json(folder, "notes.json", content)
+    with pytest.raises(SystemExit, match="s8-local/notes.json is not a case"):
+        ev.load_cases(local=True)
+
+
+def test_the_cases_folder_of_the_set_gets_the_same_guard(tmp_path, monkeypatch):
+    monkeypatch.setattr(ev, "SET", tmp_path / "s8-set")
+    write_json(tmp_path / "s8-set" / "cases", "B1.json", {"id": "B1"})
+    write_json(tmp_path / "s8-set" / "cases", "stray.json", {"id": None})
+    with pytest.raises(SystemExit, match="stray.json is not a case"):
+        ev.load_cases()
+
+
+def test_a_file_that_only_mentions_local_run_in_its_name_is_still_a_case(tmp_path, monkeypatch):
+    folder = local_folder(tmp_path, monkeypatch)
+    write_json(folder, "Q-notes-local-run-copy.json", {"id": "N1"})
+    assert [c["id"] for c in ev.load_cases(local=True)] == ["N1", "R8-original", "R9-original"]
+
+
+@pytest.mark.parametrize("tag", [None, "x2b", "v3.1"])
+def test_the_result_file_pattern_matches_what_the_harness_writes(tag):
+    try:
+        ev.set_tag(tag or "")
+        written = ev.LOCAL_RUN.name
+    finally:
+        ev.set_tag("")
+    assert ev.RESULT_FILE.match(written)
+
+
+# --------------------------------------------------------------------------
 # Condition 6, amended for future runs: a pair with a failed call is not comparable (BUILD_NOTES Entry 146)
 # --------------------------------------------------------------------------
 def failed_verdict(k, why="provider: truncated"):

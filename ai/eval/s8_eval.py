@@ -45,6 +45,8 @@ LOCAL = HERE / "s8-local"
 LABELS = HERE / "s8-labels-claude.json"
 REPORT = HERE / "s8-report.txt"
 LOCAL_RUN = LOCAL / "s8-local-run.json"
+# The names of the harness's own result files, untagged and tagged (set_tag): never cases.
+RESULT_FILE = re.compile(r"^s8-(?:[A-Za-z0-9._-]+-)?local-run\.json$")
 N_RULE = 3
 TYPES = ["met", "partially_met", "not_found", "cant_assess"]
 WORDING = {"met": "Met", "partially_met": "Partially met", "not_found": "Not found in submission", "cant_assess": "Can't assess"}
@@ -107,8 +109,18 @@ def case_files(case: dict) -> tuple[list[dict] | None, list[dict]]:
 
 
 def load_cases(local: bool = False) -> list[dict]:
+    """The cases in a folder, in file-name order. A result file (RESULT_FILE) is never a case; any other
+    .json must be a JSON object with a string id, or the run stops (a skip would hide a missing case)."""
     folder = LOCAL if local else SET / "cases"
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json")) if not p.name.startswith("s8-local-run")]
+    cases = []
+    for p in sorted(folder.glob("*.json")):
+        if RESULT_FILE.match(p.name):
+            continue
+        case = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(case, dict) or not isinstance(case.get("id"), str):
+            raise SystemExit(f'eval/{folder.name}/{p.name} is not a case (no "id"): move it out of the folder')
+        cases.append(case)
+    return cases
 
 
 # --------------------------------------------------------------------------
