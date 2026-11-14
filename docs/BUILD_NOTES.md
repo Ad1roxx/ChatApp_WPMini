@@ -8707,12 +8707,20 @@ Tests: `tests/frontend/group-members.test.mjs`, 7 in a real browser with the ser
 
 Review: Codex found one thing, real and **left open for the human**: when someone else adds or removes a member, other people with the group open keep the old member list until they reload, because the server tells only the person added or removed. Not a security matter: every request is decided by the server, and a removed person's sockets leave the room at once. Fixing it needs a new server event to the group's room, outside "using the routes that already exist", so it is asked about rather than done. Open item.
 
+### Entry 163 — Groups: open pages hear of a membership change
+
+Entry 162's open item, the human's decision: after an add, a removal or a leave, the server tells the group's room `group-members-changed` with the group id and nothing else (`membersChanged` in `server/routes/groups.js`). Each open group page then asks for the group again over the existing authorized route (`GET /api/groups`), so the event itself tells nobody anything they could not already read. The room is the right audience: only members and admins can join it (Entry 159). On a removal or leave the room is told only after the person has been taken out of it (`memberGone`: out of the room, read mark gone, `group-removed` to them, then the room), so the person who went hears `group-removed` and nothing else. The person added is not yet in the room and hears `group-added`, as before. A refused change tells nobody. The page ignores the event for any other group.
+
+Tests: in `server/test/group-privacy.test.js`, one group with the creator, a non-member admin, another member and the student all with it open, and someone outside it: an add reaches all four with exactly `{ groupId }` and the person added hears only `group-added`; a removal reaches every open page and the removed person hears only `group-removed`; so does leaving; a refused removal and a refused add, by a member who may not manage the group, tell nobody. In `tests/frontend/group-members.test.mjs`, in a real browser: the open page of the creator, of an admin and of another member each shows a change made elsewhere (someone added, then someone removed) without a reload, the members coming from the server; an event for another group asks nothing. Mutation checks, in the worktree: **10 of 10 caught** after two rounds. The first round missed one: a refused removal that still told the room. The test's refusal came from someone who had already left the group, so it was refused before the "may manage" check where the mutant sat. It now uses a current member who did not make the group, for a removal and an add, and both mutants are caught.
+
+Review: Codex (`codex review --commit 94b5dfd`) found nothing to act on.
+
 ---
 
 ### Open items / "later" list
 
 - ~~**Groups: no screen yet for adding or removing members (Entry 159)**~~ — built in Entry 162.
-- **For the human (Entry 162): an open group page does not hear of a membership change made by someone else** until it reloads. Needs a new server event to the group's room. Not a security matter.
+- ~~**For the human (Entry 162): an open group page does not hear of a membership change made by someone else**~~ — done in Entry 163, the human's decision.
 - ~~**`backTo` in the chat page (Entry 159)**~~ — done in Entry 161.
 - **S6 run 2 is being made again for both models (the human's ruling, Entry 160).** S8 v2b's run 2, which decides nothing, stays as committed with its note.
 - **Summary mode has never produced points (Entry 157):** the human's order of 13 November: label S1 and S2, commit a summary-content condition with N stated, then reuse S4's section-by-section approach with a split on cut-off.
