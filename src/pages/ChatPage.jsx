@@ -27,6 +27,7 @@ import Avatar from '../components/Avatar';
 import Button from '../components/Button';
 import { mayHaveEarlier, earlierPath, withEarlier, placeOf, restorePlace } from '../lib/history';
 import { useNotSent, restoredText } from '../lib/notSent';
+import { safeBackTo } from '../lib/backTo';
 import { RoleBadge } from '../components/Badge';
 import { PageLoader } from '../components/Loading';
 import { SendIcon } from '../components/Icons';
@@ -45,9 +46,10 @@ export default function ChatPage() {
    * list. A chat is opened from several places, and always returning to
    * Messages meant walking back to the mentorship page through the sidebar
    * every time. Whoever navigates here says where from; a link straight to a
-   * chat carries no state, so it falls back to the list.
+   * chat carries no state, so it falls back to the list. A path is accepted
+   * only if it starts with a single `/` (BUILD_NOTES Entry 159).
    */
-  const backTo = location.state?.from || '/users';
+  const backTo = safeBackTo(location.state?.from);
 
   // State
   const [messages, setMessages] = useState([]);
