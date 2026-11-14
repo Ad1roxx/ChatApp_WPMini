@@ -216,6 +216,7 @@ if sys.platform == "win32":
     _k32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
     _k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
     _k32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    _k32.QueryInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD, wintypes.LPVOID]
 
     def _query(pid: int) -> tuple[bool, float | None]:
         """(alive, creation time in epoch seconds or None)."""
@@ -249,6 +250,19 @@ if sys.platform == "win32":
                     ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
                     ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
 
+    class _Accounting(ctypes.Structure):
+        _fields_ = [("TotalUserTime", ctypes.c_int64), ("TotalKernelTime", ctypes.c_int64),
+                    ("ThisPeriodTotalUserTime", ctypes.c_int64), ("ThisPeriodTotalKernelTime", ctypes.c_int64),
+                    ("TotalPageFaultCount", wintypes.DWORD), ("TotalProcesses", wintypes.DWORD),
+                    ("ActiveProcesses", wintypes.DWORD), ("TotalTerminatedProcesses", wintypes.DWORD)]
+
+    def _job_running() -> int | None:
+        """How many processes are still running in the job, or None if it cannot be asked."""
+        info = _Accounting()
+        if not _k32.QueryInformationJobObject(_job, 1, ctypes.byref(info), ctypes.sizeof(info), None):  # 1: accounting
+            return None
+        return info.ActiveProcesses
+
     _job = None  # kept for the life of this process: the system ends the job when this handle closes
 
     def tie_to_this_process(child: subprocess.Popen) -> bool:
@@ -270,6 +284,11 @@ if sys.platform == "win32":
         """End the command and everything it started, and wait for it, before the lock is given up."""
         if _job is not None:
             _k32.TerminateJobObject(_job, 1)
+            # Ending a job is asked for, not finished, when the call returns. Wait until nothing in it
+            # is running, so that the lock is free only once the whole command has gone.
+            end = time.monotonic() + 15
+            while (_job_running() or 0) > 0 and time.monotonic() < end:
+                time.sleep(0.02)
         elif child.poll() is None:
             child.kill()
         child.wait()

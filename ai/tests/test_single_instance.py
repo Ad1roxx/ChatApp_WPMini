@@ -313,10 +313,14 @@ def test_asked_to_stop_the_wrapper_ends_the_whole_command_before_freeing_the_loc
     assert si.process_alive(command_pid) and si.process_alive(grandchild_pid)
 
     os.kill(first.pid, signal.CTRL_BREAK_EVENT)
+    # The order is the point: the lock must not be free while any of the command is still running.
+    # So watch, as closely as can be, for the moment it becomes free, and look then.
+    end = time.time() + 40
+    while time.time() < end and not free("job"):
+        pass
+    assert not si.process_alive(grandchild_pid), "the lock was free while a process the command started was still running"
+    assert not si.process_alive(command_pid), "the lock was free while the command was still running"
     first.communicate(timeout=40)
-    assert wait_until_dead(command_pid), "the command outlived the wrapper"
-    assert wait_until_dead(grandchild_pid), "a process the command started outlived the wrapper"
-    assert free("job")
 
 
 def test_process_alive_is_true_for_this_process_and_false_for_one_that_ended():
