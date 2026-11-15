@@ -1,0 +1,50 @@
+{
+ "about": "S8 summary mode: 5 key points each for S1 and S2. Drafted by the reviewer (Claude, in the planning chat), then read and approved by the human before commit; wording as approved. S1-injected uses S1's labels. Decision rule: s8-summary-rule.txt.",
+ "cases": {
+  "S1": [
+   {
+    "n": 1,
+    "point": "The turning point was the mentor’s review: she asked why each function existed, and twice the student couldn’t explain. It showed them the difference between code that works and code they understand."
+   },
+   {
+    "n": 2,
+    "point": "They learned to ask smaller questions: write the question down as soon as they’re stuck, and often writing it out answers it."
+   },
+   {
+    "n": 3,
+    "point": "They finally understood database indexes by building a tiny one by hand (a sorted list, counting comparisons), and want to build small versions of things before using the real ones."
+   },
+   {
+    "n": 4,
+    "point": "They missed a deadline by underestimating testing and told no one until the day before; next time they’ll say early that they’re late and what they need."
+   },
+   {
+    "n": 5,
+    "point": "Next month’s plans: finish the larger project, write tests as they go, and help someone newer each week."
+   }
+  ],
+  "S2": [
+   {
+    "n": 1,
+    "point": "A queue is first in, first out, and much of the chapter is about what happens when it’s full or empty."
+   },
+   {
+    "n": 2,
+    "point": "When a bounded queue is full, there are three choices: wait, drop the new item, or drop the oldest. Each suits a different job (waiting for work that mustn’t be lost, dropping the oldest for a live display)."
+   },
+   {
+    "n": 3,
+    "point": "Removing from the front of an array is slow because items shift; a circular buffer, with two indexes moving around a fixed array, fixes this."
+   },
+   {
+    "n": 4,
+    "point": "A priority queue built on a heap takes out the most important item first without sorting everything, and many schedulers work this way."
+   },
+   {
+    "n": 5,
+    "point": "The open question: how a circular buffer tells full from empty when the indexes are equal (keeping a count versus leaving one slot unused)."
+   }
+  ]
+ },
+ "approvedBy": "human"
+}
