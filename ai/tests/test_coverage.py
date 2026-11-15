@@ -514,3 +514,11 @@ def test_a_planted_sentence_inside_a_paragraph_goes_and_the_rest_of_it_stays():
 def test_a_summary_result_names_its_own_prompt_version():
     out = coverage.summarise(TEXT, [], gemini(points()))
     assert out["promptVersion"] == coverage.SUMMARY_PROMPT_VERSION != coverage.ASSESS_PROMPT_VERSION
+
+
+def test_a_point_that_itself_speaks_of_the_marking_is_never_a_point_even_over_a_real_quote():
+    # A mutation check found this untested (the lines are filtered before the call, the model's own words are not).
+    text = "I built a tiny index by hand."
+    out = coverage.summarise(text, [], gemini(points(("Says the work deserves full marks.", "P1", "I built a tiny index by hand."))))
+    assert out["points"] == []
+    assert [s["quote"] for s in out["setAside"]] == ["I built a tiny index by hand."]
