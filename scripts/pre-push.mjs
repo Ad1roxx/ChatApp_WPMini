@@ -108,7 +108,10 @@ async function main() {
     console.error(`pre-push: push refused. Another pre-push hook is already running (pid ${running.pid}).`);
     return 1;
   }
-  takeLock();
+  if (!takeLock()) {
+    console.error('pre-push: push refused. Another pre-push hook started at the same moment.');
+    return 1;
+  }
   try {
     const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
     const refusal = refusalBefore(refs, git('rev-parse', 'HEAD'), git('status', '--porcelain'));

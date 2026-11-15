@@ -24,8 +24,15 @@ export function lockPath() {
   return process.env.PUSH_LOCK_FILE || path.join(ROOT, '.git', 'pre-push.running');
 }
 
+/** Claims the lock exclusively: false when a file is already there (two hooks starting at once). */
 export function takeLock(pid = process.pid) {
-  writeFileSync(lockPath(), JSON.stringify({ pid, started: Date.now() }));
+  try {
+    writeFileSync(lockPath(), JSON.stringify({ pid, started: Date.now() }), { flag: 'wx' });
+    return true;
+  } catch (err) {
+    if (err.code === 'EEXIST') return false;
+    throw err;
+  }
 }
 
 export function releaseLock(pid = process.pid) {
@@ -88,7 +95,7 @@ function branchOk(bare) {
 /** Why a Claude Code tool call must wait, or null. `input` is a PreToolUse payload. */
 export function claudeDecision(input, lock) {
   if (!lock) return null;
-  const reason = `The pre-push hook (pid ${lock.pid}) is running its suites; edits and commits wait until it finishes. Read-only commands are allowed.`;
+  const reason = `The pre-push hook (pid ${lock.pid}) is running its suites; edits and commits wait until it finishes. Read-only commands are allowed. If no push is running, remove ${lockPath()}.`;
   const tool = input?.tool_name;
   const args = input?.tool_input || {};
   if (EDIT_TOOLS.has(tool)) {
@@ -105,7 +112,7 @@ function cli(mode) {
   if (mode === '--refuse-commit') {
     const lock = liveLock();
     if (!lock) return 0;
-    console.error(`The pre-push hook (pid ${lock.pid}) is running its suites; commits wait until it finishes.`);
+    console.error(`The pre-push hook (pid ${lock.pid}) is running its suites; commits wait until it finishes. If no push is running, remove ${lockPath()}.`);
     return 1;
   }
   if (mode === '--claude-hook') {

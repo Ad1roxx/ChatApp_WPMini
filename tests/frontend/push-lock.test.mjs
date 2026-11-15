@@ -34,6 +34,13 @@ test('a lock held by this process is live', () => {
   assert.equal(liveLock(), null);
 });
 
+test('the lock is claimed exclusively: a second claim fails and leaves the first', () => {
+  assert.equal(takeLock(), true);
+  assert.equal(takeLock(process.pid + 1), false);
+  assert.equal(JSON.parse(readFileSync(FILE, 'utf8')).pid, process.pid);
+  clear();
+});
+
 test('a lock whose process has exited is stale and removed', async () => {
   const child = spawn(process.execPath, ['-e', '']);
   await new Promise((resolve) => child.on('exit', resolve));
