@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit while the pre-push hook is running its suites. See scripts/push-lock.mjs.
+exec node "$(git rev-parse --show-toplevel)/scripts/push-lock.mjs" --refuse-commit

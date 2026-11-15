@@ -21,6 +21,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { privateRefusal } from './check-private.mjs';
+import { liveLock, releaseLock, takeLock } from './push-lock.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SUITE_LIMIT_MS = 15 * 60 * 1000;
@@ -102,26 +103,36 @@ export async function runGate(suites = SUITES, env = suiteEnv(), log = console.l
 async function main() {
   const refs = readFileSync(0, 'utf8');
   if (nothingToTest(refs)) return 0;
-  const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
-  const refusal = refusalBefore(refs, git('rev-parse', 'HEAD'), git('status', '--porcelain'));
-  if (refusal) {
-    console.error(`pre-push: push refused. ${refusal}`);
+  const running = liveLock();
+  if (running) {
+    console.error(`pre-push: push refused. Another pre-push hook is already running (pid ${running.pid}).`);
     return 1;
   }
-  // Before the suites: every commit being pushed, not just the tree they test.
-  const leak = privateRefusal(refs, ROOT);
-  if (leak) {
-    console.error(`pre-push: push refused. ${leak}`);
-    return 1;
+  takeLock();
+  try {
+    const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+    const refusal = refusalBefore(refs, git('rev-parse', 'HEAD'), git('status', '--porcelain'));
+    if (refusal) {
+      console.error(`pre-push: push refused. ${refusal}`);
+      return 1;
+    }
+    // Before the suites: every commit being pushed, not just the tree they test.
+    const leak = privateRefusal(refs, ROOT);
+    if (leak) {
+      console.error(`pre-push: push refused. ${leak}`);
+      return 1;
+    }
+    console.log('pre-push: no private details in the commits being pushed.');
+    const failed = (await runGate()).filter((r) => !r.passed).map((r) => r.name);
+    if (failed.length) {
+      console.error(`pre-push: push refused. Failed: ${failed.join(', ')}.`);
+      return 1;
+    }
+    console.log('pre-push: every suite and the key scan passed.');
+    return 0;
+  } finally {
+    releaseLock();
   }
-  console.log('pre-push: no private details in the commits being pushed.');
-  const failed = (await runGate()).filter((r) => !r.passed).map((r) => r.name);
-  if (failed.length) {
-    console.error(`pre-push: push refused. Failed: ${failed.join(', ')}.`);
-    return 1;
-  }
-  console.log('pre-push: every suite and the key scan passed.');
-  return 0;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
