@@ -94,10 +94,15 @@ async function open({ features, startPath }) {
     if (p === '/api/auth/login') return json(route, mentorUser);
     if (p === '/api/features') {
       if (features === 'error') return json(route, { error: 'boom' }, 500);
-      return json(route, { rubricCoverage: features === 'on' });
+      // 'slow': on, but only after a wait, so the page is seen while it does not yet know.
+      if (features === 'slow') {
+        seen.featuresAsked = true;
+        await new Promise((resolve) => { seen.answerFeatures = resolve; });
+      }
+      return json(route, { rubricCoverage: features === 'on' || features === 'slow' });
     }
     if (isS8(method, p)) {
-      if (features !== 'on') return json(route, { error: 'Rubric coverage is turned off on this server' }, 404);
+      if (features !== 'on' && features !== 'slow') return json(route, { error: 'Rubric coverage is turned off on this server' }, 404);
       if (/\/criteria$/.test(p)) return json(route, { sets: [] });
       return json(route, { reports: [] });
     }
@@ -165,6 +170,19 @@ for (const features of ['off', 'error']) {
     await t.close();
   });
 }
+
+test('until the server answers, S8 is hidden and nothing calls it; then it shows', async () => {
+  const t = await open({ features: 'slow', startPath: `/mentorships/${MID}` });
+  const { page, seen } = t;
+  await page.getByRole('heading', { name: 'Assignments' }).waitFor();
+  await page.waitForTimeout(1000);
+  assert.ok(seen.featuresAsked && seen.answerFeatures, 'the answer is still held back');
+  assert.equal(await page.getByRole('heading', { name: 'Coverage reports' }).count(), 0, 'hidden while not known');
+  assert.deepEqual(s8Requests(seen), [], 'no S8 call while not known');
+  seen.answerFeatures();
+  await page.getByRole('heading', { name: 'Coverage reports' }).waitFor();
+  await t.close();
+});
 
 test('features on: both sections render, each marked Experimental', async () => {
   const t = await open({ features: 'on', startPath: `/mentorships/${MID}` });

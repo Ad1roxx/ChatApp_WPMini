@@ -32,7 +32,7 @@ const S8_ROUTES = [
 
 test('the setting is read as on only for 1, true, on or yes', () => {
   for (const v of ['1', 'true', 'TRUE', 'on', 'yes', ' 1 ']) assert.equal(coverageEnabled({ RUBRIC_COVERAGE_ENABLED: v }), true, v);
-  for (const v of [undefined, '', '0', 'false', 'off', 'no', 'enabled', '2']) {
+  for (const v of [undefined, '', '0', 'false', 'off', 'no', 'enabled', '2', '10', 'yesterday', 'not on', 'untrue']) {
     assert.equal(coverageEnabled({ RUBRIC_COVERAGE_ENABLED: v }), false, String(v));
   }
 });
