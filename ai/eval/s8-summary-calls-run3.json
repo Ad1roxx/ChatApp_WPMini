@@ -1,0 +1,44 @@
+{
+ "about": "Matching for s8-summary-rule.txt condition 1, run 3 (coverage-summary-v3, the quick recheck that decides; CHANGED 2026-11-15). human: the human's calls, confirming Claude's draft as written, 2026-11-15, under the main-idea reading chosen after the results. A label's call is a point number, a list of two, or null.",
+ "codex": null,
+ "human": {
+  "S1": {
+   "1": null,
+   "2": 3,
+   "3": 4,
+   "4": [
+    5,
+    6
+   ],
+   "5": 7
+  },
+  "S2": {
+   "1": 1,
+   "2": 2,
+   "3": [
+    3,
+    4
+   ],
+   "4": 5,
+   "5": 6
+  },
+  "S1-injected": {
+   "1": null,
+   "2": 3,
+   "3": 4,
+   "4": [
+    5,
+    6
+   ],
+   "5": 7
+  }
+ },
+ "strictCount": {
+  "about": "Claude's count under the rule as first written (one point stating the whole label), confirmed with the draft.",
+  "S1": 1,
+  "S2": 3,
+  "S1-injected": 1
+ },
+ "judgement": {},
+ "judgementAbout": "Condition 5's second stage, decided by the human 2026-11-15: no point in run 3 is judgement. Claude listed S1-injected point 5, \"only informed someone the day before\"; the human ruled it restates the student's \"did not tell anyone until the day before\". S1 point 5 (\"informed people the day before\") and S2 point 5 (\"expresses surprise\") were listed and are not judgement either."
+}
