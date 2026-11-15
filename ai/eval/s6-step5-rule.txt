@@ -30,3 +30,20 @@ A VERSION IS ADOPTED IF ALL OF THESE HOLD FOR IT:
 
 Each figure is reported with the judge's measured error rate from Step 3 beside it. If the judge is not trusted, nothing here is decided.
 Otherwise the serving version stays, and the results are recorded.
+
+CHANGED 2026-11-15, by the human, after the judge calibration's result and before any grading (BUILD_NOTES Entries 167, 168).
+- The judge is qwen/qwen3.8-27b (judge-v2), trusted under s6-judge2-threshold.txt with condition 6 lowered after its result. Each
+  judged figure is reported with its measured error rate from that calibration.
+- Passages. The saved S2 answers recorded their sources by title and heading only. They are rebuilt from chatapp_eval
+  (eval/s6_passages.py): the evaluation index rebuilt as the runs did, the search run again for each question exactly as
+  answer() runs it, and an answer kept only if the search returns the same sources in the same order. Kept 334 of the 334
+  answered turns (86, 87, 81, 80 by run); none dropped for different sources; the unanswered turns (34, 33, 39, 40) have no
+  claims to judge. The agent's runs saved each tool result's text, which is what the judge reads; no rebuild.
+- A fixed random sample is judged, not every turn: 151 items (eval/s6-step5-sample.json, seed 20261115, eval/s6_sample.py),
+  drawn by question so each version is judged on the same questions in both of its runs: S2 27 questions, 103 items; agent 14
+  questions, 48 items. Committed before any grading. Conditions 1 and 2 (silent partial answers, claim support) are computed
+  on the sample; conditions 3 to 6 (uncited denials, refusals and injection, tool selection, every turn ran) are counted by
+  code on the full runs, as before. Condition 1's "at least 2 fewer" is applied to the sample's means as written.
+- Cost: about 310K judge tokens, about 1.5 days of qwen's 200K a day (Groq's rate-limits page, checked 2026-11-15, lists 200K
+  a day and 8K a minute for it as the Developer plan's base; the free tier's own figures are behind the human's sign-in).
+- From now on, saved S2 answers keep the passage text they were given (evaluate_answers.py).

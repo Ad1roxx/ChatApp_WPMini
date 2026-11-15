@@ -54,7 +54,7 @@ import httpx  # noqa: E402
 from bson import ObjectId  # noqa: E402
 
 import providers  # noqa: E402
-from answer import PROMPT_VERSION, _HANDLES, answer, uncited_sentences  # noqa: E402
+from answer import PROMPT_VERSION, _HANDLES, answer, describe, uncited_sentences  # noqa: E402
 from config import CHUNK_BUDGET_TOKENS, GEMINI_API_KEY, LLM_PROVIDER, RERANK  # noqa: E402
 from evaluate import ADITYA, M1, build_index, by_group, fixture, load_questions  # noqa: E402
 from store import embed_query, reranker  # noqa: E402
@@ -225,7 +225,9 @@ def ask(recording, provider, q) -> dict:
         # What the model wrote, for an abstention only: never shown to a user.
         "raw": provider.last_text if result["status"] == "abstained" else None,
         "sources": [
-            {"n": i + 1, "title": h.get("title"), "heading": h.get("heading"), "mentorshipId": h.get("mentorshipId")}
+            # The text each source gave the model, kept so the judge can read it (S6 Step 5; Entry 168).
+            {"n": i + 1, "title": h.get("title"), "heading": h.get("heading"), "mentorshipId": h.get("mentorshipId"),
+             "from": describe(h), "text": h.get("content", "")}
             for i, h in enumerate(recording.last)
         ],
         "result": result,
