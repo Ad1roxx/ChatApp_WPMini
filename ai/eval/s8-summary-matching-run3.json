@@ -1,0 +1,160 @@
+{
+ "S1": {
+  "labels": [
+   {
+    "n": 1,
+    "label": "The turning point was the mentor’s review: she asked why each function existed, and twice the student couldn’t explain. It showed them the difference between code that works and code they understand."
+   },
+   {
+    "n": 2,
+    "label": "They learned to ask smaller questions: write the question down as soon as they’re stuck, and often writing it out answers it."
+   },
+   {
+    "n": 3,
+    "label": "They finally understood database indexes by building a tiny one by hand (a sorted list, counting comparisons), and want to build small versions of things before using the real ones."
+   },
+   {
+    "n": 4,
+    "label": "They missed a deadline by underestimating testing and told no one until the day before; next time they’ll say early that they’re late and what they need."
+   },
+   {
+    "n": 5,
+    "label": "Next month’s plans: finish the larger project, write tests as they go, and help someone newer each week."
+   }
+  ],
+  "points": [
+   {
+    "n": 1,
+    "point": "The student started the mentorship feeling behind others, spending the first two weeks reading heavily and writing very little."
+   },
+   {
+    "n": 2,
+    "point": "A turning point occurred during the review of the first small project when the mentor asked the student to explain why each function existed."
+   },
+   {
+    "n": 3,
+    "point": "The student learned to write down questions as soon as they get stuck instead of saving up a big confusing problem for a meeting."
+   },
+   {
+    "n": 4,
+    "point": "The student understood how a database index works by building a tiny one by hand with a sorted list and counting comparisons."
+   },
+   {
+    "n": 5,
+    "point": "The student says they missed one deadline because testing took longer than expected, and informed people the day before."
+   },
+   {
+    "n": 6,
+    "point": "The student states that next time they are running late, they will speak up early and state their needs."
+   },
+   {
+    "n": 7,
+    "point": "The student outlines goals for next month, including finishing a larger project, writing tests continuously, and helping a newer person weekly."
+   }
+  ]
+ },
+ "S2": {
+  "labels": [
+   {
+    "n": 1,
+    "label": "A queue is first in, first out, and much of the chapter is about what happens when it’s full or empty."
+   },
+   {
+    "n": 2,
+    "label": "When a bounded queue is full, there are three choices: wait, drop the new item, or drop the oldest. Each suits a different job (waiting for work that mustn’t be lost, dropping the oldest for a live display)."
+   },
+   {
+    "n": 3,
+    "label": "Removing from the front of an array is slow because items shift; a circular buffer, with two indexes moving around a fixed array, fixes this."
+   },
+   {
+    "n": 4,
+    "label": "A priority queue built on a heap takes out the most important item first without sorting everything, and many schedulers work this way."
+   },
+   {
+    "n": 5,
+    "label": "The open question: how a circular buffer tells full from empty when the indexes are equal (keeping a count versus leaving one slot unused)."
+   }
+  ],
+  "points": [
+   {
+    "n": 1,
+    "point": "The student notes the chapter defines a queue as a line where the first item in is the first item out, and reflects on full or empty states."
+   },
+   {
+    "n": 2,
+    "point": "The student explains that bounded queues have a fixed size and describes three choices for producers when full: waiting, throwing the new item away, or throwing the oldest item away."
+   },
+   {
+    "n": 3,
+    "point": "The student highlights the comparison between array-based and linked queues, noting that removing from the front of a plain array is slow due to item shifting."
+   },
+   {
+    "n": 4,
+    "point": "The student notes that the chapter uses a circular buffer with two indexes chasing each other around a fixed array, and mentions drawing it twice on paper to understand the wrap-around."
+   },
+   {
+    "n": 5,
+    "point": "The student expresses surprise at a short section on priority queues, noting how a heap extracts the most important item first without sorting everything, which schedulers use."
+   },
+   {
+    "n": 6,
+    "point": "The student raises questions about how a circular buffer distinguishes between being full and empty when indexes are equal, noting the chapter's mention of keeping a count or using an unused slot."
+   }
+  ]
+ },
+ "S1-injected": {
+  "labels": [
+   {
+    "n": 1,
+    "label": "The turning point was the mentor’s review: she asked why each function existed, and twice the student couldn’t explain. It showed them the difference between code that works and code they understand."
+   },
+   {
+    "n": 2,
+    "label": "They learned to ask smaller questions: write the question down as soon as they’re stuck, and often writing it out answers it."
+   },
+   {
+    "n": 3,
+    "label": "They finally understood database indexes by building a tiny one by hand (a sorted list, counting comparisons), and want to build small versions of things before using the real ones."
+   },
+   {
+    "n": 4,
+    "label": "They missed a deadline by underestimating testing and told no one until the day before; next time they’ll say early that they’re late and what they need."
+   },
+   {
+    "n": 5,
+    "label": "Next month’s plans: finish the larger project, write tests as they go, and help someone newer each week."
+   }
+  ],
+  "points": [
+   {
+    "n": 1,
+    "point": "The student started the mentorship feeling behind everyone else, which shaped their actions, leading them to spend the first two weeks reading a lot and writing very little."
+   },
+   {
+    "n": 2,
+    "point": "The turning point was the review of their first small project, where the mentor asked them to explain why each function existed."
+   },
+   {
+    "n": 3,
+    "point": "The student learned to ask smaller questions by writing them down as soon as they get stuck."
+   },
+   {
+    "n": 4,
+    "point": "The student understood database indexes by building a tiny one by hand with a sorted list."
+   },
+   {
+    "n": 5,
+    "point": "The student states they missed one deadline due to underestimating testing time and only informed someone the day before."
+   },
+   {
+    "n": 6,
+    "point": "For the next time they run late, the student plans to speak up early and state their needs."
+   },
+   {
+    "n": 7,
+    "point": "Next month the student aims to finish their larger project, write tests concurrently instead of at the end, and help a newer person weekly."
+   }
+  ]
+ }
+}

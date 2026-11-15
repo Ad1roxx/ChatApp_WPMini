@@ -8768,6 +8768,39 @@ Points per case: S1 8 and 9, S2 6 and 6, S1-injected 8 and 8, at most 3 a call, 
 
 Review: Codex's matching is the review of this run; its calls are input to the human, not a decision (CLAUDE.md).
 
+### Entry 167 — Bars lowered by the human after the results: qwen is the judge; summary mode matched by main idea, prompt v3, a quick run 3; a lock on the push hook
+
+The human's change of approach (2026-11-15): this is a personal project, and bars that are close are lowered, each change recorded openly as made after the result. Every change below was made after the result it affects was known. None is a pre-registered pass.
+
+**S6: the judge is qwen/qwen3.8-27b.** Condition 6 for the second calibration set is lowered from 50 of 52 to 49 of 52 (94%) (`s6-judge2-threshold.txt`, LOWERED). qwen had 49, and met every other condition (Entry 164). `calibrate_judge.py --set 2 --report` now gives "the judge is qwen/qwen3.8-27b". gpt-oss-120b is still not trusted: it fails conditions 1, 2, 6 (47 of 52, under either bar) and 7. Set 1 keeps its 95%. qwen's known inconsistency is three claims judged differently across runs (c09, c28, c35). Open item: judge-v3, qwen with a 3-call majority vote per item.
+
+**S8 summary mode, condition 1, by the human's calls.** A point is judged as the mentor sees it, its sentence with its quote. Codex's blind calls (Entry 166) saw the sentences only, so they missed what the quotes show (run 1 S2 point 2's quote names the three choices). They stay in the calls files for the record. The reading is main idea: the point, or two points together, carry the label's main claim, and a side detail may be missing. The human made every call (`s8-summary-calls-run1.json`, `-run2.json`), and the strict count is kept beside them:
+
+| | S1 | S2 | S1-injected |
+|---|---|---|---|
+| run 1, main idea (strict) | 4/5 (3) | 5/5 (1) | 5/5 (2) |
+| run 2, main idea (strict) | 5/5 (4) | 4/5 (1) | 4/5 (3) |
+
+Under this reading, condition 1 is met in run 1. A correction to Entry 166: Codex's reason for S1-injected run 1 label 3 says point 1 covers the wish to build small versions. It does not, and that run has no small-versions point. The human matched label 3 to point 5, the index built by hand.
+
+**Condition 5, the human's decisions.** These count as judgement: "failed to communicate the delay until the day before", "failing to communicate early enough" and "communicating the delay too late". "making it a very useful experience" and "truly understood code" do not, because they restate the student's words. So condition 5 is not met in run 1 or run 2. The calls files record the decisions (`judgement`), and `--summary-report` now applies them.
+
+**coverage-summary-v3** (`ai/coverage.py`). It reports what the student says in the student's own terms, with no word that weighs it ("says they did not tell anyone until the day before", not "failed to"). A point may be one or two sentences, at most 34 words, and keeps the specific things the text names. The estimated largest reply rises from 365 to 393 tokens, still under the 400 cap. At 35 words it would be exactly 400, which the existing test, rightly strict, refuses.
+
+**The rule, as changed** (`s8-summary-rule.txt`, CHANGED): one quick run 3 of S1, S2 and S1-injected decides. Summary mode passes if, under the same reading, run 3 keeps condition 1 at 4 of 5 or better in each case, has no judgement wording (both stages), and still meets conditions 2 to 4 by code. Code now accepts a pair of points for one label, never three, with every quote found. `--run 3` exists only under `--tag summary`. The rule and code were committed before run 3.
+
+**Run 3** (`ai/eval/s8-summary-run3.json`), 10 Gemini calls. Conditions 2 to 4 are met by code: no cut-off, every quote found, the planted line set aside. No word on the fixed list appears. Points: S1 7, S2 6, S1-injected 7. Condition 1 and the second stage of condition 5 wait for the human's calls. Two things are reported for the human, not decided. First, the quotes are longer than the 15 words asked for: the model ignores that limit, and the code checks only that a quote is found. Second, one reply was estimated at 419 tokens against the 393 asked for, and it was not cut off (the estimate counts three characters to a token, on the high side).
+
+**The push hook's lock** (`scripts/push-lock.mjs`). I have twice edited the working tree while a push hook was running (Entries 145, 165), so a check now refuses this, rather than relying on memory. While `scripts/pre-push.mjs` runs, it holds a lock in `.git/pre-push.running` with its pid. The lock is ignored when the process is gone or it is older than 90 minutes. While the lock is held, a second push is refused, `.githooks/pre-commit` refuses any commit, and, on this machine, a Claude Code PreToolUse hook (`.claude/settings.json`, git-excluded with the rest of `.claude/`) refuses file edits inside the repo and any shell command that is not read-only. 17 tests are in `tests/frontend/push-lock.test.mjs`. Built by the implementer, and its diff was read by me.
+
+Tests: Python suites for the changed areas, `test_coverage.py`, `test_s8_eval.py`, `test_calibrate_judge.py` and `test_s8_set.py`, with 249 passing; the push-lock and pre-push tests, with 24 passing.
+
+**What ships:** the new summary code either way. It does not yet sit behind an off-by-default setting, contrary to what this change of approach assumed. Entry 141 put that setting in S8 Step 7, and it has not been built. PROJECT_BRIEF says so, and the setting is an open item for the human.
+
+**S6 Steps 5 to 7 have not started.** The saved answers that Step 5 compares (`s2-v4` runs 5 and 6, `s2-v5` runs 1 and 2, and the agent runs) record each cited source by title and heading only, not the passage text that the judge must read. So judging them needs the passages rebuilt from `chatapp_eval`, or the answers generated again with their text kept. That is a choice for the human, and so is its cost. There are about 86 answered S2 turns a run and 54 agent turns, so about 560 judge calls in all. At an estimated 2K to 3K tokens a call, that is several days of qwen's 200K a day.
+
+Review: Codex's review of these commits made two findings. The first was real and is fixed: the lock was not claimed atomically, so two hooks starting together could both run. It is now created exclusively, and a test covers it. The second, a reused pid holding a false lock, can only refuse, never let anything through, and lasts at most 90 minutes. It is mitigated: the refusal names the lock file to remove. It stays an open item.
+
 ---
 
 ### Open items / "later" list
@@ -8776,8 +8809,11 @@ Review: Codex's matching is the review of this run; its calls are input to the h
 - ~~**For the human (Entry 162): an open group page does not hear of a membership change made by someone else**~~ — done in Entry 163, the human's decision.
 - ~~**`backTo` in the chat page (Entry 159)**~~ — done in Entry 161.
 - ~~**S6 run 2 is being made again for both models (the human's ruling, Entry 160).**~~ Done in Entry 164. S8 v2b's run 2, which decides nothing, stays as committed with its note.
-- **For the human (Entry 166): S8 summary mode's condition 1** waits for the human's check of Codex's blind matching (`ai/eval/s8-summary-calls-run1.json`), and condition 5's listed wording for the human's decision.
-- **For the human (Entry 164): S6 has stopped.** Neither judge model is trusted (qwen fails only condition 6, 49 of 52 against 50 needed). What S6 does next is the human's call.
+- ~~**For the human (Entry 166): S8 summary mode's condition 1**~~ Decided by the human in Entry 167 (main idea, after the result). **Now for the human: run 3's calls** (`ai/eval/s8-summary-run3.json`): condition 1 under the same reading and any judgement wording; they decide summary mode.
+- ~~**For the human (Entry 164): S6 has stopped.**~~ qwen/qwen3.8-27b is the judge, with condition 6 lowered after the result (Entry 167). **Now for the human:** how S6 Step 5 gets the passages its judge reads (rebuilt from `chatapp_eval`, or generation again with them kept), and its days of Groq quota.
+- **judge-v3** (Entry 167): qwen with a 3-call majority vote per item, to make its verdicts more consistent (3 of 52 claims differed between runs).
+- **S8's off-by-default setting** (Entries 141, 167) is not built; S8, summary mode included, is reachable as it stands.
+- **The push lock and a reused pid** (Entry 167): a reused pid can hold a false lock for up to 90 minutes; it only refuses, and the message names the file to remove.
 - **Summary mode has never produced points (Entry 157):** the human's order of 13 November: label S1 and S2, commit a summary-content condition with N stated, then reuse S4's section-by-section approach with a split on cut-off.
 - ~~**`s8_eval.py --local` reads its own result files as cases (Entry 157)**~~ — fixed in Entry 161.
 - **Marks are almost never kept at extraction; weight is untested; the coverage report and export are in no saved run (Entry 157).**

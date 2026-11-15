@@ -65,5 +65,5 @@ changes made after the result was known, recorded as such; they are not pre-regi
   specific things the text names. Then one quick run (run 3) of S1, S2 and S1-injected, not two.
 - THE DECISION, now: summary mode passes if run 3 keeps condition 1 at 4 of 5 or better in each case under the same reading (the
   human's calls), with no judgement wording (condition 5, both stages), and conditions 2 to 4 still met by code.
-- What ships either way: the new summary code (the old code returned nothing), inside S8, which stays off by default.
-  PROJECT_BRIEF says plainly where summary mode stands.
+- What ships either way: the new summary code (the old code returned nothing), inside S8, which is meant to ship
+  behind an off-by-default setting (Entry 141; not built yet, Entry 167). PROJECT_BRIEF says plainly where summary mode stands.
