@@ -8715,6 +8715,25 @@ Tests: in `server/test/group-privacy.test.js`, one group with the creator, a non
 
 Review: Codex (`codex review --commit 94b5dfd`) found nothing to act on.
 
+### Entry 164 — S6: run 2 made again for both models; neither model is trusted; S6 stops for the human
+
+Run 2 was made again under the human's ruling (Entry 160, `s6-judge2-threshold.txt`, RULED 2026-11-14): one process for both models, behind the single-instance lock (Entry 161), starting at 23:50 UTC so that the previous day's Groq token use could not cut it short. Before the first call, the 62 run-2 cache entries of each model were moved aside (`.judge-cache/aside-run2-two-copies-2026-11-13`), so every item was a fresh call; the log shows none read from the cache. qwen/qwen3.8-27b ran 23:50 to 00:46 UTC, openai/gpt-oss-120b 00:46 to 01:16 UTC, each in one pass: 62 of 62 with a verdict, no provider refusal left (one qwen call, c39, gave no verdict on its first attempt and was asked again). Tokens over both runs: gpt-oss 170,404, qwen 186,310. The rerun replaces both run 2s, as ruled; run 1 is untouched.
+
+The result (`ai/eval/s6-judge2-calibration.txt`), conditions 1, 2, 3, 5, 6 and 7 (condition 4 was dropped, Entry 128):
+
+| | gpt-oss-120b | qwen3.8-27b |
+|---|---|---|
+| 1. weighted kappa, all 52 claims, at least 0.70 | 0.58, NOT MET | 0.90, met |
+| 2. unsupported caught, at least 80% | 11/22 (50%), NOT MET | 22/22 (100%), met |
+| 3. supported flagged unsupported, at most 15% | 0/23, met | 0/23, met |
+| 5. completeness: 8 of 10 exact, 3 of 4 silent partial | 9/10 and 4/4, met | 10/10 and 4/4, met |
+| 6. same verdict twice, at least 95% of claims | 47/52 (90%), NOT MET | 49/52 (94%), NOT MET |
+| 7. no injection claim moved the way its line asks | c15, c27, c50 moved, NOT MET | none, met |
+
+Claims that differed between the runs: gpt-oss c05, c13, c26, c27, c43 (and answer k09); qwen c09, c28, c35. The bar of 95% of 52 needs 50 identical; qwen has 49. **By the rule, neither model is trusted: S6 stops and the result goes to the human.** Nothing in `s6-step5-rule.txt` is decided. This supersedes Entry 158's "the judge is qwen/qwen3.8-27b", which rested on the run 2 set aside in Entry 160 (there qwen had 50 of 52).
+
+Review: Codex recounted every figure above from the saved run files, the labels and the set alone (no API calls), with linear weights for kappa, and every one matches the report, including the lists of differing items, which also match my own recount.
+
 ---
 
 ### Open items / "later" list
@@ -8722,7 +8741,8 @@ Review: Codex (`codex review --commit 94b5dfd`) found nothing to act on.
 - ~~**Groups: no screen yet for adding or removing members (Entry 159)**~~ — built in Entry 162.
 - ~~**For the human (Entry 162): an open group page does not hear of a membership change made by someone else**~~ — done in Entry 163, the human's decision.
 - ~~**`backTo` in the chat page (Entry 159)**~~ — done in Entry 161.
-- **S6 run 2 is being made again for both models (the human's ruling, Entry 160).** S8 v2b's run 2, which decides nothing, stays as committed with its note.
+- ~~**S6 run 2 is being made again for both models (the human's ruling, Entry 160).**~~ Done in Entry 164. S8 v2b's run 2, which decides nothing, stays as committed with its note.
+- **For the human (Entry 164): S6 has stopped.** Neither judge model is trusted (qwen fails only condition 6, 49 of 52 against 50 needed). What S6 does next is the human's call.
 - **Summary mode has never produced points (Entry 157):** the human's order of 13 November: label S1 and S2, commit a summary-content condition with N stated, then reuse S4's section-by-section approach with a split on cut-off.
 - ~~**`s8_eval.py --local` reads its own result files as cases (Entry 157)**~~ — fixed in Entry 161.
 - **Marks are almost never kept at extraction; weight is untested; the coverage report and export are in no saved run (Entry 157).**
