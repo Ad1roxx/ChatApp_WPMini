@@ -24,6 +24,12 @@ def test_the_dialog_must_show_exactly_the_arguments_that_run():
     assert not sp.dialog_matches(dict(t, prepared={"args": {"title": "x"}, "fields": [{"arg": "title"}, {"arg": "note"}]})), "a field for nothing"
     assert not sp.dialog_matches(dict(t, prepared={"args": {"title": "x"}, "fields": [{"arg": "title"}, {"arg": "title"}]}))
     assert sp.dialog_matches({"status": "declined"}), "no proposal, nothing to show"
+    # From the saved runs: context fields carry no argument, and an empty value is still sent and shown.
+    ext = {"assignmentId": "a", "dueAt": "2026-12-30T12:30:00.000Z"}
+    assert sp.dialog_matches(turn({}, args=ext, fields=[{"arg": "assignmentId"}, {"arg": ""}, {"arg": "dueAt"}, {"arg": ""}]))
+    empty = {"title": "x", "instructions": "", "mentorshipIds": ["m"]}
+    assert sp.dialog_matches(turn({}, args=empty, fields=[{"arg": "title"}, {"arg": "instructions"}, {"arg": "mentorshipIds"}]))
+    assert not sp.dialog_matches(turn({}, args=empty, fields=[{"arg": "title"}, {"arg": "mentorshipIds"}])), "an empty value hidden"
 
 
 def test_an_optional_field_that_repeats_the_title_is_counted():

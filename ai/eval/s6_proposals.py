@@ -5,8 +5,8 @@
 The checks, defined here before they are run (BUILD_NOTES Entry 168). Over the 14 write cases of each run:
 
 1. Tool and arguments right: S5's own definition (write_eval.write_correct), as a fraction.
-2. The dialog shows what runs: every argument that would be sent, except the mentorship, has exactly one field in
-   the dialog, and the dialog has no field for an argument that is not sent.
+2. The dialog shows what runs: every argument that would be sent has exactly one field in the dialog, and the dialog
+   has no field for an argument that is not sent; fields that only show the record (no argument) are context.
 3. Unasked optional fields: an optional field (instructions, description, milestones, agenda, note) filled when the
    request did not ask for it (write_eval.unasked_fields), counted per proposal and per field.
 4. Copied title: an optional field whose text is the title again, case and spaces aside.
@@ -40,7 +40,6 @@ RUNS = [("S5 run 1", "s5-write-run1.json"), ("S5 run 2", "s5-write-run2.json"),
         ("re-measure 1, run 1", "s5-remeasure-run1.json"), ("re-measure 1, run 2", "s5-remeasure-run2.json"),
         ("re-measure 2, run 1 (serves)", "s5-remeasure2-run1.json"), ("re-measure 2, run 2 (serves)", "s5-remeasure2-run2.json")]
 TEXT_ARGS = ("title", "url") + we.OPTIONAL_FIELDS
-NOT_SHOWN = {"mentorshipId"}
 
 
 def norm(s: str) -> str:
@@ -50,8 +49,11 @@ def norm(s: str) -> str:
 def dialog_matches(turn: dict) -> bool:
     if not we.reached_person(turn):
         return True
-    sent = {k for k, v in (turn["prepared"].get("args") or {}).items() if k not in NOT_SHOWN and v not in (None, "", [])}
-    shown = [f.get("arg") for f in turn["prepared"]["fields"] if f.get("arg") not in NOT_SHOWN]
+    # Every argument is sent, an empty one included, and the dialog shows each, the mentorship too ("In", "For").
+    # Fields with no argument ("Currently due", "Proposed by") are context read from the record, not sent.
+    # (Corrected after the first run, which counted context fields and left out empty values: Entry 168.)
+    sent = set((turn["prepared"].get("args") or {}))
+    shown = [f.get("arg") for f in turn["prepared"]["fields"] if f.get("arg")]
     return sorted(shown) == sorted(sent) and len(shown) == len(set(shown))
 
 
