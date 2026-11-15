@@ -670,7 +670,7 @@ def report() -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", type=int, choices=(1, 2))
+    ap.add_argument("--run", type=int, choices=(1, 2, 3), help="3: the summary quick recheck only (--tag summary)")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--local", action="store_true", help="the human's original PDFs (git-excluded), reported apart")
     ap.add_argument("--tag", default="", help="a version's own run files, e.g. x2")
@@ -686,6 +686,8 @@ if __name__ == "__main__":
         report()
     elif a.local:
         run(0, local=True)
+    elif a.run == 3 and a.tag != "summary":
+        ap.error("--run 3 is the summary quick recheck (s8-summary-rule.txt, CHANGED 2026-11-15): use --tag summary")
     elif a.run:
         run(a.run, only=tuple(x for x in a.only.split(",") if x))
     else:
