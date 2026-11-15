@@ -103,6 +103,7 @@ async function open({ user, startPath, world }) {
     seen.requests.push({ method, path: p, body: method === 'GET' ? null : request.postDataJSON() });
 
     if (p === '/api/auth/login') return json(route, user);
+    if (p === '/api/features') return json(route, { rubricCoverage: true });
     if (p === '/api/mentorships') return json(route, [mentorship]);
     if (p === `/api/mentorships/${MID}/assignments`) {
       return json(route, [{

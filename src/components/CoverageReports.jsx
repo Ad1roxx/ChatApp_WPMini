@@ -25,6 +25,7 @@ import {
   isDirty,
   removeItem
 } from '../lib/coverageReport';
+import ExperimentalBadge from './ExperimentalBadge';
 import styles from './CoverageReports.module.css';
 
 const MODES = [
@@ -427,6 +428,7 @@ export default function CoverageReports({ mentorshipId }) {
     <Card
       title="Coverage reports"
       subtitle="Draft a report on a student's work, check it, and export it."
+      actions={<ExperimentalBadge />}
     >
       <div className={styles.form}>
         <h3 className={styles.blockTitle}>Draft a report</h3>

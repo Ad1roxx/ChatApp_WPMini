@@ -56,7 +56,7 @@ test.before(async () => {
   await new Promise((r) => stub.listen(0, '127.0.0.1', r));
   stubPort = stub.address().port;
   server = await start({
-    extraEnv: { AI_SERVICE_URL: `http://127.0.0.1:${stubPort}`, AI_SERVICE_SECRET: SECRET }
+    extraEnv: { RUBRIC_COVERAGE_ENABLED: '1', AI_SERVICE_URL: `http://127.0.0.1:${stubPort}`, AI_SERVICE_SECRET: SECRET }
   });
 });
 

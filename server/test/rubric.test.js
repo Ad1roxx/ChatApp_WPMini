@@ -21,7 +21,7 @@ const addStudent = (as, studentId, topic) =>
   api('/api/mentorships', { as, method: 'POST', body: { studentId, topic } }).then((r) => r.json());
 
 test.before(async () => {
-  await start();
+  await start({ extraEnv: { RUBRIC_COVERAGE_ENABLED: '1' } }); // S8 is off by default (lib/features.js)
   m1 = await addStudent(USERS.mentor, USERS.student._id, 'Backend interviews');
   // `admin` becomes another mentor of the same student.
   await addStudent(USERS.admin, USERS.student._id, 'Something else');

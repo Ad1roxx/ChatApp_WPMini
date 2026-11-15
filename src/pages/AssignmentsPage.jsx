@@ -33,6 +33,7 @@ import { ClipboardIcon } from '../components/Icons';
 import SubmissionRow from '../components/SubmissionRow';
 import AssignmentFiles from '../components/AssignmentFiles';
 import CriteriaPanel from '../components/CriteriaPanel';
+import useServerFeatures from '../lib/useServerFeatures';
 import PendingFiles from '../components/PendingFiles';
 import { uploadBriefFiles } from '../lib/attachments';
 import { canMentor } from '../lib/roles';
@@ -56,6 +57,7 @@ const fmtDue = (d) =>
 
 export default function AssignmentsPage() {
   const { dbUser, socket, authFetch } = useAuth();
+  const { rubricCoverage } = useServerFeatures();
   const toast = useToast();
   const now = useNow();
 
@@ -530,7 +532,7 @@ export default function AssignmentsPage() {
                                 initial={detail.attachments || []}
                                 canEdit
                               />
-                              <CriteriaPanel assignmentId={a._id} />
+                              {rubricCoverage && <CriteriaPanel assignmentId={a._id} />}
                               <ul className={styles.list}>
                                 {detail.submissions.map((sub) => (
                                   <SubmissionRow

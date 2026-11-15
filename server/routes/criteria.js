@@ -15,6 +15,8 @@ const coverageMode = require('../lib/coverageMode');
 const { loadOwnAssignment, loadSubmission } = require('../lib/reads');
 // Authentication
 const { requireAuth } = require('../middleware/auth');
+// S8 is off unless the server turns it on (lib/features.js).
+const { requireCoverage } = require('../lib/features');
 const { app } = require('../app');
 const { AI_SERVICE_URL, AI_SERVICE_SECRET } = require('./aiService');
 
@@ -145,7 +147,7 @@ async function extractChecklist(assignment, user, kind) {
  * assignment asks for a checklist to be proposed. Body `{ source }`:
  * `'rubric'` (the default) or `'brief'`. Only that mentor (loadOwnAssignment).
  */
-app.post('/api/assignments/:id/criteria/extract', requireAuth, async (req, res) => {
+app.post('/api/assignments/:id/criteria/extract', requireCoverage, requireAuth, async (req, res) => {
   try {
     const own = await loadOwnAssignment(req.params.id, req.authUser);
     if (own.error) {
@@ -167,7 +169,7 @@ app.post('/api/assignments/:id/criteria/extract', requireAuth, async (req, res) 
 });
 
 /** GET /api/assignments/:id/criteria — the mentor who set it: every checklist, proposed and confirmed. */
-app.get('/api/assignments/:id/criteria', requireAuth, async (req, res) => {
+app.get('/api/assignments/:id/criteria', requireCoverage, requireAuth, async (req, res) => {
   try {
     const own = await loadOwnAssignment(req.params.id, req.authUser);
     if (own.error) {
@@ -188,7 +190,7 @@ app.get('/api/assignments/:id/criteria', requireAuth, async (req, res) => {
  * client and what is not. The append is conditional on version n+1 not
  * existing yet, so two confirmations at once cannot both become n+1.
  */
-app.post('/api/assignments/:id/criteria/:setId/confirm', requireAuth, async (req, res) => {
+app.post('/api/assignments/:id/criteria/:setId/confirm', requireCoverage, requireAuth, async (req, res) => {
   try {
     const own = await loadOwnAssignment(req.params.id, req.authUser);
     if (own.error) {
@@ -392,6 +394,6 @@ async function checkSubmission(req, res) {
     res.status(502).json({ error: 'The hand-in could not be checked' });
   }
 }
-app.post('/api/submissions/:id/coverage', requireAuth, checkSubmission);
+app.post('/api/submissions/:id/coverage', requireCoverage, requireAuth, checkSubmission);
 
 module.exports = { pick, checkSubmission };

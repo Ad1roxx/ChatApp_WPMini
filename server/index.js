@@ -98,6 +98,7 @@ require('./routes/submissionFiles');
 require('./routes/assignmentFiles');
 require('./routes/criteria');
 require('./routes/coverageReports');
+require('./routes/features');
 require('./routes/copilot');
 require('./routes/agent');
 require('./routes/proposals');

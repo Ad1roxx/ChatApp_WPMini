@@ -24,6 +24,7 @@ import {
   toConfirmBody,
   updateRow
 } from '../lib/criteria';
+import ExperimentalBadge from './ExperimentalBadge';
 import styles from './CriteriaPanel.module.css';
 
 const formatDate = (iso) =>
@@ -194,6 +195,7 @@ export default function CriteriaPanel({ assignmentId }) {
     <section className={styles.panel} aria-label="Rubric criteria">
       <div className={styles.header}>
         <span className={styles.title}>Rubric criteria</span>
+        <ExperimentalBadge />
         <span className={styles.file}>{rubric.name}</span>
       </div>
       <p className={styles.version}>

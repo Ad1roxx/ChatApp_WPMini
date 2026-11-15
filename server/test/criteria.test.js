@@ -45,7 +45,7 @@ const stub = http.createServer((req, res) => {
 let m1;
 test.before(async () => {
   await new Promise((r) => stub.listen(0, '127.0.0.1', r));
-  await start({ extraEnv: { AI_SERVICE_URL: `http://127.0.0.1:${stub.address().port}`, AI_SERVICE_SECRET: SECRET } });
+  await start({ extraEnv: { RUBRIC_COVERAGE_ENABLED: '1', AI_SERVICE_URL: `http://127.0.0.1:${stub.address().port}`, AI_SERVICE_SECRET: SECRET } });
   m1 = await api('/api/mentorships', {
     as: USERS.mentor, method: 'POST', body: { studentId: USERS.student._id, topic: 'Backend' }
   }).then((r) => r.json());

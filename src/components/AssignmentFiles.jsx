@@ -39,11 +39,13 @@ import {
   saveBlob,
   uploadBriefFiles
 } from '../lib/attachments';
+import useServerFeatures from '../lib/useServerFeatures';
 import styles from './AssignmentFiles.module.css';
 
 export default function AssignmentFiles({ assignmentId, initial = [], canEdit = false }) {
   const { authFetch, socket } = useAuth();
   const toast = useToast();
+  const { rubricCoverage } = useServerFeatures();
   const fileInput = useRef(null);
 
   // null until a refetch (or an upload/removal) has told us better than `initial`.
@@ -136,6 +138,8 @@ export default function AssignmentFiles({ assignmentId, initial = [], canEdit = 
   };
 
   const rubricExtra = (f) => {
+    // Rubric marking is part of S8: off unless the server says so.
+    if (!rubricCoverage) return null;
     const badge = rubricBadge(f);
     const { rubric, share } = rubricActions(f, canEdit);
     if (!badge && !rubric) return null;

@@ -16,6 +16,7 @@ const { loadOwnAssignment, loadAssignmentFiles } = require('../lib/reads');
 const { limited } = require('../lib/rateLimit');
 // Authentication
 const { requireAuth } = require('../middleware/auth');
+const { requireCoverage } = require('../lib/features');
 const { app, uploadLimiter } = require('../app');
 const { announceAssignment } = require('./assignments');
 const { sendStoredFile, receiveFile } = require('./submissionFiles');
@@ -191,7 +192,8 @@ app.delete('/api/assignments/:id/files/:fileId', requireAuth, async (req, res) =
  * in search at once regardless: the read-time check rebuilds the audience from
  * this record.
  */
-app.patch('/api/assignments/:id/files/:fileId', requireAuth, async (req, res) => {
+// Marking or sharing the rubric is S8's (Entry 131), so it is off with S8 (lib/features.js).
+app.patch('/api/assignments/:id/files/:fileId', requireCoverage, requireAuth, async (req, res) => {
   try {
     const body = req.body || {};
     const unknown = Object.keys(body).filter((k) => k !== 'rubric' && k !== 'shared');

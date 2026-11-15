@@ -18,6 +18,8 @@ const CoverageReport = require('../models/CoverageReport');
 const { resolveMentorshipAccess } = require('../lib/reads');
 // Authentication
 const { requireAuth } = require('../middleware/auth');
+// S8 is off unless the server turns it on (lib/features.js).
+const { requireCoverage } = require('../lib/features');
 const { app } = require('../app');
 const { AI_SERVICE_URL, AI_SERVICE_SECRET } = require('./aiService');
 const { contentDisposition } = require('./submissionFiles');
@@ -75,7 +77,7 @@ const MAX_REPORT_ASSIGNMENTS = 10;
  * Steps 3 and 4 applies. A check that cannot run becomes that section's status.
  * The report is a draft for the mentor; nothing reaches the student.
  */
-app.post('/api/mentorships/:id/coverage-reports', requireAuth, async (req, res) => {
+app.post('/api/mentorships/:id/coverage-reports', requireCoverage, requireAuth, async (req, res) => {
   try {
     const access = await resolveMentorshipAccess(req.params.id, req.authUser);
     if (access.error) {
@@ -155,7 +157,7 @@ app.post('/api/mentorships/:id/coverage-reports', requireAuth, async (req, res) 
 });
 
 /** GET /api/mentorships/:id/coverage-reports — the mentor's drafts for this mentorship. */
-app.get('/api/mentorships/:id/coverage-reports', requireAuth, async (req, res) => {
+app.get('/api/mentorships/:id/coverage-reports', requireCoverage, requireAuth, async (req, res) => {
   try {
     const access = await resolveMentorshipAccess(req.params.id, req.authUser);
     if (access.error) {
@@ -180,7 +182,7 @@ app.get('/api/mentorships/:id/coverage-reports', requireAuth, async (req, res) =
 });
 
 /** GET /api/coverage-reports/:id — its mentor only. */
-app.get('/api/coverage-reports/:id', requireAuth, async (req, res) => {
+app.get('/api/coverage-reports/:id', requireCoverage, requireAuth, async (req, res) => {
   try {
     const own = await loadOwnReport(req.params.id, req.authUser);
     if (own.error) return res.status(own.status).json({ error: own.error });
@@ -196,7 +198,7 @@ app.get('/api/coverage-reports/:id', requireAuth, async (req, res) => {
  * editable fields are taken (lib/coverageReport.applyEdits); facts and
  * evidence stay the generated ones. Any edit clears the review tick.
  */
-app.patch('/api/coverage-reports/:id', requireAuth, async (req, res) => {
+app.patch('/api/coverage-reports/:id', requireCoverage, requireAuth, async (req, res) => {
   try {
     const own = await loadOwnReport(req.params.id, req.authUser);
     if (own.error) return res.status(own.status).json({ error: own.error });
@@ -214,7 +216,7 @@ app.patch('/api/coverage-reports/:id', requireAuth, async (req, res) => {
 });
 
 /** POST /api/coverage-reports/:id/review — `{ reviewed: true|false }`: the mentor's tick. */
-app.post('/api/coverage-reports/:id/review', requireAuth, async (req, res) => {
+app.post('/api/coverage-reports/:id/review', requireCoverage, requireAuth, async (req, res) => {
   try {
     const own = await loadOwnReport(req.params.id, req.authUser);
     if (own.error) return res.status(own.status).json({ error: own.error });
@@ -235,7 +237,7 @@ app.post('/api/coverage-reports/:id/review', requireAuth, async (req, res) => {
  * exactly the stored draft; the file goes back to this mentor as a download,
  * and nowhere else.
  */
-app.post('/api/coverage-reports/:id/export', requireAuth, async (req, res) => {
+app.post('/api/coverage-reports/:id/export', requireCoverage, requireAuth, async (req, res) => {
   try {
     const own = await loadOwnReport(req.params.id, req.authUser);
     if (own.error) return res.status(own.status).json({ error: own.error });

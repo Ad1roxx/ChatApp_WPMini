@@ -32,6 +32,7 @@ import Assignments from '../components/Assignments';
 import Sessions from '../components/Sessions';
 import Resources from '../components/Resources';
 import CoverageReports from '../components/CoverageReports';
+import useServerFeatures from '../lib/useServerFeatures';
 import EmptyState from '../components/EmptyState';
 import { InlineLoader, PageLoader } from '../components/Loading';
 import { useToast } from '../components/Toast';
@@ -56,6 +57,7 @@ export default function MentorshipDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { dbUser, socket, authFetch } = useAuth();
+  const { rubricCoverage } = useServerFeatures();
   const toast = useToast();
 
   const [mentorship, setMentorship] = useState(null);
@@ -470,7 +472,7 @@ export default function MentorshipDetailPage() {
       />
 
       {/* Mentor only. A student never gets the component, so never its requests. */}
-      {isMentor && <CoverageReports mentorshipId={id} />}
+      {isMentor && rubricCoverage && <CoverageReports mentorshipId={id} />}
 
       <Sessions
         key={`sessions-${changes}`}
