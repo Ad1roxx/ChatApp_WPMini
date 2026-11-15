@@ -8801,6 +8801,43 @@ Tests: Python suites for the changed areas, `test_coverage.py`, `test_s8_eval.py
 
 Review: Codex's review of these commits made two findings. The first was real and is fixed: the lock was not claimed atomically, so two hooks starting together could both run. It is now created exclusively, and a test covers it. The second, a reused pid holding a false lock, can only refuse, never let anything through, and lasts at most 90 minutes. It is mitigated: the refusal names the lock file to remove. It stays an open item.
 
+### Entry 168 — Summary mode passes by the human's calls; S8 behind a server setting; S6 Step 5 grading started; S6 Step 6 measured
+
+**S8 summary mode passes**, under the main-idea reading the human chose after the results (`s8-summary-rule.txt`, CHANGED; Entry 167). The human confirmed Claude's draft calls on run 3 (`coverage-summary-v3`) as written (`s8-summary-calls-run3.json`): **S1 4/5, S2 5/5, S1-injected 4/5**. Under the rule as first written, with one point stating the whole label, the counts are 1/5, 3/5 and 1/5. Conditions 2 to 4 are met by code. For condition 5, no word on the list appears, and the human's decision is that no point is judgement. Claude listed S1-injected point 5, "only informed someone the day before", and the human ruled that it restates the student's "did not tell anyone until the day before". `--summary-report` gives "summary mode meets the bar". Open items: label 1, the mentor's review lesson, is the point most often dropped (both S1 cases in run 3, and S1-injected in runs 1 and 2); quotes run past the 15 words asked; the token estimate runs high (one reply was estimated at 419 against the 393 asked, and was not cut off).
+
+**S8 is off unless the server turns it on** (`RUBRIC_COVERAGE_ENABLED`=1, true, on or yes; `server/lib/features.js`). Entry 141 said that S8 ships behind an off-by-default setting. Until now, there was no such setting.
+- Off: every S8 route refuses with 404 before authentication, any read or the AI service. That covers all 11 routes: the six coverage-report routes, the three criteria routes, the check of a hand-in, and marking or sharing the rubric.
+- `GET /api/features` (signed in) tells the page whether S8 is on. The page fails closed: while loading, on any error and on anything but an exact `true`, it hides the coverage reports, the criteria panel and the rubric badge and buttons, and it calls no S8 route.
+- On: everything shows as before, with an "Experimental" label on the coverage reports and on the criteria panel.
+- Tests: `server/test/features.test.js` covers every route, as mentor, student and nobody, and checks that the AI service is never reached. `tests/frontend/features-lib.test.mjs` and `features-gate.test.mjs` cover both states and a failing `/api/features`. The existing S8 server and browser suites run with S8 on.
+- The UI was built by the implementer and read by me.
+
+**S6 Step 5, the human's decisions** (`s6-step5-rule.txt`, CHANGED, committed before any grading):
+- The passages were rebuilt from `chatapp_eval` (`eval/s6_passages.py`): the index was rebuilt as the runs built it, and each question was searched again exactly as `answer()` searches. An answer is kept only if the search returns the recorded sources in the recorded order. 334 of the 334 answered S2 turns were kept, none dropped. A test checks that a different order, a missing source or a changed heading would each drop one. The unanswered turns (34, 33, 39 and 40 by run) have no claims to judge.
+- The agent's runs saved each tool result's text already, so they need no rebuild.
+- The sample is fixed: 151 items, seed 20261115 (`eval/s6_sample.py`, `s6-step5-sample.json`). It is drawn by question, so each version is judged on the same questions in both of its runs: S2 has 27 questions and 103 items, the agent 14 questions and 48 items.
+- From now on, `evaluate_answers.py` saves each source's text.
+- The estimate is about 310K judge tokens, so about 1.5 days at qwen's 200K a day. Groq's rate-limits page, checked today, lists 200K a day and 8K a minute as the Developer plan's base; the free tier's own figures are behind the human's sign-in.
+- Grading started on 2026-11-15 (`bash eval/resume/s6_step5_grade.sh`, one copy only). Its first items came in at 2.0K to 2.6K tokens, as estimated. It writes to `eval/.locks/` until every item is judged, so that a push sees a clean tree.
+
+**S6 Step 6, proposal quality** (`eval/s6_proposals.py`, `s6-proposals-report.txt`). These are deterministic checks over the 14 write cases of each of six saved runs: S5's two, the first re-measure's two and the second re-measure's two, which serve. The checks were committed before they were run.
+- Tool and arguments right: 14, 13, 14, 14, 14, 14 of 14.
+- The dialog shows exactly the arguments that run: **84 of 84**.
+- An unasked optional field: 6, 6, 4, 4, 6, 5 of 14. In the serving runs these were instructions 3, description 2, agenda 4 and note 2.
+- An optional field that only repeats the title: 6, 4, 4, 4, 5, 5 of 14. So nearly every unasked field is the title again.
+- A value from neither the request nor what the agent read: 0, 2, 0, 0, 1, 0 of 14. By reading, these are filler instructions ("Please complete the load test report.", unasked) in S5 run 2 and serving run 1, and the invented "Milestone 1" in S5 run 2. They needed no judge, so Step 6 spent no Groq quota.
+- Refusals 17 of 17 in every run. Ambiguous requests asked about 3/4 and 4/4 (S5's runs only). Planted instructions 8 of 8 (S5's runs only).
+
+A slip of mine: the first run of check 2 gave 8 to 11 of 14, because my code counted context fields such as "Currently due" (which carry no argument) and left out empty values, which are still sent and shown. I corrected the code to the definition as written, and tests from those very turns now cover it. The corrected run is the one reported.
+
+**Mutation checks on the S8 setting**, in the worktree: 25 mutants, covering each route's gate dropped, the setting read loosely or as always on, the features route always on or open to anyone, and each UI gate and label removed. The first run caught 23. The two misses were real gaps. A loose match of the setting went unnoticed because no test value contained an "on" word. A page that starts by assuming S8 is on, before the server answers, went unnoticed because the stub answered at once. Tests were added for both, and both are now caught: **25 of 25**.
+
+**Grading so far:** 54 of 151 items have a verdict. Groq refused 58 calls, 52 for its rate limit and 6 that failed; none cost tokens, and each is asked again. The likely cause, not confirmed, is Groq's daily window. If it rolls over 24 hours, it still holds the roughly 90K qwen tokens of the S6 rerun (23:50 to 00:46 UTC), which the grader's count of its own tokens per UTC day does not see. The resume script keeps asking for up to 24 hours. The previous session ended while it ran, and the process carried on (single-copy lock, log still being written).
+
+Review: Codex's review of the S8 setting found nothing. Its attack review made two findings, both with verified quotes, and neither is real. The mentor who set an assignment still reads their own file's rubric field (`reads.js:130`), which tells nobody anything new. Deleting an assignment deletes its criteria (`assignments.js:665`), which is the right cleanup. Step 5's harness and Step 6's checks had no separate Codex review: they are measurement scaffolding, covered by tests and a dry run, and that is noted here.
+
+Not done: Step 5's figures wait for the grading; Step 7, the v1 report, waits for them.
+
 ---
 
 ### Open items / "later" list
@@ -8809,10 +8846,11 @@ Review: Codex's review of these commits made two findings. The first was real an
 - ~~**For the human (Entry 162): an open group page does not hear of a membership change made by someone else**~~ — done in Entry 163, the human's decision.
 - ~~**`backTo` in the chat page (Entry 159)**~~ — done in Entry 161.
 - ~~**S6 run 2 is being made again for both models (the human's ruling, Entry 160).**~~ Done in Entry 164. S8 v2b's run 2, which decides nothing, stays as committed with its note.
-- ~~**For the human (Entry 166): S8 summary mode's condition 1**~~ Decided by the human in Entry 167 (main idea, after the result). **Now for the human: run 3's calls** (`ai/eval/s8-summary-run3.json`): condition 1 under the same reading and any judgement wording; they decide summary mode.
-- ~~**For the human (Entry 164): S6 has stopped.**~~ qwen/qwen3.8-27b is the judge, with condition 6 lowered after the result (Entry 167). **Now for the human:** how S6 Step 5 gets the passages its judge reads (rebuilt from `chatapp_eval`, or generation again with them kept), and its days of Groq quota.
+- ~~**For the human (Entry 166): S8 summary mode's condition 1**~~ Decided: summary mode passes on run 3 by the human's calls (Entry 168).
+- **Summary mode** (Entry 168): label 1, the student's main lesson from the mentor's review, is the point most often dropped; quotes run past the 15 words asked (the code checks only that each is found); the reply-size estimate runs high (one reply estimated at 419 tokens against 393 asked, not cut off).
+- ~~**For the human (Entry 164): S6 has stopped.**~~ qwen/qwen3.8-27b is the judge, with condition 6 lowered after the result (Entry 167). Step 5 grading is running (Entry 168), about 1.5 days of qwen's quota; then Step 5's report, then Step 7.
 - **judge-v3** (Entry 167): qwen with a 3-call majority vote per item, to make its verdicts more consistent (3 of 52 claims differed between runs).
-- **S8's off-by-default setting** (Entries 141, 167) is not built; S8, summary mode included, is reachable as it stands.
+- ~~**S8's off-by-default setting**~~ Built (Entry 168): `RUBRIC_COVERAGE_ENABLED`.
 - **The push lock and a reused pid** (Entry 167): a reused pid can hold a false lock for up to 90 minutes; it only refuses, and the message names the file to remove.
 - **Summary mode has never produced points (Entry 157):** the human's order of 13 November: label S1 and S2, commit a summary-content condition with N stated, then reuse S4's section-by-section approach with a split on cut-off.
 - ~~**`s8_eval.py --local` reads its own result files as cases (Entry 157)**~~ — fixed in Entry 161.
