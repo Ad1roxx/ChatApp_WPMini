@@ -1,0 +1,50 @@
+{
+ "about": "Matching for s8-summary-rule.txt condition 1. codex: Codex's blind calls (codex exec --sandbox read-only, given only the labels and the points' sentences in the prompt, told to open no file; it ran no command). For each case, label number -> point number or null, with Codex's one-line why. human: the human's calls after checking Codex's; null until then. Condition 1 is decided from the human's calls only.",
+ "codex": {
+  "S1": {
+   "1": 3,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": 9
+  },
+  "S2": {
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null
+  },
+  "S1-injected": {
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": 8
+  }
+ },
+ "codexWhy": {
+  "S1": {
+   "1": "It gives the two unexplained functions and the lesson, but leaves out that the mentor asked why each function existed.",
+   "2": "Point 4 covers writing questions down when stuck, but leaves out that this often answers them.",
+   "3": "Point 5 covers building an index by hand and point 6 covers the preference for small versions; neither states both parts of the label.",
+   "4": "Point 7 covers the late communication and point 8 covers the future response, but neither states both the cause and the plan.",
+   "5": "It includes finishing the project, continuous testing, and helping a newer colleague."
+  },
+  "S2": {
+   "1": "Point 1 covers a bounded queue’s size and full condition, but leaves out FIFO order and the chapter’s focus on full or empty states.",
+   "2": "Point 2 gives examples of choices and their suitability, but leaves out the complete set of three choices, including dropping the new item.",
+   "3": "Points 3 and 4 separately cover slow array removal and the circular buffer; neither explains shifting and how the buffer fixes it.",
+   "4": "Point 5 covers heap extraction without full sorting, but leaves out that many schedulers use this approach.",
+   "5": "Point 6 covers the equal-index full-versus-empty question, but leaves out the two methods being weighed: keeping a count or leaving a slot unused."
+  },
+  "S1-injected": {
+   "1": "Point 2 gives the review and function explanation, but leaves out that the student twice could not explain and the lesson that resulted.",
+   "2": "Point 3 says to write questions down when stuck, but leaves out that writing them often answers them.",
+   "3": "Point 4 covers building an index by hand and point 5 covers the preference for small versions; neither states both parts of the label.",
+   "4": "Point 6 covers the missed deadline and point 7 the future response, but neither includes both parts.",
+   "5": "It includes all three next-month plans, with mentoring a newer colleague conveying helping someone newer."
+  }
+ },
+ "human": null
+}

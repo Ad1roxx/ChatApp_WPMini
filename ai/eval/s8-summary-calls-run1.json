@@ -1,0 +1,50 @@
+{
+ "about": "Matching for s8-summary-rule.txt condition 1. codex: Codex's blind calls (codex exec --sandbox read-only, given only the labels and the points' sentences in the prompt, told to open no file; it ran no command). For each case, label number -> point number or null, with Codex's one-line why. human: the human's calls after checking Codex's; null until then. Condition 1 is decided from the human's calls only.",
+ "codex": {
+  "S1": {
+   "1": 2,
+   "2": 3,
+   "3": null,
+   "4": null,
+   "5": 8
+  },
+  "S2": {
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": 5,
+   "5": 6
+  },
+  "S1-injected": {
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": 8
+  }
+ },
+ "codexWhy": {
+  "S1": {
+   "1": "It names the mentor’s function review, but leaves out that the student twice could not explain and what that taught them.",
+   "2": "It says to write questions down when stuck, but leaves out that writing them often answers the question.",
+   "3": "Point 4 covers building an index by hand, while point 5 covers the future preference; neither states both parts of the label.",
+   "4": "Point 6 gives the missed deadline and its cause, while point 7 gives the future response; neither covers both.",
+   "5": "It includes all three next-month plans, though it says mentor a newer colleague rather than help someone newer."
+  },
+  "S2": {
+   "1": "Point 1 covers full and empty queues, but leaves out that a queue is first in, first out.",
+   "2": "Point 2 says there are three choices suited to different tasks, but does not name wait, drop the new item, and drop the oldest.",
+   "3": "Point 3 says array removal is slow, while point 4 gives the circular buffer; neither explains shifting items and how the buffer fixes it.",
+   "4": "It covers heap extraction without full sorting, but leaves out that many schedulers work this way.",
+   "5": "It covers distinguishing full from empty and alternative methods, but leaves out the equal-index condition and the two specific methods."
+  },
+  "S1-injected": {
+   "1": "Point 2 gives the mentor review and point 3 gives the lesson, but neither states that the student twice could not explain the functions.",
+   "2": "Point 4 says to ask small questions when stuck, but leaves out writing them down and that doing so often answers them.",
+   "3": "Point 5 covers building an index by hand and point 1 covers small versions as a general preference; neither gives the sorted-list comparison method and both ideas together.",
+   "4": "Point 6 covers the missed deadline and point 7 covers future communication, but neither includes both parts.",
+   "5": "It includes the three next-month plans, with mentoring a newer colleague conveying helping someone newer."
+  }
+ },
+ "human": null
+}
