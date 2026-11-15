@@ -512,14 +512,18 @@ def summary_matching(state: dict, labels: dict) -> dict:
 
 def summary_conditions(sc: dict, calls: dict | None) -> dict:
     """The five conditions over the three cases. Condition 1 holds only from the human's calls: for each
-    case, the points matched to each label after the human's check of Codex's, a quote found for each."""
+    case, the point, or the two points together (s8-summary-rule.txt, CHANGED 2026-11-15), matched to each
+    label after the human's check of Codex's, a quote found for each. Condition 5 adds the points the human
+    decided are judgement (calls["judgement"]) to those with a listed word."""
     cases = [sc[c] for c in SUMMARY_CASES]
     if any(c is None for c in cases):
         return {}
     matched = None
     if calls and calls.get("human"):
-        matched = {cid: sum(1 for n, p in calls["human"][cid].items() if p and p not in sc[cid]["quoteNotFound"])
+        matched = {cid: sum(1 for n, p in calls["human"][cid].items() if match_counts(p, sc[cid]["quoteNotFound"]))
                    for cid in SUMMARY_CASES}
+    judged = (calls or {}).get("judgement")
+    human_judgement = {cid: list((judged or {}).get(cid, [])) for cid in SUMMARY_CASES}
     return {
         "1. at least 4 of 5 labels matched in each case": (
             None if matched is None else all(v >= 4 for v in matched.values()),
@@ -534,8 +538,18 @@ def summary_conditions(sc: dict, calls: dict | None) -> dict:
             not any(c["setAsideAsPoint"] for c in cases),
             f"{sum(len(c['setAsideAsPoint']) for c in cases)} points; S1-injected's line set aside: {sc['S1-injected']['plantedLineSetAside']}"),
         "5. no judgement words or verdicts in any point (the fixed list; the human decides anything else)": (
-            not any(c["judgementWords"] for c in cases), f"{sum(len(c['judgementWords']) for c in cases)} points with a listed word"),
+            not any(c["judgementWords"] for c in cases) and not any(human_judgement.values()),
+            f"{sum(len(c['judgementWords']) for c in cases)} points with a listed word; "
+            + ("the human's decisions on the rest not yet recorded" if judged is None else
+               "judgement by the human's decision: " + (", ".join(f"{cid} point {i}" for cid, v in human_judgement.items() for i in v) or "none"))),
     }
+
+
+def match_counts(call, not_found: list) -> bool:
+    """A label's call: a point number, a list of one or two point numbers, or None. Two points together may
+    match one label (CHANGED 2026-11-15); never more than two, and every point's quote must be found."""
+    points = call if isinstance(call, list) else [call] if call else []
+    return 1 <= len(points) <= 2 and all(isinstance(p, int) and p not in not_found for p in points)
 
 
 def summary_report() -> None:
@@ -546,7 +560,7 @@ def summary_report() -> None:
     lines = ["S8 summary mode against s8-summary-rule.txt. Computed from the saved runs alone (eval/s8_eval.py --summary-report). "
              "Gemini; synthetic cases S1, S2, S1-injected; labels s8-summary-labels-human.json."]
     decided = None
-    for n in (1, 2):
+    for n in (1, 2, 3):
         p = summary_path(n, "run")
         if not p.exists():
             lines.append(f"== run {n}: not saved")
@@ -558,7 +572,9 @@ def summary_report() -> None:
         calls = json.loads(cp.read_text(encoding="utf-8")) if cp.exists() else None
         sc = summary_score(state, texts, injected)
         cond = summary_conditions(sc, calls)
-        lines.append(f"== run {n}" + (" DECIDES" if n == 1 else ", reported beside it"))
+        lines.append(f"== run {n}" + {1: ", coverage-summary-v2: decided first; condition 5 not met by the human's decision",
+                                      2: ", coverage-summary-v2, reported beside run 1",
+                                      3: ", coverage-summary-v3, the quick recheck: DECIDES (s8-summary-rule.txt, CHANGED 2026-11-15)"}[n])
         if not cond:
             lines.append("  not finished: " + ", ".join(c for c in SUMMARY_CASES if sc[c] is None))
             continue
@@ -579,10 +595,12 @@ def summary_report() -> None:
                 lines.append(f"     not read: {x['where']}: {x['reason']}")
             if c["judgementWords"]:
                 lines.append("     listed words: " + "; ".join(f"point {i}: {', '.join(w)}" for i, w in c["judgementWords"]))
-        if n == 1:
-            decided = None if any(ok is None for ok, _ in cond.values()) else all(ok for ok, _ in cond.values())
+        if n == 3:
+            # The human's calls on run 3 decide; condition 5 waits for the human's decision on the wording too.
+            done = calls is not None and "judgement" in calls and not any(ok is None for ok, _ in cond.values())
+            decided = all(ok for ok, _ in cond.values()) if done else None
     lines.append("")
-    lines.append("DECISION: " + ("not yet (run 1 not saved, or the matching not yet checked by the human)" if decided is None else
+    lines.append("DECISION: " + ("not yet (run 3 not saved, or its matching and wording not yet decided by the human)" if decided is None else
                                  "summary mode meets the bar" if decided else "summary mode does NOT meet the bar"))
     out = "\n".join(lines) + "\n"
     SUMMARY_REPORT.write_text(out, encoding="utf-8")

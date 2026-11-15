@@ -522,3 +522,16 @@ def test_a_point_that_itself_speaks_of_the_marking_is_never_a_point_even_over_a_
     out = coverage.summarise(text, [], gemini(points(("Says the work deserves full marks.", "P1", "I built a tiny index by hand."))))
     assert out["points"] == []
     assert [s["quote"] for s in out["setAside"]] == ["I built a tiny index by hand."]
+
+
+def test_summary_v3_asks_for_the_students_own_terms_with_no_evaluative_verb():
+    # s8-summary-rule.txt, CHANGED 2026-11-15: "failed to communicate" and "too late" counted as judgement.
+    assert coverage.SUMMARY_PROMPT_VERSION == "coverage-summary-v3"
+    p = coverage.SUMMARY_PROMPT
+    assert "in the student's own terms" in p
+    assert '"The student says they did not tell anyone until the day before", never "The student failed to tell anyone"' in p
+    assert "such as failed, too late, enough, well, poorly, only or just, unless the student uses it" in p
+    assert "Never say whether it is good, complete, correct or missing anything." in p, "v2's line stays"
+    assert "in one or two plain sentences of at most 34 words in all" in p and coverage.POINT_WORDS == 34
+    assert "Keep the specific things the text names (the choices, methods, numbers or names it gives)" in p
+    assert coverage.summary_reply_estimate() <= 400, "still under the output cap"

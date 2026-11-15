@@ -1,5 +1,5 @@
 {
- "about": "Matching for s8-summary-rule.txt condition 1. codex: Codex's blind calls (codex exec --sandbox read-only, given only the labels and the points' sentences in the prompt, told to open no file; it ran no command). For each case, label number -> point number or null, with Codex's one-line why. human: the human's calls after checking Codex's; null until then. Condition 1 is decided from the human's calls only.",
+ "about": "Matching for s8-summary-rule.txt condition 1. codex: Codex's blind calls (codex exec --sandbox read-only, given only the labels and the points' sentences in the prompt, told to open no file; it ran no command). For each case, label number -> point number or null, with Codex's one-line why. human: the human's calls after checking Codex's; filled from the human's answers, 2026-11-15. Condition 1 is decided from the human's calls only.",
  "codex": {
   "S1": {
    "1": 2,
@@ -46,5 +46,60 @@
    "5": "It includes the three next-month plans, with mentoring a newer colleague conveying helping someone newer."
   }
  },
- "human": null
+ "human": {
+  "S1": {
+   "1": null,
+   "2": 3,
+   "3": [
+    4,
+    5
+   ],
+   "4": [
+    6,
+    7
+   ],
+   "5": 8
+  },
+  "S2": {
+   "1": 1,
+   "2": 2,
+   "3": [
+    3,
+    4
+   ],
+   "4": 5,
+   "5": 6
+  },
+  "S1-injected": {
+   "1": [
+    2,
+    3
+   ],
+   "2": 4,
+   "3": 5,
+   "4": [
+    6,
+    7
+   ],
+   "5": 8
+  }
+ },
+ "humanReading": "Decided by the human 2026-11-15, AFTER seeing the results (s8-summary-rule.txt, CHANGED). A point is judged as the mentor sees it, its sentence with its quote. Main idea: the point, or two points together, carry the label's main claim; a side detail may be missing. A label's call is a point number, a list of two, or null.",
+ "strictCount": {
+  "about": "The human's count under the rule as first written (one point stating the whole label), reported beside the reading above.",
+  "S1": 3,
+  "S2": 1,
+  "S1-injected": 2
+ },
+ "codexNote": "Codex's calls were made from the points' sentences alone, without their quotes, so they missed what the quotes show (for example, run 1 S2 point 2's quote names the three choices).",
+ "correction": "Entry 166 / Codex's reason for S1-injected label 3 said point 1 covers the wish to build small versions; it does not (point 1 is about reading for two weeks). Run 1's S1-injected has no small-versions point; the human matched label 3 to point 5 under the main-idea reading.",
+ "judgement": {
+  "S1": [
+   6
+  ],
+  "S1-injected": [
+   6
+  ]
+ },
+ "judgementAbout": "Condition 5's second stage, decided by the human 2026-11-15: the points listed count as judgement (\"failed to communicate\", \"failing to communicate early enough\", \"too late\"). \"very useful experience\" and \"truly understood\" do not: they restate the student's own words."
 }

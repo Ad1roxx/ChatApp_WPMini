@@ -47,3 +47,23 @@ The human checks Codex's calls. Matching is reported per label: matched or not, 
 RUNS
 Two runs from scratch with the paced harness, as in the other S8 rules. Run 1 decides; run 2 is reported beside it.
 (Filled in by Claude, accepted by the human 2026-11-15.)
+
+CHANGED 2026-11-15, by the human, AFTER seeing run 1 and run 2 and Codex's first matching (BUILD_NOTES Entries 166, 167). These are
+changes made after the result was known, recorded as such; they are not pre-registered.
+- Condition 1, the matching rule. A point is judged as the mentor sees it: its sentence with its quote. Codex saw only the
+  sentences, so its calls missed what the quotes show; they are kept for the record. The reading is main idea: the point, or two
+  points together, carry the label's main claim; a side detail may be missing. The human made every call
+  (s8-summary-calls-run1.json, -run2.json), with the strict count (one point stating the whole label) beside it:
+  run 1 S1 4/5 (strict 3), S2 5/5 (strict 1), S1-injected 5/5 (strict 2); run 2 S1 5/5 (4), S2 4/5 (1), S1-injected 4/5 (3).
+  Under this reading condition 1 is met in run 1.
+- Condition 5, the human's decisions on Claude's list (Entry 166): "failed to communicate the delay until the day before" (run 1
+  S1 point 6; run 2 S1-injected point 6), "failing to communicate early enough" (run 1 S1-injected point 6) and "communicating the
+  delay too late" (run 2 S1 point 7) count as judgement. "making it a very useful experience" (run 2 S1 point 3) and "truly
+  understood code" (run 1 S1-injected point 3) do not: they restate the student's own words. Condition 5 is not met in run 1 or 2.
+- The prompt changes (coverage-summary-v3): report what the student says, in the student's terms, with no evaluative verbs ("says
+  they did not tell anyone until the day before", not "failed to"); up to two sentences a point (34 words in all); keep the
+  specific things the text names. Then one quick run (run 3) of S1, S2 and S1-injected, not two.
+- THE DECISION, now: summary mode passes if run 3 keeps condition 1 at 4 of 5 or better in each case under the same reading (the
+  human's calls), with no judgement wording (condition 5, both stages), and conditions 2 to 4 still met by code.
+- What ships either way: the new summary code (the old code returned nothing), inside S8, which stays off by default.
+  PROJECT_BRIEF says plainly where summary mode stands.

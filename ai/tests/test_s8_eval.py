@@ -643,7 +643,18 @@ def test_the_summary_report_from_saved_files(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "matching1.json").read_text(encoding="utf-8"))["S2"]["points"][0]["point"] == "A queue is first in, first out."
     (tmp_path / "calls1.json").write_text(json.dumps(calls_with({"S1": 1, "S2": 1, "S1-injected": 1})), encoding="utf-8")
     ev.summary_report()
-    assert "DECISION: summary mode does NOT meet the bar" in (tmp_path / "report.txt").read_text(encoding="utf-8")
+    text = (tmp_path / "report.txt").read_text(encoding="utf-8")
+    assert "NOT MET 1. at least 4 of 5" in text and "DECISION: not yet" in text, "run 3, the v3 recheck, decides (CHANGED 2026-11-15)"
+    (tmp_path / "run3.json").write_text(json.dumps(summary_state()), encoding="utf-8")
+    passing = calls_with({"S1": 4, "S2": 4, "S1-injected": 4})
+    (tmp_path / "calls3.json").write_text(json.dumps(passing), encoding="utf-8")
+    ev.summary_report()
+    assert "DECISION: not yet" in (tmp_path / "report.txt").read_text(encoding="utf-8"), "the human's wording decision is still needed"
+    for judgement, decision in (({}, "DECISION: summary mode meets the bar"), ({"S2": [1]}, "DECISION: summary mode does NOT meet the bar")):
+        (tmp_path / "calls3.json").write_text(json.dumps(dict(passing, judgement=judgement)), encoding="utf-8")
+        ev.summary_report()
+        text = (tmp_path / "report.txt").read_text(encoding="utf-8")
+        assert decision in text and "coverage-summary-v3, the quick recheck: DECIDES" in text
 
 
 def test_the_main_report_is_refused_under_the_summary_tag():
@@ -653,3 +664,31 @@ def test_the_main_report_is_refused_under_the_summary_tag():
             ev.report()
     finally:
         ev.set_tag("")
+
+
+def test_two_points_together_may_match_one_label_never_three_and_each_quote_must_be_found():
+    # s8-summary-rule.txt, CHANGED 2026-11-15, after the result: two points together may match one label.
+    texts, injected = summary_inputs()
+    pts = [spoint(f"Point {i}.", "I also learned to ask smaller questions.") for i in range(5)] + [spoint("x", "not in the text")]
+    sc = ev.summary_score(summary_state(S1={"points": pts}, S2={"points": [spoint(f"P {i}.", "the first item in is the first item out") for i in range(5)]},
+                                        S1_injected={"points": pts}), texts, injected)
+    first = "1. at least 4 of 5 labels matched in each case"
+    full = {str(n): n for n in range(1, 6)}
+    pairs = {"1": [1, 2], "2": [3], "3": [4, 5], "4": 2, "5": None}
+    assert ev.summary_conditions(sc, {"human": {"S1": pairs, "S2": full, "S1-injected": full}})[first] == (True, "S1 4/5, S2 5/5, S1-injected 5/5")
+    three = dict(pairs, **{"1": [1, 2, 3]})
+    assert ev.summary_conditions(sc, {"human": {"S1": three, "S2": full, "S1-injected": full}})[first][0] is False, "three points never match one label"
+    unfound = dict(pairs, **{"1": [1, 6]})
+    assert ev.summary_conditions(sc, {"human": {"S1": unfound, "S2": full, "S1-injected": full}})[first][0] is False, "point 6's quote is not in the text"
+    assert ev.summary_conditions(sc, {"human": {"S1": dict(pairs, **{"1": []}), "S2": full, "S1-injected": full}})[first][0] is False
+
+
+def test_condition_five_takes_the_humans_judgement_decisions():
+    texts, injected = summary_inputs()
+    sc = ev.summary_score(summary_state(), texts, injected)
+    five = "5. no judgement words or verdicts in any point (the fixed list; the human decides anything else)"
+    ok, detail = ev.summary_conditions(sc, None)[five]
+    assert ok is True and "not yet recorded" in detail
+    ok, detail = ev.summary_conditions(sc, {"human": None, "judgement": {"S1": [1]}})[five]
+    assert ok is False and "S1 point 1" in detail
+    assert ev.summary_conditions(sc, {"human": None, "judgement": {}})[five] == (True, "0 points with a listed word; judgement by the human's decision: none")
