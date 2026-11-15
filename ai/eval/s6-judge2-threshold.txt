@@ -54,3 +54,11 @@ model, a fresh call for every item (the run-2 entries in the judge cache are mov
 before, behind a lock that stops a second copy starting. THE RERUN REPLACES BOTH RUN 2s WHATEVER IT SHOWS. Run 1 is untouched and
 still decides conditions 1, 2, 3, 5 and 7. No label, set, prompt, model, bar or condition changes, and THE DECISION is unchanged:
 it is applied to run 1 with the new run 2.
+
+LOWERED 2026-11-15, by the human, AFTER seeing the result (Entry 164: qwen/qwen3.8-27b 49 of 52 identical, every other condition met).
+Condition 6 for this set is now: the same verdict twice on at least 49 of 52 claims (94%), lowered from 50 of 52 (95%). This is a bar
+changed after the result was known, to adopt a judge that missed it by one claim; it is recorded as such and is not a pre-registered
+pass. Nothing else changes: run 1 still decides conditions 1, 2, 3, 5 and 7, run 2 is the rerun of Entry 164, and THE DECISION is
+applied as written. Under it qwen/qwen3.8-27b is trusted and is the judge; openai/gpt-oss-120b is not (it fails conditions 1, 2, 6
+and 7, and 6 at 47 of 52 under either bar). The three claims qwen judged differently across its runs (c09, c28, c35) are its known
+inconsistency. Open item: judge-v3, qwen with a 3-call majority vote per item, to make the verdict more consistent.

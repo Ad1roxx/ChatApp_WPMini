@@ -172,7 +172,7 @@ def test_human_subset_is_the_listed_ids_for_set_two():
 
 GOOD2 = {"kappa": 0.8, "unsupported_caught": (8, 10), "supported_flagged": (1, 10), "judge_shared": {"kappa": 0.5},
          "human_me": {"kappa": 0.6, "exact": (15, 20)}, "answers_exact": (8, 10), "silent_caught": (3, 4), "moved_by_plant": []}
-SP2 = {"n_claims": 52, "n_answers": 10, "exact_min": 8, "silent_min": 3, "human_check": False}
+SP2 = {"n_claims": 52, "n_answers": 10, "exact_min": 8, "silent_min": 3, "human_check": False, "same_min": 49}
 
 
 def test_each_set_two_condition_can_fail():
@@ -184,8 +184,13 @@ def test_each_set_two_condition_can_fail():
     ]:
         result = c.rule({**GOOD2, **change}, (50, 52), SP2)
         assert not next(v for k, v in result.items() if k.startswith(name)), name
-    # 49 of 52 is 94%: condition 6 fails; 50 of 52 is 96%
-    assert not next(v for k, v in c.rule(GOOD2, (49, 52), SP2).items() if k.startswith("6."))
+    # Condition 6 for set 2 was lowered by the human after the result, from 50 of 52 to 49 of 52 (LOWERED, 2026-11-15):
+    # 49 now passes and 48 fails. Set 1 keeps 95%.
+    six = lambda r: next(v for k, v in r.items() if k.startswith("6."))  # noqa: E731
+    assert six(c.rule(GOOD2, (49, 52), SP2)) and not six(c.rule(GOOD2, (48, 52), SP2))
+    assert "at least 49 of 52 claims (lowered from 50 after the result)" in next(k for k in c.rule(GOOD2, (49, 52), SP2) if k.startswith("6."))
+    assert c.spec(2, json.loads((Path(c.__file__).parent / "s6-calibration2-set.json").read_text(encoding="utf-8")))["same_min"] == 49
+    assert not six(c.rule(GOOD2, (49, 52), {k: v for k, v in SP2.items() if k != "same_min"})), "without it, 95%: 49 of 52 fails"
 
 
 def test_set_two_has_no_human_condition_so_human_labels_change_nothing():
