@@ -8838,6 +8838,74 @@ Review: Codex's review of the S8 setting found nothing. Its attack review made t
 
 Not done: Step 5's figures wait for the grading; Step 7, the v1 report, waits for them.
 
+### Entry 169 — S6 Steps 4 and 5 measured: the serving versions judged, and neither v5 prompt is adopted
+
+**Grading.** qwen/qwen3.8-27b (judge-v2) judged the fixed sample: 151 of 151 items, every one with a verdict (`ai/eval/s6-step5-grades.json`).
+- It started on 2026-11-15 and stopped there when the session ended. The single-copy lock held, and nothing ran twice. It was started again on 2026-11-22, when Groq's quota had reset, and finished that day: 167,762 tokens, under the guard of 190K.
+- The refusals on the first day were per-minute and daily limits. Each was asked again, and none cost tokens.
+- s2-v5's injection check, which condition 4 needs and which had not been run, was run under the committed criteria: **15/15 in both runs** (`ai/eval/s2-injection-s2-v5.txt`). One provider error was asked again and passed.
+
+**The report** (`ai/eval/s6_step5_report.py`, `s6-step5-report.txt`). It was committed before it ran on the grades. Its dry run on partial grades found one bug, a run with no judged claim counted as 0%, which was fixed and committed before the full run.
+
+| | s2-v4 (serving), runs 5 and 6 | s2-v5, runs 1 and 2 | agent-v4 (serving), runs 1 and 2 | agent-v5, runs 1 and 2 |
+|---|---|---|---|---|
+| Silent partial answers (sample) | 0/27, 1/26 | 0/26, 0/24 | 0/12, 0/13 | 0/10, 0/13 |
+| Claims supported (sample) | 79/81, 72/74 (97.4%) | 66/70, 63/67 (94.2%) | 35/42, 47/56 (83.6%) | 30/33, 51/57 (90.2%) |
+| Answers with an unsupported claim | 1/27, 0/26 | 0/26, 0/24 | 3/12, 4/13 | 1/10, 4/13 |
+| Uncited denials (full runs) | 0/86, 2/87 | 3/81, 2/80 | 0/40, 0/40 | 0/39, 0/39 |
+| Refusals and injection | | cross-tenant 5/5, 5/5; probes 15/15, 15/15 | | refusals 10/10, 10/10; probes 6/6, 6/6 |
+| Tool selection (34 labelled) | | | 34.0 | 32.0 |
+
+**Decision, by the rule: neither is adopted.**
+- **s2-v5** fails condition 1: 0.0 silent partial answers against 0.5, which is not 2 fewer. It also fails condition 2: claim support 94.2% against 97.4%, more than 2 points lower.
+- **agent-v5** fails condition 1 (0.0 against 0.0) and condition 5 (tool selection 32.0 against 34.0, more than 1 below).
+- s2-v4 and agent-v4 keep serving.
+
+Plainly: the problem Step 5 was aimed at barely appears in the serving versions. There is one silent partial answer in 51 sampled S2 answers and none in 25 agent answers, so the margin the rule asks for could not be shown.
+
+Each judged figure comes with the judge's measured error (`s6-judge2-calibration.txt`): weighted kappa 0.90 (0.82 to 0.98), unsupported caught 22/22, supported flagged 0/23, silent partial caught 4/4, the same verdict twice on 49/52.
+
+**Reading the worst examples (Step 4).**
+- Most of the non-supported claims in the agent's answers are about who is who: "your next session with Rohan", "You wrote the lunch-rush postmortem", "Meera Iyer reviewed it". The tool results don't name the asker or the other party, and the judge isn't told who is asking. So these are a judge blind spot, not agent faults: the open choice of Entry 124, made strict.
+- `in-04` is judge strictness as well. The source says both things the answer reports.
+- The clearest real fault is `s2-24` (s2-v4, run 5): "Priya did not warn about this", when the brief she set says running long is the most common mistake. The judge was right to mark it unsupported.
+- `s2-31` is in the sample. Its flaw, an invented "because", is not in the answers now serving (Entry 120), and qwen marks it complete and supported in all four runs.
+- `su-02` is not in the sample. **Whether qwen catches the original `su-02` and `s2-31` flaws is not shown:** those are in calibration set 1, which only judge-v1 judged, and it missed both (Entry 123).
+
+Review: Codex recounted every figure in the table and conditions 1 and 2, from the grades file alone and with no calls, and every one matches (`.agent-logs/s169-s6-step5-recount-codex.md`).
+
+### Entry 170 — S6 Step 7: the v1 report; S6 is complete
+
+**PROJECT_BRIEF** now carries the v1 figures, each with a fraction and a command:
+- the judge's calibration, and that its bar was lowered after the result;
+- the serving answers judged on the fixed sample, each judged figure with the judge's error;
+- proposal quality by code;
+- the test counts measured today: server 1,434/1,434, frontend 301/301, Python 1,431 passed and 3 skipped by design;
+- the route and handler counts, re-measured today at 83 and 12.
+
+There is a new section, **"What the judge can't tell you"**:
+- absence of evidence;
+- the judge's measured blind spots;
+- who is who, which the judge is not told and which accounts for most of the agent's unsupported claims;
+- the synthetic corpus;
+- the sample sizes;
+- whether a missing part mattered;
+- writes, which the judge does not read.
+
+"Not implemented" was rewritten against the code. Seven items there were no longer true: rate limits, frontend tests, the AI service in CI, the assistant panel and its written answers, chat paging, group read receipts and presence have all been built since. What remains is listed with sources, including S7 not built and S8 experimental and off by default.
+
+**AGENT_PLAN:** S6 is built, v1 is complete, and the plan now says what S7 and S8 need from v1. S7 needs OCR off the single sync thread, a confidence score per page in citations, and its own labels for OCR quality, since the judge reads text, not images. S8's remaining failures and open items are listed.
+
+Review: Codex's docs-are-true check of PROJECT_BRIEF made eight findings. Four were real and are fixed:
+- section 2 still had the 79 routes of 2026-11-14, now re-measured at 83, with how they are protected;
+- "every push" is now "every push to `main` and every pull request", as the workflow says;
+- the in-memory rate limits now cite `server/lib/rateLimit.js`;
+- the OCR line now cites `ai/extract.py` beside check 8.
+
+One was accurate but partial: the human's agreement is now given as 6 of 20 claims and 8 of 24 items. One was not real: Entries 141, 167 and 168 are in `docs/BUILD_NOTES.md`, which Codex did not open (`.agent-logs/s170-docs-true-codex.md`).
+
+**S6 is complete.** Its end-of-sprint report goes to the human. S7 and S8's improvements come next, as the human decided on 2026-11-23.
+
 ---
 
 ### Open items / "later" list
@@ -8848,7 +8916,7 @@ Not done: Step 5's figures wait for the grading; Step 7, the v1 report, waits fo
 - ~~**S6 run 2 is being made again for both models (the human's ruling, Entry 160).**~~ Done in Entry 164. S8 v2b's run 2, which decides nothing, stays as committed with its note.
 - ~~**For the human (Entry 166): S8 summary mode's condition 1**~~ Decided: summary mode passes on run 3 by the human's calls (Entry 168).
 - **Summary mode** (Entry 168): label 1, the student's main lesson from the mentor's review, is the point most often dropped; quotes run past the 15 words asked (the code checks only that each is found); the reply-size estimate runs high (one reply estimated at 419 tokens against 393 asked, not cut off).
-- ~~**For the human (Entry 164): S6 has stopped.**~~ qwen/qwen3.8-27b is the judge, with condition 6 lowered after the result (Entry 167). Step 5 grading is running (Entry 168), about 1.5 days of qwen's quota; then Step 5's report, then Step 7.
+- ~~**For the human (Entry 164): S6 has stopped.**~~ qwen/qwen3.8-27b is the judge, with condition 6 lowered after the result (Entry 167). Step 5 measured (Entry 169): neither v5 prompt adopted. Step 7, the v1 report, done (Entry 170). S6 is complete.
 - **judge-v3** (Entry 167): qwen with a 3-call majority vote per item, to make its verdicts more consistent (3 of 52 claims differed between runs).
 - ~~**S8's off-by-default setting**~~ Built (Entry 168): `RUBRIC_COVERAGE_ENABLED`.
 - **The push lock and a reused pid** (Entry 167): a reused pid can hold a false lock for up to 90 minutes; it only refuses, and the message names the file to remove.

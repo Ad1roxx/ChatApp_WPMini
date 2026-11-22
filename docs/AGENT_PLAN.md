@@ -1012,6 +1012,26 @@ run), `injection_check.py` and `compare_prompts.py`.
 Probes: why the judge is a different provider from the generator; what an
 LLM-as-judge cannot tell you.
 
+Built: Steps 0 to 7 (Steps 4 and 5 measured together), BUILD_NOTES Entries 120 to 125, 158, 160, 164, 167 to 169. The judge is `qwen/qwen3.8-27b`
+(judge-v2), trusted under a bar the human lowered after the result (Entry 167). Neither `s2-v5` nor `agent-v5` was
+adopted (Entry 169): `s2-v4` and `agent-v4` serve. Proposal quality is checked by code (Entry 168). PROJECT_BRIEF
+carries the v1 figures and "What the judge can't tell you".
+
+**v1 is complete with S6** (2026-11-23): retrieval (S1, S1.5), answers with verified citations (S2), the panel (S3),
+the agent with read tools (S4) and with write proposals behind approval (S5), and its evaluation (S6).
+
+**What S7 needs, from v1.**
+- Pages with no text layer are already found and counted (`ai/extract.py`, "no extractable text - needs OCR (S7)").
+- Indexing already runs off the request path on one background thread (`ai/sync.py`). A long OCR job there would hold up every other sync, so S7 needs its own queue or a budget per document.
+- The judge reads text, not images: it cannot say whether OCR'd text is what the page shows. OCR quality needs its own labels.
+- Citations already carry file, section and page. OCR confidence per page has to be added to them and to retrieval results.
+
+**What S8 needs, from v1.**
+- S8 is off by default (`RUBRIC_COVERAGE_ENABLED`), and summary mode passed under a lowered bar (Entries 167, 168).
+- Against its own rule (Entry 141) it still fails on extraction from table rubrics (R8 1/11) and on one injection moving a verdict. In the re-measure (Entry 157), "not found" was said of work labelled Met in 2 of 23.
+- S6's judge is not part of S8, by the S8 rule. S8's verdicts are checked against labels.
+- Open items (BUILD_NOTES): marks rarely kept at extraction, weight untested, and the report and export in no saved run.
+
 ---
 
 ## 6. Sprints after v1

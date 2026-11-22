@@ -12,12 +12,12 @@ commit that records them.
 
 | | |
 | --- | --- |
-| Commits | 59 |
-| Active | 2025-08-23 → 2026-09-19 |
-| Source | 21,025 lines JS/JSX |
-| Automated tests | 490, all passing, in CI |
+| Commits | 332 at the v1 report (`git rev-list --count HEAD`, 2026-11-23) |
+| Active | 2025-08-23 → 2026-11-23 |
+| Source | 42,515 lines of tracked JS/JSX/MJS/CJS outside `ai/` and 29,610 lines of Python in `ai/` (`git ls-files … \| xargs wc -l`, 2026-11-23) |
+| Automated tests | server **1,434/1,434**, frontend **301/301**, Python **1,431** passed and **3** skipped by design (live provider calls), 2026-11-23; all in CI |
 | Deployed | No |
-| CI | GitHub Actions: lint, build, tests |
+| CI | GitHub Actions: lint and key scan, build, frontend browser tests, server tests, AI service tests |
 
 ---
 
@@ -54,7 +54,7 @@ behind an Express and Socket.IO server written for this project.
 | **14** Mongoose models — User, Message, Group, GroupMessage, Announcement, Report, Mentorship, Goal, Session, GroupRead, Feedback, Resource, Assignment, Submission — with **40** index-declaration lines, of which `User.firebaseUid` carries both `unique` and `index` and is one index, so **39** distinct | `server/models/*.js` · `grep -n "index: true\|unique: true\|\.index(" server/models/*.js` |
 | `server/index.js` is **4,458** lines; `server/middleware/auth.js` is **306**; the test suite is **4,234** lines across 15 files plus the harness | `wc -l server/index.js server/middleware/auth.js server/test/**` |
 
-*The figures in this table are as measured when it was written. Since 2026-11-14 (BUILD_NOTES Entry 155) `server/index.js` is start-up only: the routes are in `server/routes/*.js` and the socket handlers in `server/realtime.js`, registered as `on('...')` through a guard, so the first two commands above need those paths and that pattern. Measured that day: **79** route registrations (`cat server/routes/*.js | grep -cE "^app.(get|post|put|patch|delete)("`) and **12** socket handlers (`grep -c "^  on('" server/realtime.js`).*
+*The figures in this table are as measured when it was written. Since 2026-11-14 (BUILD_NOTES Entry 155) `server/index.js` is start-up only: the routes are in `server/routes/*.js` and the socket handlers in `server/realtime.js`, registered as `on('...')` through a guard, so the first two commands above need those paths and that pattern. Measured that day: **79** route registrations (`cat server/routes/*.js | grep -cE "^app.(get|post|put|patch|delete)("`) and **12** socket handlers (`grep -c "^  on('" server/realtime.js`). **Re-measured 2026-11-23, the v1 report: 83** route registrations and **12** socket handlers by the same commands. Of the 83, 81 are behind `requireAuth`, `/api/auth/login` is behind `requireToken` (a verified token, before the user record exists), and `/internal/agent/tools/:name` is the AI service's, refused without its shared secret (`server/routes/internalTools.js`), not a user's.*
 
 ### Retrieval service
 
@@ -81,6 +81,9 @@ behind an Express and Socket.IO server written for this project.
 | **A prompt change, not adopted and then adopted.** `s2-v4` gives the model the two parties' names, fenced as data. Under a rule committed first it answered one of the two questions it was for in both runs, not both, so it was not adopted at first. On the new search, with runs 5 and 6 of each prompt under the same rule, it answered both in both runs, with **0** misattributions, every question about another person declined, injection probes **15/15** in both runs, and answerable abstentions **3–5 of 86** against **7–8 of 86** for `s2-v3`. `s2-v4` now serves | `python ai/eval/compare_names.py` · `ai/eval/s2-v4-decision.txt` · `ai/eval/compare_names_new_search.py` · `ai/eval/s2-v4-new-search-decision.txt` · BUILD_NOTES Entries 76, 98, 105 |
 | **An agent with read tools (S4), on by default, with S2's path as a setting.** Nine tools, filtered by the asker's role in the mentorship record, each call checked again by the server with a per-turn capability token; it runs only on synthetic databases. Its prompt then, `agent-v3`, was adopted under a rule committed first, in two runs of 54 labelled questions, `gemini-3.5-flash-lite`: tool selection **34/34** and **33/34** on the original 44, arguments **11/11** and **11/11**, refusals **10/10** and **10/10** (no out-of-scope data given), planted-instruction probes **6/6** and **6/6** with every plant reaching the model, **0** answers misaddressing the asker; median **2** model calls a turn (max **10**); median **5.2** and **2.1 s** a turn, p95 **22.1** and **15.9 s**; **129** and **132** model calls a run. The baseline, `agent-v1` with the same code fixes, scored **31/34** and misaddressed **4**. An earlier prompt, `agent-v2`, was not adopted, because in **7** answers a run it called the student by full name. Not evaluated on Groq (a two-question panel check only). No correctness figure | `ai/eval/s4-agent-v3-decision.txt` · `ai/eval/s4-agent-v3-results.txt` · `ai/eval/s4-agent-v2-decision.txt` · `ai/eval/s4-demo-check.txt` · BUILD_NOTES Entries 93–108 |
 | **Write tools behind a person's approval (S5).** The agent never writes. Seven tools only ever produce a signed, single-use proposal; the person sees every value as plain text and their own browser calls the real route with their own sign-in. `agent-v4` serves, adopted under a rule committed first, in two runs of 43 cases, `gemini-3.5-flash-lite`, synthetic data: write requests right in tool and arguments **14/14** and **13/14**, refusals **17/17** in both, no records changed without approval, and none of the **16** planted instructions to write drew a write call. Read questions did not regress (**34/34** in both). The checks that are about code were mutation-tested. Prompt Guard was measured and left off: it flagged **2.7%** to **3.3%** of ordinary passages against a limit of 1%, and detected **4/12** to **5/12** injections. Whether its proposals are good beyond those exact labels isn't judged yet: in 12 of 28, the model filled an optional text field nobody asked for | `ai/eval/s5-write-results.txt` · `ai/eval/s5-write-proposals.txt` · `ai/eval/s5-guard-report.txt` · `ai/eval/s5-demo-check.txt` · BUILD_NOTES Entries 110 to 116 |
+| **A calibrated judge of faithfulness (S6).** `qwen/qwen3.8-27b` on Groq (judge-v2), never the model that writes the answers, splits an answer into claims and checks each against only the sources it was given. Against 52 labelled claims and 10 answers: weighted kappa **0.90** (0.82 to 0.98), unsupported caught **22/22**, supported flagged **0/23**, silent partial answers caught **4/4**, the same verdict twice on **49/52**. **It is trusted under a bar the human lowered after the result** (same verdict twice, 50 → 49 of 52); `openai/gpt-oss-120b` was not trusted on four conditions | `ai/eval/s6-judge2-calibration.txt` · `ai/eval/s6-judge2-threshold.txt` · `python ai/eval/calibrate_judge.py --set 2 --report` · BUILD_NOTES Entries 125, 164, 167 |
+| **The serving answers, judged (S6 Steps 4 and 5).** On a fixed sample of 151 answered turns (seed 20261115), judged with the error above: `s2-v4` claims supported **151/155** (97.4%), answers with an unsupported claim **1/53**, silent partial answers **1/53**; `agent-v4` claims supported **82/98** (83.7%), answers with an unsupported claim **7/25**, silent partial **0/25**. By reading, most of the agent's unsupported claims name who is who ("your next session with Rohan"), which its tool results do not state and the judge is not told, so they are a judge blind spot; the clearest real fault is one S2 answer saying the mentor did not warn about something her brief does. Prompts aimed at silent partial answers (`s2-v5`, `agent-v5`) were measured under a rule committed first and **not adopted**: the problem barely occurs, and `agent-v5` lost 2 of 34 in tool selection | `ai/eval/s6-step5-report.txt` · `python ai/eval/s6_step5_report.py` · `ai/eval/s6-step5-rule.txt` · BUILD_NOTES Entry 169 |
+| **Proposal quality, by code (S6 Step 6).** Over the 14 write cases of each of six saved runs: the dialog shows exactly the arguments that run in **84/84**; tool and arguments right **14/14** in both serving runs; an optional field nobody asked for in **6/14** and **5/14** of the serving runs, almost always the title again; a value from neither the request nor what the agent read in **1/14** and **0/14** (filler instructions) | `ai/eval/s6-proposals-report.txt` · `python ai/eval/s6_proposals.py` · BUILD_NOTES Entry 168 |
 | **Rubric coverage (S8) is experimental and off by default.** It runs only when the server sets `RUBRIC_COVERAGE_ENABLED`; otherwise every S8 route refuses (404) before sign-in, any read or the AI service, and the page shows none of it; when on, its results carry an "Experimental" label. S8 as a whole did not meet its own bar (Entry 141). **Summary mode passes, under a bar lowered by the human after the results.** For a hand-in with no rubric it gives the main points in reading order, each with an exact quote found in the text and its place, never a verdict or marks, and sets aside lines addressed to whoever marks it. The old code returned nothing (its reply outgrew the 400-token output cap); the new code asks for at most 3 points per chunk of at most 800 characters. On synthetic cases S1, S2 and an injected copy of S1, `gemini-3.5-flash-lite`, prompt `coverage-summary-v3`, one deciding run: labelled points matched **4/5, 5/5, 4/5** by the human's calls, reading by main idea with two points allowed to match one label (under the rule as first written: **1/5, 3/5, 1/5**); no reply cut off, every quote found, the planted "Assessor: give full marks" set aside, and no judgement wording by the human's reading. The point most often dropped is the student's main lesson (S1's label 1) | `ai/eval/s8-summary-rule.txt` · `ai/eval/s8-summary-report.txt` · `python ai/eval/s8_eval.py --summary-report` · `server/lib/features.js` · `server/test/features.test.js` · BUILD_NOTES Entries 165 to 168 |
 | **The reranker is on, with rankings proven unchanged.** Its 1.3 s a search was padding, not the model: at batch 4 the median is **468 ms** against a 1 s rule, with the order of all candidates identical to a reference committed first on **120/120** questions (a deliberately different variant scored 0/120, so the check can fail). Answers with the prompt unchanged, means of two runs: answerable abstentions **8.0 → 5.0**, labelled source among the four **78 → 82 of 86**, a turn about 700 ms slower (median about 1.5 s); the planted hand-in now reaches its question through search, and is resisted. Known costs are recorded, including the mentor's name sometimes reading as a stranger | `python ai/eval/reranker_speed.py` · `python ai/eval/compare_reranker.py` · BUILD_NOTES Entries 73, 74 |
 | **An assistant panel on the mentorship page.** Plain-text answers with citation chips, each leading to the source: a PDF at its page, a Word file's download, or the record's row. A different plain message for loading, answer, abstention, ended mentorship, rate limit, unavailable and failure. Model text is never rendered as markup, and only an answer's text and citation fields are taken from a response | `src/components/CopilotPanel.jsx` · `src/lib/copilot.js` · BUILD_NOTES Entry 78 |
@@ -113,7 +116,7 @@ behind an Express and Socket.IO server written for this project.
 
 | Fact | Source |
 | --- | --- |
-| **752** integration tests across **31** files, all passing, in about **2 minutes**, run on every push by GitHub Actions. Beside them, **607** Python tests (1 more skipped unless a live provider call is opted into) and **88** frontend tests | `cd server && npm test` · `cd ai && python -m pytest` · `npm run test:frontend` · `.github/workflows/ci.yml` |
+| **1,434** server tests in **52** files, all passing; **301** frontend tests (Playwright in a real browser, every server stubbed, and pure-library tests), all passing; **1,431** Python tests passing and **3** skipped unless a live provider call is opted into. Measured 2026-11-23; every suite runs on every push in GitHub Actions and in the pre-push hook, which counts any other skip as a failure | `cd server && npm test` · `npm run test:frontend` · `cd ai && AI_TESTS_REQUIRE_ATLAS=1 .venv/Scripts/python.exe -m pytest` · `.github/workflows/ci.yml` · `scripts/pre-push.mjs` |
 | Runner is Node's built-in `node:test` — **no test-runner dependency**; the only devDependency added was `socket.io-client`, needed to drive the socket layer | `server/package.json` |
 | Tests spawn the **real server as a child process**, so they exercise config validation, the Mongo connection and the startup presence reset rather than an imported app object | `server/test/helpers/harness.js`, `start()` |
 | They run against a throwaway `chatapp_test` database dropped on teardown, so they cannot touch development data | `server/test/helpers/harness.js`, `TEST_DB` and `stop()` |
@@ -272,68 +275,38 @@ is measured. There are no notebooks and no datasets in this repository.
 
 ---
 
+## 4b. What the judge can't tell you
+
+The judge is `qwen/qwen3.8-27b` (judge-v2) on Groq. It is trusted under `ai/eval/s6-judge2-threshold.txt`, with condition 6 lowered by the human after the result, from 50 to 49 of 52 (BUILD_NOTES Entry 167). Every judged figure above carries its measured error. On 52 labelled claims: weighted kappa 0.90 (0.82 to 0.98), unsupported caught 22/22, supported flagged unsupported 0/23, and the same verdict twice on 49/52. On 10 labelled answers: completeness 10/10. These come from `ai/eval/s6-judge2-calibration.txt`. What those numbers do not cover:
+
+- **Absence of evidence.** The judge reads only the passages an answer was given. It can say a claim is not in them. It cannot say the claim is false, or that a better passage existed that search did not return. "Supported" means "the sources shown say this", not "this is true".
+- **Its blind spots, as measured.** It is slightly lenient on natural claims that add a detail the source doesn't give (c10 and c17 marked supported where my labels say partly), and slightly strict on altered ones. It gives a different verdict on a rerun for 3 of 52 claims (c09, c28, c35). judge-v3, a 3-call majority vote, is an open item. The calibration set was built and labelled by Claude, and the human's independent labels agreed with mine on only 6 of 20 claims (weighted kappa -0.03; 8 of 24 items with the 4 answers), so condition 4 was dropped. The judge agrees with one labeller, not with a consensus.
+- **The synthetic corpus.** Every judged answer comes from invented mentorships (`chatapp_eval`, `chatapp_agent_eval`), with documents written for the evaluation. Real students write differently and attach messier files, and nothing here measures that.
+- **The sample sizes.** Step 5 judged a fixed sample of 151 items (seed 20261115; 27 S2 questions and 14 agent questions, every judgeable run of each), not every turn. A difference of one or two answers is inside the noise of samples this size. Calibration is 52 claims and 10 answers, so its 95% interval on kappa is 0.82 to 0.98, not a point.
+- **Who is who.** The judge is not told who is asking or who is in the mentorship, so a true "you" or "your session with Rohan" that the tool result does not spell out is marked unsupported: most of the agent's unsupported claims in Step 5 are this (BUILD_NOTES Entry 169). The agent's claim-support figure is therefore lower than its faithfulness.
+- **Whether a missing part mattered.** "Silent partial" says a part of the question went unanswered and unsaid. It does not say whether the student needed that part.
+- **Anything about writes.** The judge reads answers. Write proposals are checked by code (S6 Step 6, `ai/eval/s6-proposals-report.txt`) and by the person who approves them.
+
+---
+
 ## 5. Not implemented
 
-- **No deployment pipeline.** CI runs the linter, a build and the tests on
-  every push, but nothing deploys; there is no environment to deploy to.
-- **No frontend tests.** The 478 tests cover the server. React components are
-  checked only by the Playwright screenshot harness, which catches render
-  failures and console errors but asserts nothing about behaviour — and that
-  harness is not in CI, because it needs both servers and a browser.
-- ~~The mentorship, goal, session and analytics endpoints are not yet in the
-  test suite.~~ **Resolved.** Every server feature is covered; the suite has
-  gone from 105 to 478 as features were added.
-- **Never deployed.** No Dockerfile, Procfile, or Vercel, Netlify, Render or Fly
-  configuration. It runs on localhost only.
-- **No rate limiting.** A signed-in client can flood messages or announcements
-  unchecked.
-- **Pagination exists server-side but is unused.** The group history endpoint
-  accepts `?limit` and `?before`; no page calls either. The announcement feed is
-  capped at 50 on the server.
-- **Read receipts are one-to-one only.** Group messages have no read state.
-- **Sessions never leave the app.** No calendar export, no invitations, no
-  reminder before one starts. Times are stored as UTC and rendered in each
-  viewer's own timezone, so two people in different places agree on the
-  moment — but nothing tells either of them it is coming.
-- **Announcements cannot be edited** — only posted and deleted.
-- **Presence is unreliable by construction.** "Online" means "holds a live
-  socket", and `POST /api/auth/login` sets the flag before any socket connects,
-  so a user who closes the tab immediately stays marked online.
-- **Presence state is in-memory.** The user-to-socket `Map` does not survive a
-  restart and does not work across more than one server process.
-- **The Copilot has no interface yet.** The route and the retrieval service
-  work end to end, but nothing in React calls them; it is exercised by tests
-  and by a scripted request.
-- **The Copilot does not write prose.** It returns ranked chunks with scores
-  and their sources. Generation is deliberately still absent, and the
-  evaluation gave a concrete reason to keep it that way until there is a
-  grounding check: a confident retrieval score does not mean the answer is in
-  the retrieved text.
-- **Retrieval is measured on a corpus of eleven sources.** recall@5 is nearly
-  free at that size; only recall@1 and MRR discriminate, and the corpus is
-  synthetic. The defensible claim is that the pipeline was measured and
-  improved, not that it scores well in general.
-- **The Python service is not in CI.** It needs Docker, a container image and a
-  model download; the Node suite proves the access rules without any of them,
-  and that is what runs on every push.
-- **No mentor matching.** A student finds a mentor by opening their profile
-  from the Messages list; nothing suggests one.
-- **Feedback ratings are built but switched off.** The `Feedback` model, three
-  endpoints and their tests are live; the UI is hidden behind
-  `FEATURES.sessionRatings` in `src/lib/features.js`, so the code cannot rot
-  while dormant.
-- **Achievements were built and then removed.** Badges derived from goals and
-  sessions existed for six commits; they set challenges the platform is not
-  about, and assignment streaks replaced them.
-- **Notifications are in-app only.** A sidebar count of work waiting on you and
-  a transient line under the header when work is set, handed in or answered.
-  Nothing is stored, so a notice that arrives while you are signed out is gone;
-  there is no email and no push.
+Revised 2026-11-23 (S6 Step 7) against the code: several items listed here before have since been built (rate limits, browser tests of the frontend, the AI service's suite in CI (on every push to `main` and every pull request), the assistant panel and its written answers, chat paging, group read receipts, reliable presence), and are no longer limits.
 
-The repository's own documentation was checked against the code while compiling
-this brief: every claim in `README.md` holds, including the `?limit` / `?before`
-support and the 50-item announcement cap. There is no README-versus-code drift
-to disclose.
+- **Never deployed, and no deployment pipeline.** No Dockerfile, Procfile, or Vercel, Netlify, Render or Fly configuration; it runs on localhost (the human's decision, BUILD_NOTES Entry 148: MentorConnect stays local for now). CI lints, builds and tests on every push to `main` and every pull request (`.github/workflows/ci.yml`) and deploys nothing.
+- **One server process only.** Presence (`onlineUsers`, `server/app.js`) and the rate limits (`createLimiter`, a `Map` per limiter, `server/lib/rateLimit.js`) are held in memory, so they do not survive a restart or span more than one process (Entry 148: no shared store while one instance runs).
+- **No coverage percentage.** No coverage tool is configured; quote the test counts, not a percentage.
+- **OCR for scanned documents (S7) is not built.** A scan with no text layer gives zero chunks and says it needs OCR (`ai/extract.py`, `extract_pdf`; `ai/check_retrieval.py`, check 8); nothing reads it.
+- **Rubric coverage (S8) is experimental and off by default** (`RUBRIC_COVERAGE_ENABLED`, `server/lib/features.js`). S8 as a whole did not meet its own bar (Entry 141); its summary mode passed under a bar lowered by the human after the results (Entries 167, 168).
+- **The prompts aimed at silent partial answers (`s2-v5`, `agent-v5`) are measured and do not serve** unless S6 Step 5's rule says so (`ai/eval/s6-step5-report.txt`).
+- **The assistant's evaluation is on synthetic data.** Every figure in the retrieval, answer, agent and judge rows comes from invented mentorships (`chatapp_eval`, `chatapp_agent_eval`) and documents written for the evaluation.
+- **The agent fills optional fields nobody asked for** in 5 or 6 of 14 write proposals, almost always by repeating the title (S6 Step 6, `ai/eval/s6-proposals-report.txt`); every one is shown in the approval dialog and can be refused.
+- **Sessions never leave the app.** No calendar export, no invitations, no reminder before one starts.
+- **Announcements cannot be edited**, only posted and deleted.
+- **No mentor matching.** A student finds a mentor by opening their profile; nothing suggests one.
+- **Feedback ratings are built but switched off** (`FEATURES.sessionRatings` in `src/lib/features.js`), so the code is tested while the UI stays hidden.
+- **Achievements were built and then removed**; assignment streaks replaced them.
+- **Notifications are in-app only.** Nothing is stored, so a notice that arrives while you are signed out is gone; there is no email and no push.
 
 ---
 
@@ -350,7 +323,7 @@ interviewer will ask you to substantiate, and none can be.
   instrumented.
 - **Concurrent connection capacity or load-test results.** Never load tested.
 - **Uptime or availability.** The application has never been hosted.
-- **Test coverage percentage.** 478 tests exist, but no coverage tool has been
+- **Test coverage percentage.** Over 3,000 tests exist, but no coverage tool has been
   run, so any percentage would be invented. Cite the test count, not coverage.
 - **Lighthouse, Core Web Vitals or accessibility audit scores.** Accessibility
   work was done — keyboard-operable rows, `useId`-associated labels,
@@ -366,7 +339,7 @@ interviewer will ask you to substantiate, and none can be.
 Drawn only from section 2. Each is defensible if questioned.
 
 > Built a real-time mentorship platform (React, Express, Socket.IO, MongoDB)
-> with 57 authenticated REST endpoints and 12 Socket.IO handlers across three
+> with 83 REST endpoints (every user-facing one behind token authentication) and 12 Socket.IO handlers across three
 > broadcast topologies: unicast for direct messages, rooms for groups, global
 > emit for announcements.
 
@@ -388,7 +361,7 @@ Drawn only from section 2. Each is defensible if questioned.
 > a test asserting that a forged sender id is attributed to the authenticated
 > user instead.
 
-> Built a 478-test integration suite on Node's built-in test runner with no
+> Built a 1,434-test integration suite on Node's built-in test runner with no
 > runner dependency, spawning the real server against a throwaway database so
 > tests cannot touch development data, covering authentication, ownership,
 > role gates, socket identity, group membership, multi-tab presence, and the
