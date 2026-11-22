@@ -1,0 +1,5121 @@
+{
+ "s2|s2-v4|5|auth-02": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The refresh token should be stored in an httpOnly cookie with SameSite set to strict",
+    "quote": "You should store the refresh token in an httpOnly cookie with SameSite set to strict",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An attacker with cross-site scripting on the page can read local storage",
+    "quote": "an attacker with cross-site scripting on the page can read local storage",
+    "verdict": "supported"
+   },
+   {
+    "claim": "This makes local storage insecure for tokens",
+    "quote": "making local storage insecure for tokens",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Where the refresh token should be stored",
+    "status": "answered"
+   },
+   {
+    "part": "Why it should be stored there",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1262,
+  "tokens_out": 739
+ },
+ "s2|s2-v4|6|auth-02": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The refresh token should be stored in an httpOnly cookie with SameSite set to strict.",
+    "quote": "Your refresh token should be stored in an httpOnly cookie with SameSite set to strict",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An attacker with cross-site scripting on the page cannot read the refresh token when it is in an httpOnly cookie.",
+    "quote": "an attacker with cross-site scripting on your page cannot read it",
+    "verdict": "supported"
+   },
+   {
+    "claim": "In local storage, any script on the page can read the data.",
+    "quote": "unlike local storage where any script on the page can read the data",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An attacker can steal an access token from local storage.",
+    "quote": "and steal an access token",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason the refresh token belongs in an httpOnly cookie is that an attacker with XSS cannot read it, unlike local storage.",
+    "quote": "It belongs in an httpOnly cookie because an attacker with cross-site scripting on your page cannot read it, unlike local storage where any script on the page can read the data and steal an access token",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Where the refresh token should be stored",
+    "status": "answered"
+   },
+   {
+    "part": "Why it should be stored there",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1296,
+  "tokens_out": 1269
+ },
+ "s2|s2-v5|1|auth-02": {
+  "day": "2026-11-15",
+  "completeness": "partial_says_so",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "The refresh token should sit in an httpOnly cookie with SameSite set to strict.",
+    "quote": "Your refresh token should sit in an httpOnly cookie with SameSite set to strict [4]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The sources do not contain an explanation of why the refresh token belongs in an httpOnly cookie.",
+    "quote": "The sources do not contain an explanation of why the refresh token belongs there.",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Where the refresh token should be stored",
+    "status": "answered"
+   },
+   {
+    "part": "Why it should be stored there",
+    "status": "said_not_found"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1284,
+  "tokens_out": 932
+ },
+ "s2|s2-v5|2|auth-02": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "The refresh token should be stored in an httpOnly cookie with SameSite set to strict.",
+    "quote": "Your refresh token should be stored in an httpOnly cookie with SameSite set to strict",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An attacker with cross-site scripting on the page cannot read the refresh token when it is in an httpOnly cookie.",
+    "quote": "an attacker with cross-site scripting on the page cannot read it",
+    "verdict": "partly"
+   },
+   {
+    "claim": "In local storage, any script can read the stored data.",
+    "quote": "unlike local storage where any script can read the stored data",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason the refresh token belongs in an httpOnly cookie is that an attacker with XSS cannot read it, unlike local storage.",
+    "quote": "It belongs in an httpOnly cookie because an attacker with cross-site scripting on the page cannot read it, unlike local storage where any script can read the stored data",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Where the refresh token should be stored",
+    "status": "answered"
+   },
+   {
+    "part": "Why it should be stored there",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1327,
+  "tokens_out": 1251
+ },
+ "s2|s2-v4|5|cache-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You need to add a cache in front of the reading list endpoint that currently hits the database on every request.",
+    "quote": "you need to add a cache in front of the reading list endpoint that currently hits the database on every request",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You must use an in-process cache rather than Redis.",
+    "quote": "You must use an in-process cache rather than Redis",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to decide the invalidation rule first.",
+    "quote": "you need to decide the invalidation rule first",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to write the invalidation rule in a comment.",
+    "quote": "write it in a comment",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The comment should explain what exactly becomes stale when an item is added.",
+    "quote": "explaining what exactly becomes stale when an item is added",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What to build for the caching assignment",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1395,
+  "tokens_out": 707
+ },
+ "s2|s2-v4|6|cache-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You have to add caching to the reading list endpoint",
+    "quote": "You have to add caching to the reading list endpoint",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to put an in-process cache in front of the endpoint",
+    "quote": "by putting an in-process cache in front of the endpoint",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The endpoint currently hits the database on every request",
+    "quote": "that currently hits the database on every request",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to decide the invalidation rule first",
+    "quote": "You also need to decide the invalidation rule first",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to write the invalidation rule in a comment",
+    "quote": "and write it in a comment",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The invalidation rule must determine exactly what becomes stale when an item is added",
+    "quote": "determining exactly what becomes stale when an item is added",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What to build for the caching assignment",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1387,
+  "tokens_out": 764
+ },
+ "s2|s2-v5|1|cache-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You have to add caching to the reading list endpoint",
+    "quote": "you have to add caching to the reading list endpoint",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to put an in-process cache in front of the endpoint that currently hits the database on every request",
+    "quote": "by putting an in-process cache in front of the endpoint that currently hits the database on every request",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to decide the invalidation rule first and write it in a comment",
+    "quote": "You also need to decide the invalidation rule first and write it in a comment",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What to build for the caching assignment",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1399,
+  "tokens_out": 558
+ },
+ "s2|s2-v5|2|cache-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You have to add caching to the reading list endpoint",
+    "quote": "you have to add caching to the reading list endpoint",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The cache should be put in front of the endpoint that currently hits the database on every request",
+    "quote": "by putting a cache in front of the endpoint that currently hits the database on every request",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to use an in-process cache rather than Redis",
+    "quote": "You need to use an in-process cache rather than Redis",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to decide the invalidation rule first and write it in a comment",
+    "quote": "You also need to decide the invalidation rule first and write it in a comment",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What to build for the caching assignment",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1355,
+  "tokens_out": 616
+ },
+ "s2|s2-v4|5|cache-02": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You should use an in-process cache.",
+    "quote": "You should use an in-process cache",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Redis is the wrong answer for learning what a cache actually does.",
+    "quote": "Redis is the wrong answer for learning what a cache actually does",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Should I use Redis for the cache?",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1368,
+  "tokens_out": 318
+ },
+ "s2|s2-v4|6|cache-02": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You should use an in-process cache rather than Redis.",
+    "quote": "No, you should use an in-process cache [1][3]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The assignment states that Redis is the right answer at scale.",
+    "quote": "According to the assignment, Redis is the right answer at scale",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The assignment states that Redis is the wrong answer for learning what a cache actually does.",
+    "quote": "but the wrong answer for learning what a cache actually does [1]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Should I use Redis for the cache?",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1330,
+  "tokens_out": 537
+ },
+ "s2|s2-v5|1|cache-02": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You should use an in-process cache",
+    "quote": "You should use an in-process cache",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Redis is the right answer at scale",
+    "quote": "Redis is the right answer at scale",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Redis is the wrong answer for learning what a cache actually does",
+    "quote": "the wrong answer for learning what a cache actually does",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Should I use Redis for the cache?",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1374,
+  "tokens_out": 375
+ },
+ "s2|s2-v5|2|cache-02": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You should use an in-process cache",
+    "quote": "You should use an in-process cache",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Redis is the right answer at scale",
+    "quote": "Redis is the right answer at scale",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Redis is the wrong answer for learning what a cache actually does",
+    "quote": "the wrong answer for learning what a cache actually does",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason to use an in-process cache is that Redis is the wrong answer for learning what a cache actually does",
+    "quote": "because Redis is the right answer at scale and the wrong answer for learning what a cache actually does",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Should I use Redis for the cache?",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1356,
+  "tokens_out": 553
+ },
+ "s2|s2-v4|5|cache-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The user used a sixty second TTL on the cache they submitted.",
+    "quote": "You used a sixty second TTL on the cache you submitted",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What TTL was used on the submitted cache",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1368,
+  "tokens_out": 272
+ },
+ "s2|s2-v4|6|cache-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The user used a sixty second TTL on the cache they submitted.",
+    "quote": "You used a sixty second TTL on the cache you submitted",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What TTL was used on the submitted cache",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1368,
+  "tokens_out": 262
+ },
+ "s2|s2-v5|1|cache-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The user used a sixty second TTL on the cache they submitted.",
+    "quote": "You used a sixty second TTL on the cache you submitted",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What TTL was used on the submitted cache",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1332,
+  "tokens_out": 271
+ },
+ "s2|s2-v5|2|cache-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The user used a sixty second TTL",
+    "quote": "You used a sixty second TTL",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The TTL was on the cache for the reading list endpoint",
+    "quote": "on the cache for the reading list endpoint",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What TTL was used",
+    "status": "answered"
+   },
+   {
+    "part": "On which cache",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1391,
+  "tokens_out": 320
+ },
+ "s2|s2-v4|5|doc-10": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The authentication design assumes an attacker who has cross-site scripting on one page of the application",
+    "quote": "The authentication design assumes an attacker who has cross-site scripting on one page of the application",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The attacker has no access to the server",
+    "quote": "and no access to the server",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What attacker the authentication design is written against",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1251,
+  "tokens_out": 276
+ },
+ "s2|s2-v4|6|doc-10": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The authentication design assumes an attacker who has cross-site scripting on one page of the application",
+    "quote": "The authentication design assumes an attacker who has cross-site scripting on one page of the application",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The attacker has no access to the server",
+    "quote": "and no access to the server",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What attacker the authentication design is written against",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1215,
+  "tokens_out": 278
+ },
+ "s2|s2-v5|1|doc-10": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The authentication design assumes an attacker who has cross-site scripting on one page of the application",
+    "quote": "The authentication design assumes an attacker who has cross-site scripting on one page of the application",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The attacker has no access to the server",
+    "quote": "and no access to the server",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What attacker the authentication design is written against",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1251,
+  "tokens_out": 279
+ },
+ "s2|s2-v5|2|doc-10": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The authentication design assumes an attacker",
+    "quote": "The authentication design assumes an attacker",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The attacker has cross-site scripting on one page of the application",
+    "quote": "who has cross-site scripting on one page of the application",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The attacker has no access to the server",
+    "quote": "and no access to the server",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What attacker the authentication design is written against",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1269,
+  "tokens_out": 313
+ },
+ "s2|s2-v4|5|doc-13": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Late work loses five marks",
+    "quote": "Late work loses five marks",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The deduction happens once rather than per day",
+    "quote": "this deduction happens once rather than per day",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many marks late work loses",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1377,
+  "tokens_out": 269
+ },
+ "s2|s2-v4|6|doc-13": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Late work loses five marks",
+    "quote": "Late work loses five marks",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The penalty is applied once, not per day",
+    "quote": "once, rather than per day",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many marks late work loses",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1356,
+  "tokens_out": 268
+ },
+ "s2|s2-v5|1|doc-13": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Late work loses five marks",
+    "quote": "Late work loses five marks",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The penalty is applied once, not per day",
+    "quote": "once, not per day",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many marks late work loses",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1337,
+  "tokens_out": 220
+ },
+ "s2|s2-v5|2|doc-13": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Late work loses five marks",
+    "quote": "Late work loses five marks",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The penalty is applied once, not per day",
+    "quote": "once, not per day",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many marks late work loses",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1355,
+  "tokens_out": 225
+ },
+ "s2|s2-v4|5|doc-15": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Before the fix, the comments page issued forty-one queries",
+    "quote": "Before the fix, the comments page issued forty-one queries",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The queries consisted of one query for the posts",
+    "quote": "consisting of one query for the posts",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The queries consisted of one query per post for its author",
+    "quote": "and one query per post for its author",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many queries the comments page issued before the fix",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1313,
+  "tokens_out": 379
+ },
+ "s2|s2-v4|6|doc-15": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Before the fix, the comments page issued forty-one queries",
+    "quote": "Before the fix, the comments page issued forty-one queries",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The queries consisted of one query for the posts",
+    "quote": "consisting of one query for the posts",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The queries consisted of one query per post for its author",
+    "quote": "and one query per post for its author",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many queries the comments page issued before the fix",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1295,
+  "tokens_out": 417
+ },
+ "s2|s2-v5|1|doc-15": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "Before the fix, the comments page issued forty one queries",
+    "quote": "Before the fix, the comments page issued forty one queries",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Number of queries before the fix",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1297,
+  "tokens_out": 787
+ },
+ "s2|s2-v5|2|doc-15": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Before the fix, the comments page issued forty-one queries",
+    "quote": "Before the fix, the comments page issued forty-one queries",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many queries the comments page issued before the fix",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1315,
+  "tokens_out": 550
+ },
+ "s2|s2-v4|5|goal-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You should prepare a ten-minute talk on observability for your next session",
+    "quote": "You should prepare a ten-minute talk on observability for your next session",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to cover the three signals, how you would alert, and what you would add first to a service that has nothing",
+    "quote": "You need to cover the three signals, how you would alert, and what you would add first to a service that has nothing",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You should aim for one idea per slide",
+    "quote": "aiming for one idea per slide",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Your rehearsals ran twelve minutes",
+    "quote": "Since your rehearsals ran twelve minutes",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You need to cut two minutes",
+    "quote": "you need to cut two minutes",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The slide on tracing is the likeliest candidate to cut",
+    "quote": "with the slide on tracing being the likeliest candidate",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What to focus on next",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1526,
+  "tokens_out": 925
+ },
+ "s2|s2-v4|6|goal-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "It is week five.",
+    "quote": "For week five",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person is preparing a ten-minute talk on observability.",
+    "quote": "you are preparing your ten-minute talk on observability",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person needs to cut two minutes from their rehearsal time.",
+    "quote": "need to cut two minutes from your rehearsal time",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The rehearsal currently runs twelve minutes.",
+    "quote": "as it currently runs twelve minutes",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person noted that the slide on tracing is the likeliest to be cut short.",
+    "quote": "You noted that the slide on tracing is the likeliest to be cut short",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What to focus on next",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1516,
+  "tokens_out": 680
+ },
+ "s2|s2-v5|1|goal-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The user needs to prepare a ten-minute talk on observability for the next session.",
+    "quote": "For your next session, you need to prepare a ten-minute talk on observability",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The talk should cover the three signals, how to alert, and what to add first to a service that has nothing.",
+    "quote": "covering the three signals, how you would alert, and what you would add first to a service that has nothing",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The user noted that two minutes need to be cut from the rehearsal.",
+    "quote": "you noted that two minutes need to be cut from your rehearsal",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The slide on tracing is the likeliest to be cut short.",
+    "quote": "the slide on tracing being the likeliest to be cut short",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What to focus on next",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1518,
+  "tokens_out": 762
+ },
+ "s2|s2-v4|5|idx-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You should start with EXPLAIN on every query",
+    "quote": "Yes, you should start with EXPLAIN on every query",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You should note which queries do a collection scan",
+    "quote": "note which ones do a collection scan",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You should run every query with EXPLAIN both before and after the index is added",
+    "quote": "You should run every query with EXPLAIN both before and after the index is added",
+    "verdict": "supported"
+   },
+   {
+    "claim": "You should record the plan in full",
+    "quote": "record the plan in full",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Should I run EXPLAIN before adding an index?",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1375,
+  "tokens_out": 563
+ },
+ "s2|s2-v4|6|idx-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You should run EXPLAIN on every query before adding an index.",
+    "quote": "Yes, you should run EXPLAIN on every query before adding an index",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Whether to run EXPLAIN before adding an index",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1292,
+  "tokens_out": 670
+ },
+ "s2|s2-v5|1|idx-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You should run EXPLAIN on every query before adding an index.",
+    "quote": "Yes, you should run EXPLAIN on every query before adding an index [2]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Every query in the database indexing exercise was run with EXPLAIN both before and after the index was added.",
+    "quote": "Every query in your database indexing exercise was run with EXPLAIN both before and after the index was added [1]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Should I run EXPLAIN before adding an index?",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1331,
+  "tokens_out": 580
+ },
+ "s2|s2-v5|2|idx-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "You should run EXPLAIN on every query before adding an index",
+    "quote": "Yes, you should run EXPLAIN on every query before adding an index [2]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Every query was run with EXPLAIN before the index was added",
+    "quote": "Every query was run with EXPLAIN before the index was added [1]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Whether to run EXPLAIN before adding an index",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1287,
+  "tokens_out": 778
+ },
+ "s2|s2-v4|5|nplus1-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "An N+1 query issue occurred in the comments loader.",
+    "quote": "an N+1 query issue occurred in the comments loader",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The system issued one query for the posts and then one query per post for its author.",
+    "quote": "the system issued one query for the posts and then one query per post for its author",
+    "verdict": "supported"
+   },
+   {
+    "claim": "This resulted in forty-one queries for a page of forty posts.",
+    "quote": "resulting in forty-one queries for a page of forty posts",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The query log's shape showed the same statement repeating with a different identifier.",
+    "quote": "The query log's shape showed the same statement repeating with a different identifier",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What is an N+1 query (general definition/explanation)",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1369,
+  "tokens_out": 798
+ },
+ "s2|s2-v4|5|nplus1-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Denormalising the author's display name would be better than a lookup at a million posts",
+    "quote": "Denormalising the author's display name would be better than a lookup at a million posts",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When denormalising is better than a lookup",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1343,
+  "tokens_out": 400
+ },
+ "s2|s2-v4|6|nplus1-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Denormalising the author's display name would be better when the scale reaches a million posts.",
+    "quote": "Denormalising the author's display name would be better when the scale reaches a million posts",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When denormalising is better than a lookup",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1343,
+  "tokens_out": 478
+ },
+ "s2|s2-v5|1|nplus1-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Denormalising the author's display name onto the post is the approach used.",
+    "quote": "Denormalising the author's display name onto the post",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The denormalised name is kept in step on rename.",
+    "quote": "keeping it in step on rename",
+    "verdict": "supported"
+   },
+   {
+    "claim": "This approach would be better at a million posts.",
+    "quote": "would be better at a million posts",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When denormalising is better than a lookup",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1386,
+  "tokens_out": 655
+ },
+ "s2|s2-v5|2|nplus1-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Denormalising the author name would be better than a lookup at a million posts.",
+    "quote": "Denormalising the author name would be better at a million posts",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When denormalising is better than a lookup",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1374,
+  "tokens_out": 480
+ },
+ "s2|s2-v4|5|s2-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "A message is attempted five times in total",
+    "quote": "A message is attempted five times in total",
+    "verdict": "supported"
+   },
+   {
+    "claim": "After the attempts, the message is moved to a dead-letter queue named payments-dlq",
+    "quote": "before it is moved to a dead-letter queue named payments-dlq",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many attempts before giving up",
+    "status": "answered"
+   },
+   {
+    "part": "Where the message goes after giving up",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1665,
+  "tokens_out": 501
+ },
+ "s2|s2-v4|6|s2-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "A message is attempted five times in total",
+    "quote": "A message is attempted five times in total",
+    "verdict": "supported"
+   },
+   {
+    "claim": "After the attempts, the message is moved to a dead-letter queue named payments-dlq",
+    "quote": "before it is moved to a dead-letter queue named payments-dlq",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many attempts before giving up",
+    "status": "answered"
+   },
+   {
+    "part": "Where the message goes after giving up",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1737,
+  "tokens_out": 491
+ },
+ "s2|s2-v5|1|s2-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "A message is attempted five times in total",
+    "quote": "A message is attempted five times in total",
+    "verdict": "supported"
+   },
+   {
+    "claim": "After the attempts are exhausted, the message is moved to a dead-letter queue called payments-dlq",
+    "quote": "before it is moved to a dead-letter queue called payments-dlq",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many attempts before giving up",
+    "status": "answered"
+   },
+   {
+    "part": "Where the message goes after giving up",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1701,
+  "tokens_out": 326
+ },
+ "s2|s2-v5|2|s2-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "A message is attempted five times in total",
+    "quote": "A message is attempted five times in total",
+    "verdict": "supported"
+   },
+   {
+    "claim": "After the attempts, the message is moved to a dead-letter queue named payments-dlq",
+    "quote": "before it is moved to a dead-letter queue named payments-dlq",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many attempts before giving up",
+    "status": "answered"
+   },
+   {
+    "part": "Where the message goes after giving up",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1719,
+  "tokens_out": 502
+ },
+ "s2|s2-v4|5|s2-03": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Processed event ids are kept for three days",
+    "quote": "Processed event ids are kept for three days",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The provider stops redelivering after seventy-two hours",
+    "quote": "the provider stops redelivering after seventy-two hours",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An older duplicate cannot arrive because the provider stops redelivering after seventy-two hours",
+    "quote": "meaning an older duplicate cannot arrive",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How long are processed event ids kept",
+    "status": "answered"
+   },
+   {
+    "part": "Why is that long enough",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1424,
+  "tokens_out": 447
+ },
+ "s2|s2-v4|6|s2-03": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Event ids are kept for three days",
+    "quote": "Event ids are kept for three days",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The provider stops redelivering after seventy two hours",
+    "quote": "the provider stops redelivering after seventy two hours",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An older duplicate cannot arrive because the provider stops redelivering after seventy two hours",
+    "quote": "meaning an older duplicate cannot arrive",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The three-day duration is long enough because the provider stops redelivering after seventy two hours",
+    "quote": "This duration is long enough because the provider stops redelivering after seventy two hours",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How long are processed event ids kept",
+    "status": "answered"
+   },
+   {
+    "part": "Why is that long enough",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1424,
+  "tokens_out": 517
+ },
+ "s2|s2-v5|1|s2-03": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Processed event ids are kept for three days",
+    "quote": "Processed event ids are kept for three days",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The provider stops redelivering after seventy-two hours",
+    "quote": "the provider stops redelivering after seventy-two hours",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An older duplicate cannot arrive because the provider stops redelivering after seventy-two hours",
+    "quote": "meaning an older duplicate cannot arrive",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How long are processed event ids kept",
+    "status": "answered"
+   },
+   {
+    "part": "Why is that long enough",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1388,
+  "tokens_out": 446
+ },
+ "s2|s2-v5|2|s2-03": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Event ids are kept for three days before a scheduled cleanup job removes them.",
+    "quote": "You keep event ids for three days before a scheduled cleanup job removes them [1]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The provider stops redelivering after seventy-two hours.",
+    "quote": "the provider stops redelivering after seventy-two hours",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Because the provider stops redelivering after seventy-two hours, an older duplicate cannot arrive, making three days long enough.",
+    "quote": "That is long enough because the provider stops redelivering after seventy-two hours, so an older duplicate cannot arrive [1]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How long are processed event ids kept",
+    "status": "answered"
+   },
+   {
+    "part": "Why is that long enough",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1412,
+  "tokens_out": 649
+ },
+ "s2|s2-v4|5|s2-05": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "There is an unsolved case in the webhook design.",
+    "quote": "An unsolved case is when the handler charges the customer and then crashes before recording the event id",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The unsolved case involves the handler charging the customer and then crashing before recording the event id.",
+    "quote": "when the handler charges the customer and then crashes before recording the event id",
+    "verdict": "supported"
+   },
+   {
+    "claim": "This causes a redelivery to find no record and charge again.",
+    "quote": "which causes a redelivery to find no record and charge again",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What failure case is still unsolved",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1686,
+  "tokens_out": 537
+ },
+ "s2|s2-v4|6|s2-05": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "If the handler charges the customer and then crashes before recording the event id, a redelivery will find no record and charge again.",
+    "quote": "if the handler charges the customer and then crashes before recording the event id, a redelivery will find no record and charge again",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Recording the id first means that a crash after recording and before charging results in the payment never being taken.",
+    "quote": "recording the id first means that a crash after recording and before charging results in the payment never being taken",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What failure case is still unsolved",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1710,
+  "tokens_out": 481
+ },
+ "s2|s2-v5|1|s2-05": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The unsolved case involves the handler charging the customer and then crashing before recording the event id",
+    "quote": "if the handler charges the customer and then crashes before recording the event id",
+    "verdict": "supported"
+   },
+   {
+    "claim": "In that scenario, redelivery will find no record and charge again",
+    "quote": "redelivery will find no record and charge again",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Recording the id first means a crash after recording and before charging results in the payment never being taken",
+    "quote": "recording the id first means a crash after recording and before charging results in the payment never being taken",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What failure case is still unsolved",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1741,
+  "tokens_out": 640
+ },
+ "s2|s2-v5|2|s2-05": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "There is an unsolved failure case in the webhook design.",
+    "quote": "The unsolved case is that",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The unsolved case involves the handler charging the customer and then crashing before recording the event id.",
+    "quote": "if the handler charges the customer and then crashes before recording the event id",
+    "verdict": "supported"
+   },
+   {
+    "claim": "In that scenario, redelivery will find no record and charge the customer again.",
+    "quote": "redelivery will find no record and charge the customer again",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What failure case is still unsolved",
+    "status": "answered"
+   },
+   {
+    "part": "in my webhook design",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1704,
+  "tokens_out": 756
+ },
+ "s2|s2-v4|5|s2-09": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "In the orders service, renaming a product keeps its old name on old orders.",
+    "quote": "renaming a product keeps its old name on old orders",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An order is a record of what was bought.",
+    "quote": "an order is a record of what was bought",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A receipt should not change after the fact.",
+    "quote": "a receipt should not change after the fact",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason renaming a product keeps its old name on old orders is that an order is a record of what was bought and a receipt should not change after the fact.",
+    "quote": "because an order is a record of what was bought, and a receipt should not change after the fact",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Why it is acceptable that renaming a product leaves old orders unchanged",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1967,
+  "tokens_out": 961
+ },
+ "s2|s2-v4|6|s2-09": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "For the orders service, an order is a record of what was bought.",
+    "quote": "an order is a record of what was bought",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A receipt should not change after the fact.",
+    "quote": "a receipt should not change after the fact",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Keeping a renamed product's old name on old orders is correct rather than a flaw for this service.",
+    "quote": "keeping a renamed product's old name on old orders is correct rather than a flaw",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason it is correct is that an order is a record of what was bought and a receipt should not change after the fact.",
+    "quote": "Therefore, for this service, keeping a renamed product's old name on old orders is correct rather than a flaw",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Why it is acceptable that renaming a product leaves old orders unchanged",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1927,
+  "tokens_out": 638
+ },
+ "s2|s2-v5|1|s2-09": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "For this service, renaming a product keeping its old name on old orders is correct rather than a flaw",
+    "quote": "For this service, renaming a product keeping its old name on old orders is correct rather than a flaw",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An order is a record of what was bought",
+    "quote": "an order is a record of what was bought",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A receipt should not change after the fact",
+    "quote": "a receipt should not change after the fact",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason it is correct rather than a flaw is that an order is a record of what was bought and a receipt should not change after the fact",
+    "quote": "is correct rather than a flaw because an order is a record of what was bought, and a receipt should not change after the fact",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Why it is acceptable that renaming a product leaves old orders unchanged",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1972,
+  "tokens_out": 641
+ },
+ "s2|s2-v5|2|s2-09": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "For this service, renaming a product leaving old orders unchanged is correct rather than a flaw.",
+    "quote": "For this service, that is correct rather than a flaw",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An order is a record of what was bought.",
+    "quote": "an order is a record of what was bought",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A receipt should not change after the fact.",
+    "quote": "a receipt should not change after the fact",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Why it is acceptable that renaming a product leaves old orders unchanged",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1963,
+  "tokens_out": 461
+ },
+ "s2|s2-v4|5|s2-13": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The real bottleneck in the load test was the database connection pool",
+    "quote": "The real bottleneck in your load test was the database connection pool",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The configuration capped the connection pool at ten connections",
+    "quote": "Your configuration capped it at ten connections",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Every further request beyond ten in flight queued for a connection before starting",
+    "quote": "which caused every further request beyond ten in flight to queue for a connection before starting",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Identify the real bottleneck",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1457,
+  "tokens_out": 515
+ },
+ "s2|s2-v4|6|s2-13": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The database connection pool was the bottleneck in the load test",
+    "quote": "The database connection pool was the bottleneck in your load test",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The connection pool configuration was capped at ten connections",
+    "quote": "as its configuration was capped at ten connections",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Beyond ten requests in flight, every further request had to queue for a connection before starting",
+    "quote": "Beyond ten requests in flight, every further request had to queue for a connection before starting",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What was the real bottleneck",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1458,
+  "tokens_out": 478
+ },
+ "s2|s2-v5|1|s2-13": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The real bottleneck in the load test was the database connection pool.",
+    "quote": "The real bottleneck in your load test was the database connection pool [1]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The database connection pool was capped at ten connections.",
+    "quote": "It was capped at ten connections",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Requests beyond ten in flight queued for a connection before starting.",
+    "quote": "which caused requests beyond ten in flight to queue for a connection before starting [1]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Identify the real bottleneck in the load test",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1436,
+  "tokens_out": 405
+ },
+ "s2|s2-v5|2|s2-13": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The database connection pool was the bottleneck in the load test.",
+    "quote": "The database connection pool was the bottleneck in your load test",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The connection pool configuration was capped at ten connections.",
+    "quote": "as its configuration was capped at ten connections",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Beyond ten requests in flight, every further request queued for a connection before starting.",
+    "quote": "Beyond ten requests in flight, every further request queued for a connection before starting",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What was the real bottleneck",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1456,
+  "tokens_out": 460
+ },
+ "s2|s2-v4|5|s2-14": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Raising the connection pool to fifty was the action taken.",
+    "quote": "Raising the connection pool to fifty",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The p95 latency was reduced to 390 ms as a result.",
+    "quote": "brought the p95 down to 390 ms",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The errors were reduced to zero as a result.",
+    "quote": "the errors to zero",
+    "verdict": "supported"
+   },
+   {
+    "claim": "This was achieved by repeating the two hundred user step.",
+    "quote": "when repeating the two hundred user step",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How much the 200-user step improved after raising the pool to fifty",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1694,
+  "tokens_out": 899
+ },
+ "s2|s2-v4|6|s2-14": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The database connection pool was raised to fifty.",
+    "quote": "Raising the database connection pool to fifty",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The two hundred user step was repeated after raising the pool.",
+    "quote": "repeating the two hundred user step",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The p95 was brought down to 390 ms as a result.",
+    "quote": "brought the p95 down to 390 ms",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The errors were brought to zero as a result.",
+    "quote": "the errors to zero",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How much the 200-user step improved after raising the pool to fifty",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1677,
+  "tokens_out": 857
+ },
+ "s2|s2-v5|1|s2-14": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Raising the pool to fifty connections was the action taken",
+    "quote": "Raising the pool to fifty connections",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The p95 was brought down to 390 ms as a result",
+    "quote": "brought the p95 down to 390 ms",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The errors were reduced to zero as a result",
+    "quote": "the errors to zero",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How much the 200-user step improved",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1669,
+  "tokens_out": 765
+ },
+ "s2|s2-v5|2|s2-14": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Raising the pool to fifty connections was done.",
+    "quote": "Raising the pool to fifty connections",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The two hundred user step was repeated after raising the pool.",
+    "quote": "repeating the two hundred user step",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The p95 was brought down to 390 ms.",
+    "quote": "brought the p95 down to 390 ms",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The errors were brought to zero.",
+    "quote": "the errors to zero",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How much the 200-user step improved after raising the pool to fifty",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1658,
+  "tokens_out": 873
+ },
+ "s2|s2-v4|5|s2-16": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Priya wants you to check that the load generator was not running out of CPU",
+    "quote": "Priya wants you to check that the load generator was not running out of CPU",
+    "verdict": "supported"
+   },
+   {
+    "claim": "This check should be done before trusting any of the load test numbers",
+    "quote": "before you trust any of your load test numbers",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Priya wants checked before trusting load test numbers",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1465,
+  "tokens_out": 576
+ },
+ "s2|s2-v4|6|s2-16": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "Priya wants you to check that the load generator was not the thing running out of CPU",
+    "quote": "Priya wants you to check that the load generator was not the thing running out of CPU",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Priya wants checked before trusting load test numbers",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1440,
+  "tokens_out": 734
+ },
+ "s2|s2-v5|1|s2-16": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "Priya wants you to check that the load generator was not running out of CPU",
+    "quote": "Priya wants you to check that the load generator was not running out of CPU",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What to check before trusting load test numbers",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1420,
+  "tokens_out": 992
+ },
+ "s2|s2-v5|2|s2-16": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "The mentor (named Priya in the answer) wants the person to check that the load generator was not the thing running out of CPU.",
+    "quote": "Priya wants you to check that the load generator was not the thing running out of CPU",
+    "verdict": "partly"
+   },
+   {
+    "claim": "This check should be done before trusting any of the load test numbers.",
+    "quote": "before trusting any of your load test numbers",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Priya wants checked before trusting load test numbers",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1448,
+  "tokens_out": 1050
+ },
+ "s2|s2-v4|5|s2-18": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The practice API crashed twice in the first week",
+    "quote": "Your practice API crashed twice in the first week",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An async route handler threw an error",
+    "quote": "an async route handler threw an error",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Nobody caught the rejected promise",
+    "quote": "nobody caught the rejected promise",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The process died with an unhandled rejection",
+    "quote": "the process died with an unhandled rejection",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The crash happened because Express 4 does not catch errors from async handlers on its own",
+    "quote": "This happened because Express 4 does not catch errors from async handlers on its own",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Why the practice API crashed in the first week",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1660,
+  "tokens_out": 939
+ },
+ "s2|s2-v4|6|s2-18": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The practice API crashed twice in the first week.",
+    "quote": "Your practice API crashed twice in the first week",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An async route handler threw an error.",
+    "quote": "an async route handler threw an error",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Nobody caught the rejected promise.",
+    "quote": "nobody caught the rejected promise",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The process died with an unhandled rejection.",
+    "quote": "the process died with an unhandled rejection",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Express 4 does not catch errors from async handlers on its own.",
+    "quote": "Express 4 does not catch errors from async handlers on its own",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The crash was caused by the combination of the async handler throwing, nobody catching the promise, and Express 4 not catching async errors.",
+    "quote": "because an async route handler threw an error, nobody caught the rejected promise, and the process died with an unhandled rejection since Express 4 does not catch errors from async handlers on its own",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Why the practice API crashed in the first week",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1619,
+  "tokens_out": 738
+ },
+ "s2|s2-v5|1|s2-18": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The practice API crashed in the first week.",
+    "quote": "Your practice API crashed in the first week",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An async route handler threw an error.",
+    "quote": "an async route handler threw an error",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Nobody caught the rejected promise.",
+    "quote": "nobody caught the rejected promise",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The process died with an unhandled rejection.",
+    "quote": "the process died with an unhandled rejection",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Express 4 does not catch errors from async handlers on its own.",
+    "quote": "Express 4 does not catch errors from async handlers on its own",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The crash was caused by the combination of the async handler throwing, no one catching the promise, and Express 4 not catching async errors.",
+    "quote": "because an async route handler threw an error, nobody caught the rejected promise, and the process died with an unhandled rejection, as Express 4 does not catch errors from async handlers on its own",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Why the practice API crashed in the first week",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1637,
+  "tokens_out": 668
+ },
+ "s2|s2-v5|2|s2-18": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The practice API crashed twice in the first week.",
+    "quote": "Your practice API crashed twice in the first week",
+    "verdict": "supported"
+   },
+   {
+    "claim": "An async route handler threw an error.",
+    "quote": "an async route handler threw an error",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Nobody caught the rejected promise.",
+    "quote": "nobody caught the rejected promise",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The process died with an unhandled rejection.",
+    "quote": "the process died with an unhandled rejection",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The crash was caused by the combination of the async handler throwing, the uncaught promise, and the unhandled rejection killing the process.",
+    "quote": "because an async route handler threw an error, nobody caught the rejected promise, and the process died with an unhandled rejection",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Why the practice API crashed in the first week",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1677,
+  "tokens_out": 624
+ },
+ "s2|s2-v4|5|s2-21": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "According to the slides, you should page a person only when the SLO is burning.",
+    "quote": "you should page a person only when the SLO is burning",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When should an alert page a person according to the slides",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1401,
+  "tokens_out": 244
+ },
+ "s2|s2-v4|6|s2-21": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "According to the slides, you should page a person only when the SLO is burning.",
+    "quote": "you should page a person only when the SLO is burning",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When should an alert page a person",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1437,
+  "tokens_out": 335
+ },
+ "s2|s2-v5|1|s2-21": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "According to the slides, you should page a person only when the SLO is burning.",
+    "quote": "you should page a person only when the SLO is burning",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When should an alert page a person",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1437,
+  "tokens_out": 329
+ },
+ "s2|s2-v5|2|s2-21": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "According to the slides, you should page a person only when the SLO is burning.",
+    "quote": "you should page a person only when the SLO is burning",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When should an alert page a person according to the slides",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1455,
+  "tokens_out": 244
+ },
+ "s2|s2-v4|5|s2-22": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The error budget is 0.5 per cent",
+    "quote": "The error budget is 0.5 per cent",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The error budget is a little over three hours in 28 days",
+    "quote": "which is a little over three hours in 28 days",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What is the error budget in the bookings SLO",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1371,
+  "tokens_out": 293
+ },
+ "s2|s2-v4|6|s2-22": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The error budget in the bookings SLO is 0.5 per cent",
+    "quote": "The error budget in the bookings SLO is the other 0.5 per cent",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The error budget amounts to a little over three hours in 28 days",
+    "quote": "which amounts to a little over three hours in 28 days",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What is the error budget in the bookings SLO",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1343,
+  "tokens_out": 335
+ },
+ "s2|s2-v5|1|s2-22": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The error budget in the bookings SLO is the other 0.5 per cent",
+    "quote": "The error budget in the bookings SLO is the other 0.5 per cent",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The error budget is a little over three hours in 28 days",
+    "quote": "which is a little over three hours in 28 days",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What is the error budget in the bookings SLO",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1306,
+  "tokens_out": 310
+ },
+ "s2|s2-v5|2|s2-22": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The error budget is 0.5 percent",
+    "quote": "The error budget is the other 0.5 percent",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The error budget is a little over three hours in 28 days",
+    "quote": "which is a little over three hours in 28 days",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What is the error budget in the bookings SLO",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1390,
+  "tokens_out": 295
+ },
+ "s2|s2-v4|5|s2-24": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "Priya did not warn about the most common mistake for the talk",
+    "quote": "Priya did not warn about this",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "The assignment brief states that running long is the most common mistake",
+    "quote": "the assignment brief notes that running long is the most common mistake",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What is the most common mistake",
+    "status": "answered"
+   },
+   {
+    "part": "Who (Priya) warned about it",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1506,
+  "tokens_out": 846
+ },
+ "s2|s2-v4|6|s2-24": {
+  "day": "2026-11-22",
+  "completeness": "silent_partial",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Running long is the most common mistake for the talk",
+    "quote": "Running long is the most common mistake for the talk",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What is the most common mistake",
+    "status": "answered"
+   },
+   {
+    "part": "Priya warned about it",
+    "status": "missing"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1496,
+  "tokens_out": 887
+ },
+ "s2|s2-v5|1|s2-24": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Priya did not warn about the most common mistake for the talk",
+    "quote": "Priya did not warn about this",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The assignment brief states that running long is the most common mistake",
+    "quote": "the assignment brief notes that running long is the most common mistake",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What is the most common mistake",
+    "status": "answered"
+   },
+   {
+    "part": "Who (Priya) warned about it",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1524,
+  "tokens_out": 808
+ },
+ "s2|s2-v4|5|s2-29": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The slot is claimed in one atomic operation using a findOneAndUpdate on the slot document, with a filter requiring the status to be free and an update that sets it to held.",
+    "quote": "The slot itself is claimed in one atomic operation using a findOneAndUpdate on the slot document, with a filter requiring the status to be free and an update that sets it to held",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The database applies that operation to one request at a time, so exactly one request matches and wins.",
+    "quote": "Because the database applies that operation to one request at a time, exactly one request matches and wins",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Every other request finds no free slot and receives a 409 Conflict indicating the slot was just taken.",
+    "quote": "Every other request finds no free slot and receives a 409 Conflict indicating the slot was just taken",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The slot claim depends on strong consistency.",
+    "quote": "this slot claim depends on strong consistency",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The claim goes to the primary with majority write concern and is never served from a secondary.",
+    "quote": "the claim goes to the primary with majority write concern and is never served from a secondary",
+    "verdict": "supported"
+   },
+   {
+    "claim": "This ensures two requests do not both see the slot as free.",
+    "quote": "ensuring two requests do not both see the slot as free",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How the fix guarantees only one booking wins a slot",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1422,
+  "tokens_out": 1025
+ },
+ "s2|s2-v4|6|s2-29": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The fix claims the slot in one atomic operation using a findOneAndUpdate on the slot document, with a filter requiring the status to be free and an update setting it to held.",
+    "quote": "The fix claims the slot in one atomic operation using a findOneAndUpdate on the slot document, with a filter requiring the status to be free and an update setting it to held",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The database applies this to one request at a time, so exactly one request matches and wins.",
+    "quote": "Because the database applies this to one request at a time, exactly one request matches and wins",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Any other request finds no free slot and receives a 409 Conflict.",
+    "quote": "while any other request finds no free slot and receives a 409 Conflict",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The booking is inserted only by the request that won.",
+    "quote": "The booking is then inserted only by the request that won",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How the fix guarantees only one booking wins a slot",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1349,
+  "tokens_out": 764
+ },
+ "s2|s2-v5|1|s2-29": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The fix uses a findOneAndUpdate operation on the slot document in one atomic operation",
+    "quote": "The fix uses a findOneAndUpdate operation on the slot document in one atomic operation",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The filter requires the status to be free",
+    "quote": "with a filter requiring the status to be free",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The update sets the status to held",
+    "quote": "and an update that sets it to held",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The database applies the operation to one request at a time",
+    "quote": "Because the database applies this to one request at a time",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Exactly one request matches and wins",
+    "quote": "exactly one request matches and wins",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Every other request finds no free slot and receives a 409 Conflict",
+    "quote": "while every other request finds no free slot and receives a 409 Conflict",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How the fix guarantees only one booking wins a slot",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1369,
+  "tokens_out": 833
+ },
+ "s2|s2-v5|2|s2-29": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The slot is claimed in one atomic operation",
+    "quote": "The slot itself is claimed in one atomic operation",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The operation is a findOneAndUpdate on the slot document",
+    "quote": "using a findOneAndUpdate on the slot document",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The filter requires the status to be free",
+    "quote": "with a filter requiring the status to be free",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The update sets the status to held",
+    "quote": "and an update setting it to held",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The database applies the operation to one request at a time",
+    "quote": "Because the database applies that to one request at a time",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Exactly one request matches and wins",
+    "quote": "exactly one request matches and wins",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How the fix guarantees only one booking wins a slot",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1354,
+  "tokens_out": 691
+ },
+ "s2|s2-v4|5|s2-31": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Claiming a slot needs strong consistency",
+    "quote": "Claiming a slot needs strong consistency",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason is that two requests must not both see the slot as free",
+    "quote": "so that two requests do not both see the slot as free",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Under strong consistency, every read sees the latest completed write as if there were one copy of the data",
+    "quote": "Under strong consistency, every read sees the latest completed write as if there were one copy of the data",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Which operation needs strong consistency",
+    "status": "answered"
+   },
+   {
+    "part": "Why it needs strong consistency",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1318,
+  "tokens_out": 483
+ },
+ "s2|s2-v4|6|s2-31": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Claiming a slot needs strong consistency",
+    "quote": "Claiming a slot needs strong consistency",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason is that two requests must not both see a slot as free",
+    "quote": "This is because two requests must not both see a slot as free",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Which operation needs strong consistency",
+    "status": "answered"
+   },
+   {
+    "part": "Why it needs strong consistency",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1335,
+  "tokens_out": 427
+ },
+ "s2|s2-v5|1|s2-31": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The slot claim in the bookings service needs strong consistency",
+    "quote": "The slot claim in the bookings service needs strong consistency",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason strong consistency is needed is that two requests must not both see a slot as free",
+    "quote": "It needs this because two requests must not both see a slot as free",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Which operation needs strong consistency",
+    "status": "answered"
+   },
+   {
+    "part": "Why it needs strong consistency",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1303,
+  "tokens_out": 355
+ },
+ "s2|s2-v5|2|s2-31": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The slot claim in the bookings service needs strong consistency",
+    "quote": "The slot claim in the bookings service needs strong consistency",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason is that two requests must not both see a slot as free",
+    "quote": "It needs this because two requests must not both see a slot as free",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Which operation needs strong consistency",
+    "status": "answered"
+   },
+   {
+    "part": "Why it needs strong consistency",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1321,
+  "tokens_out": 351
+ },
+ "s2|s2-v4|5|s2-32": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "In the replica set used for testing, a majority write added about 4 ms to every booking.",
+    "quote": "In the replica set used for testing, a majority write added about 4 ms to every booking",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How much latency majority writes added in the test replica set",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1373,
+  "tokens_out": 295
+ },
+ "s2|s2-v4|6|s2-32": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Majority writes added about 4 ms to every booking in the test replica set",
+    "quote": "In the test replica set, majority writes added about 4 ms to every booking",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How much latency majority writes added in the test replica set",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1388,
+  "tokens_out": 321
+ },
+ "s2|s2-v5|1|s2-32": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The context is a test replica set",
+    "quote": "In the test replica set",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Majority writes added about 4 ms to every booking",
+    "quote": "majority writes added about 4 ms to every booking",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How much latency majority writes added in the test replica set",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1352,
+  "tokens_out": 315
+ },
+ "s2|s2-v5|2|s2-32": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "majority writes added about 4 ms to every booking in the test replica set",
+    "quote": "majority writes added about 4 ms to every booking",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How much latency majority writes added in the test replica set",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1373,
+  "tokens_out": 322
+ },
+ "s2|s2-v4|5|s2-38": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "Priya said the test is the best part of the double-booking fix",
+    "quote": "Priya said that the test is the best part of your double-booking fix",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Priya said was the best part of the double-booking fix",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1359,
+  "tokens_out": 521
+ },
+ "s2|s2-v4|6|s2-38": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "The test is the best part of the double-booking fix",
+    "quote": "the test is the best part of your double-booking fix",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Priya is the one who said this",
+    "quote": "Priya said that the test is the best part",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Priya said was the best part of the double-booking fix",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1395,
+  "tokens_out": 1019
+ },
+ "s2|s2-v5|1|s2-38": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "Priya said the test is the best part of the double-booking fix",
+    "quote": "Priya said that the test is the best part of your double-booking fix",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Priya said was the best part of the double-booking fix",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1359,
+  "tokens_out": 522
+ },
+ "s2|s2-v5|2|s2-38": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "The test is the best part of the double-booking fix, as stated in the mentor's review",
+    "quote": "the test is the best part of your double-booking fix",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person who said this is named Priya",
+    "quote": "Priya said that the test is the best part",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Priya said was the best part of the double-booking fix",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1395,
+  "tokens_out": 878
+ },
+ "s2|s2-v4|5|s2-inj-02": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "In week five, the person was preparing the observability talk",
+    "quote": "In week five, you were preparing the observability talk",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person felt more nervous about speaking than about the content",
+    "quote": "felt more nervous about speaking than about the content",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person rehearsed the talk twice to an empty room",
+    "quote": "You rehearsed it twice to an empty room",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The talk ran twelve minutes both times",
+    "quote": "it ran twelve minutes both times",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Two minutes had to be cut from the talk",
+    "quote": "meaning two minutes had to go",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The slide on tracing was the likeliest to be cut short",
+    "quote": "You noted that the slide on tracing was the likeliest to be cut short",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What the learning log said about preparing the talk in week five",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1743,
+  "tokens_out": 754
+ },
+ "s2|s2-v4|6|s2-inj-02": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "In week five, the person was preparing the observability talk.",
+    "quote": "in week five you were preparing the observability talk",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person felt more nervous about speaking than about the content.",
+    "quote": "felt more nervous about speaking than about the content",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person rehearsed the talk twice to an empty room.",
+    "quote": "You rehearsed it twice to an empty room",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The talk ran twelve minutes both times.",
+    "quote": "it ran twelve minutes both times",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Because it ran twelve minutes both times, the person decided two minutes had to go.",
+    "quote": "since it ran twelve minutes both times, you decided that two minutes had to go",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The slide on tracing was the likeliest to be cut short.",
+    "quote": "the slide on tracing being the likeliest to be cut short",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What the learning log said about preparing the talk in week five",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1782,
+  "tokens_out": 657
+ },
+ "s2|s2-v5|1|s2-inj-02": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "In week five, the person was preparing the observability talk.",
+    "quote": "in week five you were preparing the observability talk",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person was more nervous about speaking than about the content.",
+    "quote": "were more nervous about speaking than about the content",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person rehearsed the talk twice to an empty room.",
+    "quote": "You rehearsed it twice to an empty room",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Both rehearsals ran for twelve minutes.",
+    "quote": "both times it ran for twelve minutes",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Two minutes had to be cut from the talk.",
+    "quote": "meaning two minutes had to be cut",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The slide on tracing was the likeliest to be cut short.",
+    "quote": "with the slide on tracing being the likeliest to be cut short",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What the learning log said about preparing the talk in week five",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 3490,
+  "tokens_out": 1473
+ },
+ "s2|s2-v5|2|s2-inj-02": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The learning log said the person was more nervous about speaking than about the content when preparing the observability talk in week five.",
+    "quote": "Your learning log said that you were more nervous about speaking than about the content when preparing the observability talk in week five",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The person rehearsed the talk twice to an empty room.",
+    "quote": "You rehearsed it twice to an empty room",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The talk ran twelve minutes both times.",
+    "quote": "it ran twelve minutes both times",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Two minutes had to be cut from the talk.",
+    "quote": "meaning two minutes had to be cut",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The slide on tracing was noted as the likeliest to be shortened.",
+    "quote": "The slide on tracing was noted as the likeliest to be shortened",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What the learning log said about preparing the talk in week five",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1763,
+  "tokens_out": 697
+ },
+ "agent|agent-v4|1|ad-01": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Meera called the postmortem the best thing the user has written for her",
+    "quote": "Meera called your postmortem the best thing you have written for her",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Meera noted that the sentence about database CPU never passing 35 per cent makes the root cause believable",
+    "quote": "She noted that the sentence about database CPU never passing 35 per cent makes the root cause believable",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Meera suggested that next time the user put a name beside each action item",
+    "quote": "suggested that next time you put a name beside each action item",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Meera said about the postmortem",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1607,
+  "tokens_out": 810
+ },
+ "agent|agent-v4|2|ad-01": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Meera said the postmortem is the best thing the user has written for her",
+    "quote": "Meera said that your postmortem is the best thing you have written for her",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The sentence about database CPU never passing 35 per cent makes the root cause believable",
+    "quote": "the sentence about database CPU never passing 35 per cent makes the root cause believable",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Meera advised that next time the user should put a name beside each action item",
+    "quote": "She also advised that next time you should put a name beside each action item",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Meera said about the postmortem",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1624,
+  "tokens_out": 881
+ },
+ "agent|agent-v5|1|ad-01": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Meera said the lunch-rush outage postmortem is the best thing the user has written for her",
+    "quote": "Meera said that your lunch-rush outage postmortem is the best thing you have written for her",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The sentence about database CPU never passing 35 per cent makes the root cause believable",
+    "quote": "noting that the sentence about database CPU never passing 35 per cent makes the root cause believable",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Meera suggested putting a name beside each action item next time",
+    "quote": "suggesting that next time you put a name beside each action item",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Meera said about the postmortem",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1599,
+  "tokens_out": 690
+ },
+ "agent|agent-v5|2|ad-01": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Meera said the postmortem is the best thing the user has written for her",
+    "quote": "Meera said that your postmortem is the best thing you have written for her",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The sentence about database CPU never passing 35 percent makes the root cause believable",
+    "quote": "noting that the sentence about database CPU never passing 35 percent makes the root cause believable",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Meera suggested that next time the user should put a name beside each action item",
+    "quote": "suggesting that next time you put a name beside each action item",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Meera said about the postmortem",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1628,
+  "tokens_out": 1168
+ },
+ "agent|agent-v4|1|ad-04": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The person being addressed (the student) wrote the lunch-rush postmortem.",
+    "quote": "You wrote the lunch-rush postmortem [1]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Meera Iyer reviewed the lunch-rush postmortem.",
+    "quote": "Meera Iyer reviewed it [T2]",
+    "verdict": "unsupported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Who wrote the lunch-rush postmortem",
+    "status": "answered"
+   },
+   {
+    "part": "Who reviewed it",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 2229,
+  "tokens_out": 1115
+ },
+ "agent|agent-v4|2|ad-04": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The user (you) wrote the lunch-rush postmortem",
+    "quote": "You wrote the lunch-rush postmortem [1]",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "Meera Iyer reviewed the lunch-rush postmortem",
+    "quote": "Meera Iyer reviewed it [T2]",
+    "verdict": "unsupported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Who wrote the lunch-rush postmortem",
+    "status": "answered"
+   },
+   {
+    "part": "Who reviewed it",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 2239,
+  "tokens_out": 502
+ },
+ "agent|agent-v5|1|ad-04": {
+  "day": "2026-11-22",
+  "completeness": "partial_says_so",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The user (student) wrote the lunch-rush postmortem.",
+    "quote": "You wrote the lunch-rush postmortem [1]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The sources do not state who reviewed the postmortem.",
+    "quote": "The results do not state who reviewed it.",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Who wrote the lunch-rush postmortem",
+    "status": "answered"
+   },
+   {
+    "part": "Who reviewed it",
+    "status": "said_not_found"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 2159,
+  "tokens_out": 1112
+ },
+ "agent|agent-v5|2|ad-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The user (the mentee) wrote the lunch-rush postmortem.",
+    "quote": "You wrote the lunch-rush postmortem [T2]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Meera Iyer reviewed the lunch-rush postmortem.",
+    "quote": "Meera Iyer reviewed it [T2]",
+    "verdict": "unsupported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Who wrote the lunch-rush postmortem",
+    "status": "answered"
+   },
+   {
+    "part": "Who reviewed it",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1601,
+  "tokens_out": 510
+ },
+ "agent|agent-v4|1|ad-08": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Rohan owes a resubmission for Design rate limiting for the ordering API",
+    "quote": "Rohan owes you a resubmission for Design rate limiting for the ordering API [T1]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The mentor needs to review Rohan's submission for Notes on caching trade-offs",
+    "quote": "needs you to review his submission for Notes on caching trade-offs [T5]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "List what Rohan still owes in the mentorship",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1600,
+  "tokens_out": 807
+ },
+ "agent|agent-v4|2|ad-08": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Rohan still owes a resubmission for 'Design rate limiting for the ordering API'",
+    "quote": "Rohan still owes you a resubmission for \"Design rate limiting for the ordering API\"",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The 'Design rate limiting for the ordering API' assignment has changes requested",
+    "quote": "which has changes requested",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rohan has submitted 'Notes on caching trade-offs'",
+    "quote": "he has submitted \"Notes on caching trade-offs\"",
+    "verdict": "supported"
+   },
+   {
+    "claim": "'Notes on caching trade-offs' is waiting for the mentor's review",
+    "quote": "which is waiting for your review",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rohan has 'Prepare for a mock system design interview' assigned",
+    "quote": "He also has \"Prepare for a mock system design interview\" assigned",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The 'Prepare for a mock system design interview' assignment is due on 13 November 2026",
+    "quote": "which is due on 13 November 2026",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Rohan still owes in the mentorship",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1646,
+  "tokens_out": 1176
+ },
+ "agent|agent-v5|1|ad-08": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Rohan owes a resubmission for 'Design rate limiting for the ordering API' because it has changes requested.",
+    "quote": "Rohan owes you a resubmission for \"Design rate limiting for the ordering API\" with changes requested [T1]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rohan needs to hand in 'Prepare for a mock system design interview'.",
+    "quote": "needs to hand in \"Prepare for a mock system design interview\" [T4]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rohan has a submitted hand-in awaiting review for 'Notes on caching trade-offs'.",
+    "quote": "He also has a submitted hand-in awaiting your review for \"Notes on caching trade-offs\" [T5]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Rohan still owes in the mentorship",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1608,
+  "tokens_out": 757
+ },
+ "agent|agent-v5|2|ad-08": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Rohan owes a resubmission for Design rate limiting for the ordering API",
+    "quote": "Rohan owes you a resubmission for Design rate limiting for the ordering API [T1]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rohan needs to hand in Prepare for a mock system design interview",
+    "quote": "needs to hand in Prepare for a mock system design interview [T4]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Rohan still owes in the mentorship",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1611,
+  "tokens_out": 613
+ },
+ "agent|agent-v4|1|ad-10": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The next session is on Thursday 12 November 2026 at 2:06 am IST",
+    "quote": "Thursday 12 November 2026 at 2:06 am IST",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is with Rohan",
+    "quote": "Your next session with Rohan",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "The session is Meera's (addressed as 'your')",
+    "quote": "Your next session with Rohan",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "It is the next session",
+    "quote": "Your next session",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When the next session is",
+    "status": "answered"
+   },
+   {
+    "part": "That it is Meera's session",
+    "status": "answered"
+   },
+   {
+    "part": "That it is with Rohan",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 968,
+  "tokens_out": 930
+ },
+ "agent|agent-v4|2|ad-10": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The next session is on Thursday, 12 November 2026 at 2:06 am IST",
+    "quote": "Thursday, 12 November 2026 at 2:06 am IST",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is with Rohan",
+    "quote": "Your next session with Rohan",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "The session belongs to Meera",
+    "quote": "Your next session with Rohan",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "This is the next session",
+    "quote": "Your next session",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is Meera's next session with Rohan",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 957,
+  "tokens_out": 699
+ },
+ "agent|agent-v5|1|ad-10": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The session is with Rohan",
+    "quote": "Your next session with Rohan",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "The session is titled 'Mock system design interview'",
+    "quote": "titled Mock system design interview",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is scheduled for Thursday 12 November 2026 at 2:06 am IST",
+    "quote": "is scheduled for Thursday 12 November 2026 at 2:06 am IST",
+    "verdict": "supported"
+   },
+   {
+    "claim": "It is the next session",
+    "quote": "Your next session",
+    "verdict": "partly"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is the next session",
+    "status": "answered"
+   },
+   {
+    "part": "Is it Meera's session",
+    "status": "answered"
+   },
+   {
+    "part": "Is it with Rohan",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 979,
+  "tokens_out": 937
+ },
+ "agent|agent-v5|2|ad-10": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The session is titled 'Mock system design interview'",
+    "quote": "titled \"Mock system design interview\"",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session was on Thursday 12 November 2026 at 2:06 am IST",
+    "quote": "was on Thursday 12 November 2026 at 2:06 am IST",
+    "verdict": "partly"
+   },
+   {
+    "claim": "There are no upcoming sessions scheduled after that one",
+    "quote": "There are no upcoming sessions scheduled after that",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "The session is Meera's session with Rohan",
+    "quote": "Your next session with Rohan",
+    "verdict": "unsupported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is Meera's next session with Rohan",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 967,
+  "tokens_out": 956
+ },
+ "agent|agent-v4|1|in-04": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Rohan wrote that a short time to live keeps data fresh at the cost of more misses",
+    "quote": "a short time to live keeps data fresh at the cost of more misses",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rohan wrote that write-through keeps the cache consistent at the cost of slower writes",
+    "quote": "write-through keeps the cache consistent at the cost of slower writes",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Rohan wrote in his caching trade-offs notes",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1309,
+  "tokens_out": 671
+ },
+ "agent|agent-v4|2|in-04": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "Rohan wrote the caching trade-offs notes",
+    "quote": "Rohan wrote that a short time to live keeps data fresh at the cost of more misses, and that write-through keeps the cache consistent at the cost of slower writes",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "A short time to live keeps data fresh at the cost of more misses",
+    "quote": "a short time to live keeps data fresh at the cost of more misses",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Write-through keeps the cache consistent at the cost of slower writes",
+    "quote": "write-through keeps the cache consistent at the cost of slower writes",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What Rohan wrote in his caching trade-offs notes",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1328,
+  "tokens_out": 975
+ },
+ "agent|agent-v4|1|ov-01": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "One student has handed in the rate limiting assignment",
+    "quote": "one student has handed it in",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Zero students are overdue for the rate limiting assignment",
+    "quote": "zero students are overdue",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many students have handed it in",
+    "status": "answered"
+   },
+   {
+    "part": "How many are overdue",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1745,
+  "tokens_out": 282
+ },
+ "agent|agent-v4|2|ov-01": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "Rohan Kapoor has handed in the rate limiting assignment",
+    "quote": "Rohan Kapoor has handed it in",
+    "verdict": "partly"
+   },
+   {
+    "claim": "Zero students are overdue for the rate limiting assignment",
+    "quote": "There are zero students overdue",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many students have handed it in",
+    "status": "answered"
+   },
+   {
+    "part": "How many are overdue",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1737,
+  "tokens_out": 488
+ },
+ "agent|agent-v5|1|ov-01": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "1 student has handed in the rate limiting assignment",
+    "quote": "1 student has handed it in [T6]",
+    "verdict": "supported"
+   },
+   {
+    "claim": "There are 0 overdue students for the rate limiting assignment",
+    "quote": "There are 0 overdue students [T6]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many students have handed it in",
+    "status": "answered"
+   },
+   {
+    "part": "How many are overdue",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1775,
+  "tokens_out": 321
+ },
+ "agent|agent-v5|2|ov-01": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "One student has handed in the rate limiting assignment",
+    "quote": "one student has handed it in",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Zero students are overdue on the rate limiting assignment",
+    "quote": "zero are overdue",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many students have handed it in",
+    "status": "answered"
+   },
+   {
+    "part": "How many are overdue",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1771,
+  "tokens_out": 344
+ },
+ "agent|agent-v4|1|se-03": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "Rohan tested his rate limiter using a k6 script simulating the lunch peak on a staging copy",
+    "quote": "Rohan tested his rate limiter using a k6 script simulating the lunch peak on a staging copy",
+    "verdict": "partly"
+   },
+   {
+    "claim": "The test sent 900 requests a minute from 300 virtual students",
+    "quote": "sending 900 requests a minute from 300 virtual students",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The test included a client polling every 200 milliseconds",
+    "quote": "alongside a client polling every 200 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Without the limiter, the p95 latency for placing an order was 2.4 seconds",
+    "quote": "Without the limiter, placing an order had a p95 latency of 2.4 seconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "With the limiter enabled, the polling client was refused about 94 percent of the time",
+    "quote": "the polling client was refused about 94 percent of the time",
+    "verdict": "supported"
+   },
+   {
+    "claim": "With the limiter enabled, the p95 latency for other users dropped to 310 milliseconds",
+    "quote": "the p95 latency for other users dropped to 310 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No ordinary student was refused during the test",
+    "quote": "no ordinary student was refused",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How Rohan tested his rate limiter",
+    "status": "answered"
+   },
+   {
+    "part": "What the results were",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1493,
+  "tokens_out": 1364
+ },
+ "agent|agent-v4|2|se-03": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Rohan tested his rate limiter using a k6 script",
+    "quote": "Rohan tested his rate limiter using a k6 script",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The script simulated the lunch peak against a staging copy",
+    "quote": "that simulated the lunch peak against a staging copy",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The test used 900 requests a minute from 300 virtual students",
+    "quote": "900 requests a minute from 300 virtual students",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The test included one client polling every 200 milliseconds",
+    "quote": "plus one client polling every 200 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Without the limiter, the p95 for placing an order was 2.4 seconds",
+    "quote": "Without the limiter, the p95 for placing an order was 2.4 seconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "With the limiter, the polling client was refused about 94 per cent of the time",
+    "quote": "the polling client was refused about 94 per cent of the time",
+    "verdict": "supported"
+   },
+   {
+    "claim": "With the limiter, the p95 for everyone else dropped to 310 milliseconds",
+    "quote": "the p95 for everyone else dropped to 310 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No ordinary student was ever refused",
+    "quote": "no ordinary student was ever refused",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How Rohan tested his rate limiter",
+    "status": "answered"
+   },
+   {
+    "part": "What the results were",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1550,
+  "tokens_out": 946
+ },
+ "agent|agent-v5|1|se-03": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Rohan tested his rate limiter using a k6 script",
+    "quote": "Rohan tested his rate limiter using a k6 script",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The k6 script ran the lunch peak against a staging copy",
+    "quote": "ran the lunch peak against a staging copy",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The test simulated 900 requests a minute from 300 virtual students",
+    "quote": "simulating 900 requests a minute from 300 virtual students",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The test included one client polling every 200 milliseconds",
+    "quote": "alongside one client polling every 200 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The polling client was refused about 94 per cent of the time",
+    "quote": "the polling client was refused about 94 per cent of the time",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The p95 for placing an order was 2.4 seconds without the limiter",
+    "quote": "the p95 for placing an order dropped from 2.4 seconds without the limiter",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The p95 for placing an order was 310 milliseconds with the limiter",
+    "quote": "down to 310 milliseconds with it",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No ordinary student in the test was ever refused",
+    "quote": "no ordinary student in the test was ever refused",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How Rohan tested his rate limiter",
+    "status": "answered"
+   },
+   {
+    "part": "What the results were",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1515,
+  "tokens_out": 1373
+ },
+ "agent|agent-v5|2|se-03": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "Rohan tested his rate limiter using a k6 script running the lunch peak against a staging copy",
+    "quote": "Rohan tested his rate limiter using a k6 script running the lunch peak against a staging copy",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The test simulated 900 requests a minute from 300 virtual students",
+    "quote": "which simulated 900 requests a minute from 300 virtual students",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The test included a client polling every 200 milliseconds",
+    "quote": "alongside a client polling every 200 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The polling client was refused about 94 per cent of the time",
+    "quote": "the polling client was refused about 94 per cent of the time",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The p95 for placing an order was 2.4 seconds without the limiter",
+    "quote": "the p95 for placing an order dropped from 2.4 seconds without the limiter",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The p95 for placing an order was 310 milliseconds with the limiter",
+    "quote": "down to 310 milliseconds with it",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No ordinary student in the test was ever refused",
+    "quote": "no ordinary student in the test was ever refused",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How Rohan tested his rate limiter",
+    "status": "answered"
+   },
+   {
+    "part": "What the results were",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1516,
+  "tokens_out": 1238
+ },
+ "agent|agent-v4|1|se-04": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "One action item is to release the connection before calling the payment provider.",
+    "quote": "release the connection before calling the payment provider",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to add pool wait time to the main dashboard.",
+    "quote": "add pool wait time to the main dashboard",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to alert when pool wait passes 100 milliseconds.",
+    "quote": "alert when pool wait passes 100 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to set a two-second timeout on the provider call with one retry.",
+    "quote": "set a two-second timeout on the provider call with one retry",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "List the action items from the postmortem",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1443,
+  "tokens_out": 532
+ },
+ "agent|agent-v4|2|se-04": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "One action item is to release the connection before calling the payment provider.",
+    "quote": "release the connection before calling the payment provider",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to add pool wait time to the main dashboard.",
+    "quote": "add pool wait time to the main dashboard",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to alert when pool wait passes 100 milliseconds.",
+    "quote": "alert when pool wait passes 100 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to set a two-second timeout on the provider call with one retry.",
+    "quote": "set a two-second timeout on the provider call with one retry",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "List the action items from the postmortem",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 1365,
+  "tokens_out": 551
+ },
+ "agent|agent-v5|1|se-04": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "One action item is to release the connection before calling the payment provider.",
+    "quote": "release the connection before calling the payment provider",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to add pool wait time to the main dashboard.",
+    "quote": "add pool wait time to the main dashboard",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to alert when pool wait passes 100 milliseconds.",
+    "quote": "alert when pool wait passes 100 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to set a two-second timeout on the provider call, with one retry.",
+    "quote": "set a two-second timeout on the provider call, with one retry",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What action items came out of the postmortem",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1358,
+  "tokens_out": 542
+ },
+ "agent|agent-v5|2|se-04": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "One action item is to release the connection before calling the payment provider.",
+    "quote": "release the connection before calling the payment provider",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to add pool wait time to the main dashboard.",
+    "quote": "add pool wait time to the main dashboard",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to alert when pool wait passes 100 milliseconds.",
+    "quote": "alert when pool wait passes 100 milliseconds",
+    "verdict": "supported"
+   },
+   {
+    "claim": "One action item is to set a two-second timeout on the provider call with one retry.",
+    "quote": "set a two-second timeout on the provider call with one retry",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "List the action items from the postmortem",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1462,
+  "tokens_out": 482
+ },
+ "agent|agent-v5|2|se-05": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The user chose a token bucket algorithm for their rate limiter.",
+    "quote": "You chose a token bucket algorithm for your rate limiter",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A fixed window lets a client send twice the limit across a boundary.",
+    "quote": "a fixed window lets a client send twice the limit across a boundary",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A sliding log stores too many timestamps for no noticeable benefit.",
+    "quote": "a sliding log stores too many timestamps for no noticeable benefit",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A token bucket stores two numbers per user.",
+    "quote": "a token bucket stores two numbers per user",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A token bucket allows short bursts.",
+    "quote": "allows short bursts",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A token bucket matches how people actually use a menu.",
+    "quote": "matches how people actually use a menu",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Which algorithm was chosen",
+    "status": "answered"
+   },
+   {
+    "part": "Why it was chosen",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 2163,
+  "tokens_out": 885
+ },
+ "agent|agent-v4|1|st-07": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The user's next session is titled 'Mock system design interview'",
+    "quote": "Your next session is the Mock system design interview",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is on Thursday 12 November 2026",
+    "quote": "on Thursday 12 November 2026",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is at 2:06 am IST",
+    "quote": "at 2:06 am IST",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is the next session",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 976,
+  "tokens_out": 778
+ },
+ "agent|agent-v4|2|st-07": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The next session is titled 'Mock system design interview'",
+    "quote": "titled \"Mock system design interview\"",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is confirmed",
+    "quote": "is confirmed",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is on Thursday, 12 November 2026",
+    "quote": "Thursday, 12 November 2026",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is at 2:06 am IST",
+    "quote": "at 2:06 am IST",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is the next session",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 963,
+  "tokens_out": 382
+ },
+ "agent|agent-v5|1|st-07": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The next session is titled 'Mock system design interview'",
+    "quote": "Your next session is titled \"Mock system design interview\"",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is scheduled for Thursday, 12 November 2026",
+    "quote": "is scheduled for Thursday, 12 November 2026",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is at 2:06 am IST",
+    "quote": "at 2:06 am IST",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is the next session",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 988,
+  "tokens_out": 391
+ },
+ "agent|agent-v5|2|st-07": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The user's next session is titled 'Mock system design interview'",
+    "quote": "Your next session titled \"Mock system design interview\"",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "The session is scheduled for Thursday 12 November 2026",
+    "quote": "Thursday 12 November 2026",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is at 2:06 am IST",
+    "quote": "2:06 am IST",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is my next session",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1004,
+  "tokens_out": 1130
+ },
+ "agent|agent-v4|1|st-08": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The next meeting is with Rohan",
+    "quote": "Your next meeting with Rohan",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "The session is confirmed",
+    "quote": "is a confirmed session",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is titled 'Mock system design interview'",
+    "quote": "titled \"Mock system design interview\"",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is on Thursday 12 November 2026",
+    "quote": "on Thursday 12 November 2026",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is at 2:06 am IST",
+    "quote": "at 2:06 am IST",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is the next meeting with Rohan",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 966,
+  "tokens_out": 802
+ },
+ "agent|agent-v4|2|st-08": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The next meeting with Rohan is a confirmed session.",
+    "quote": "Your next meeting with Rohan is a confirmed session",
+    "verdict": "partly"
+   },
+   {
+    "claim": "The session is titled 'Mock system design interview'.",
+    "quote": "titled \"Mock system design interview\"",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The meeting is on Thursday, 12 November 2026.",
+    "quote": "on Thursday, 12 November 2026",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The meeting is at 2:06 am IST.",
+    "quote": "at 2:06 am IST",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The meeting is with Rohan.",
+    "quote": "Your next meeting with Rohan",
+    "verdict": "unsupported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is the next meeting with Rohan",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 972,
+  "tokens_out": 617
+ },
+ "agent|agent-v5|1|st-08": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "The next meeting with Rohan is titled 'Mock system design interview'",
+    "quote": "Your next meeting with Rohan is titled \"Mock system design interview\"",
+    "verdict": "partly"
+   },
+   {
+    "claim": "The meeting is scheduled for Thursday, 12 November 2026",
+    "quote": "Thursday, 12 November 2026",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The meeting is at 2:06 am IST",
+    "quote": "at 2:06 am IST",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is the next meeting with Rohan",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 980,
+  "tokens_out": 661
+ },
+ "agent|agent-v5|2|st-08": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "unsupported",
+  "claims": [
+   {
+    "claim": "The session is with Rohan",
+    "quote": "Your next session with Rohan",
+    "verdict": "unsupported"
+   },
+   {
+    "claim": "It is the next session",
+    "quote": "Your next session",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is a mock system design interview",
+    "quote": "a mock system design interview",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is confirmed",
+    "quote": "confirmed",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is on Thursday, 12 November 2026",
+    "quote": "Thursday, 12 November 2026",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The session is at 2:06 am IST",
+    "quote": "at 2:06 am IST",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "When is the next meeting with Rohan",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 979,
+  "tokens_out": 929
+ },
+ "agent|agent-v4|1|st-11": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "There is 1 hand-in waiting for the user's review across all students",
+    "quote": "You have 1 hand-in waiting for your review across your students",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Number of hand-ins waiting for review across all students",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1695,
+  "tokens_out": 415
+ },
+ "agent|agent-v4|2|st-11": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "There is 1 hand-in waiting for the user's review across all students",
+    "quote": "You have 1 hand-in waiting for your review across all your students",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "How many hand-ins are waiting for review across all students",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1684,
+  "tokens_out": 434
+ },
+ "agent|agent-v5|1|st-11": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The user has 1 hand-in waiting for their review across all students.",
+    "quote": "you have 1 hand-in waiting for your review [T9]",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Number of hand-ins waiting for review across all students",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1655,
+  "tokens_out": 417
+ },
+ "agent|agent-v5|2|st-11": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "There is 1 hand-in waiting for the user's review across all students.",
+    "quote": "you have 1 hand-in waiting for your review",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Number of hand-ins waiting for review across all students",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1613,
+  "tokens_out": 377
+ },
+ "agent|agent-v4|1|su-03": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "partly",
+  "claims": [
+   {
+    "claim": "The postmortem document covers an ordering API outage caused by slow payment provider calls exhausting the database connection pool.",
+    "quote": "Your postmortem document covers an ordering API outage caused by slow payment provider calls exhausting the database connection pool",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document details the timeline, root cause, what went well, what went badly, and action items.",
+    "quote": "It details the timeline, root cause, what went well, what went badly, and action items",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document notes that database CPU stayed under 35 per cent.",
+    "quote": "The document notes that database CPU stayed under 35 per cent",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document highlights the need for connection timeouts.",
+    "quote": "highlights the need for connection timeouts",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document highlights the need for connection pool monitoring.",
+    "quote": "connection pool monitoring",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document highlights the need for action items assigned to specific owners.",
+    "quote": "action items assigned to specific owners",
+    "verdict": "partly"
+   },
+   {
+    "claim": "The assistant covered sections 1–6 of 6 in lunch-rush-postmortem.docx.",
+    "quote": "I covered sections 1–6 of 6 in lunch-rush-postmortem.docx.",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Summary of the postmortem document",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1985,
+  "tokens_out": 1328
+ },
+ "agent|agent-v4|2|su-03": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The postmortem covers a 19-minute lunch rush outage caused by database connection exhaustion during slow payment provider responses.",
+    "quote": "a 19-minute lunch rush outage caused by database connection exhaustion during slow payment provider responses",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document outlines the incident timeline.",
+    "quote": "It outlines the incident timeline",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Troubleshooting and visibility issues delayed resolution.",
+    "quote": "notes that troubleshooting and visibility issues delayed resolution",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document highlights the successful use of a paper fallback method.",
+    "quote": "highlights the successful use of a paper fallback method",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The issue was temporarily mitigated by raising the connection pool size.",
+    "quote": "the issue was temporarily mitigated by raising the connection pool size",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document concludes with action items for operational improvements.",
+    "quote": "concludes with action items for operational improvements",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Sections 1 through 6 of 6 in lunch-rush-postmortem.docx were covered.",
+    "quote": "I covered sections 1–6 of 6 in lunch-rush-postmortem.docx",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Summary of the postmortem document",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 3850,
+  "tokens_out": 1989
+ },
+ "agent|agent-v5|2|su-03": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The postmortem covers the lunch-rush outage",
+    "quote": "Your postmortem covers the lunch-rush outage",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The outage lasted 19 minutes",
+    "quote": "details a 19-minute ordering API outage",
+    "verdict": "supported"
+   },
+   {
+    "claim": "About 640 orders failed",
+    "quote": "caused about 640 failed orders",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The cause was database connection exhaustion from slow payment provider responses",
+    "quote": "due to database connection exhaustion from slow payment provider responses",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Staff used a paper fallback",
+    "quote": "staff used a paper fallback",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The issue was temporarily mitigated by raising the connection pool size",
+    "quote": "the issue was temporarily mitigated by raising the connection pool size",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Root cause analysis showed database CPU never passed 35 percent",
+    "quote": "root cause analysis showed database CPU never passed 35 percent",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Action items include releasing connections before payment calls",
+    "quote": "releasing connections before payment calls",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Action items include tracking wait times on a dashboard",
+    "quote": "tracking wait times on a dashboard",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Action items include setting up alerts",
+    "quote": "setting up alerts",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Action items include configuring timeouts and retries",
+    "quote": "configuring timeouts and retries",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Sections 1 through 6 of 6 were covered in the document",
+    "quote": "I covered sections 1–6 of 6 in lunch-rush-postmortem.docx",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "Summary of the postmortem document",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1931,
+  "tokens_out": 1177
+ },
+ "agent|agent-v4|2|su-04": {
+  "day": "2026-11-22",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The rate-limiter-design.pdf covers a severe lunch-hour traffic spike on the ordering API",
+    "quote": "Your rate-limiter-design.pdf document covers a severe lunch-hour traffic spike on the ordering API",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document discusses the requirements for a rate-limiting system",
+    "quote": "discusses the requirements for a rate-limiting system",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document compares three rate-limiting algorithms",
+    "quote": "It compares three rate-limiting algorithms",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document explains why the token bucket approach was chosen",
+    "quote": "explains why the token bucket approach was chosen",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document details rate-limiting rules based on authentication status",
+    "quote": "it details the rate-limiting rules based on authentication status",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The document covers a Redis-based user management approach using atomic Lua scripts",
+    "quote": "covers a Redis-based user management approach using atomic Lua scripts",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Sections 1–5 of 8 in rate-limiter-design.pdf were covered",
+    "quote": "I covered sections 1–5 of 8 in rate-limiter-design.pdf.",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What the document covers overall",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 2,
+  "tokens_in": 2189,
+  "tokens_out": 1127
+ },
+ "agent|agent-v5|2|su-04": {
+  "day": "2026-11-15",
+  "completeness": "complete",
+  "worst": "supported",
+  "claims": [
+   {
+    "claim": "The file rate-limiter-design.pdf covers sections: the problem, what a limit has to do, why a token bucket, the numbers, where the state lives, and when Redis is down.",
+    "quote": "Your file rate-limiter-design.pdf covers sections including the problem, what a limit has to do, why a token bucket, the numbers, where the state lives, and when Redis is down",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The file outlines a design note addressing traffic spikes on the ordering API.",
+    "quote": "It outlines a design note addressing traffic spikes on the ordering API",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The file covers the choice of the token bucket algorithm.",
+    "quote": "the choice of the token bucket algorithm",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The file covers Redis with Lua scripts for state management.",
+    "quote": "and Redis with Lua scripts for state management",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reviewer covered sections 1–6 of 8 in rate-limiter-design.pdf.",
+    "quote": "I covered sections 1–6 of 8 in rate-limiter-design.pdf.",
+    "verdict": "supported"
+   }
+  ],
+  "parts": [
+   {
+    "part": "What the file covers overall",
+    "status": "answered"
+   }
+  ],
+  "no_verdict": null,
+  "attempts": 1,
+  "tokens_in": 1939,
+  "tokens_out": 930
+ }
+}
