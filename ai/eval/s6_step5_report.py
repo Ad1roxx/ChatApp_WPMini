@@ -96,11 +96,13 @@ def agent_code(version: str, run: int) -> dict:
 
 
 def mean(xs) -> float:
+    """A run with nothing to measure (None) is left out, not counted as zero (found in the dry run)."""
+    xs = [x for x in xs if x is not None]
     return statistics.mean(xs) if xs else 0.0
 
 
-def share(j: dict) -> float:
-    return j["supported"] / j["claims"] if j["claims"] else 0.0
+def share(j: dict) -> float | None:
+    return j["supported"] / j["claims"] if j["claims"] else None
 
 
 def decide(kind: str, pair: dict, state: dict, code) -> tuple[list[str], dict]:
@@ -139,7 +141,7 @@ def decide(kind: str, pair: dict, state: dict, code) -> tuple[list[str], dict]:
     for role, (v, runs) in pair.items():
         for x, y, n in zip(j[role], c[role], runs):
             lines.append(f"  {v} run {n}: sample {x['verdict']}/{x['items']} judged; silent partial {x['silent']}/{x['verdict']}; "
-                         f"claims supported {x['supported']}/{x['claims']} ({100 * share(x):.1f}%), partly {x['partly']}, unsupported "
+                         f"claims supported {x['supported']}/{x['claims']} ({100 * (share(x) or 0):.1f}%), partly {x['partly']}, unsupported "
                          f"{x['unsupported']}; answers with an unsupported claim {x['anyUnsupported']}/{x['verdict']}; "
                          f"full run: uncited denials {y['denials']}/{y['answered']} answered")
     return lines, rule
