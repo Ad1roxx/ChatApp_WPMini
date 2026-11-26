@@ -497,3 +497,12 @@ def test_every_sync_of_a_record_purges_its_ocr_results(monkeypatch):
     monkeypatch.setattr(sync, "purge_ocr", lambda records, t, i: purged.append((t, i)) or 0)
     sync._sync_one(None, None, "submission", "s1")
     assert purged == [("submission", "s1")]
+
+
+def test_with_no_time_left_a_page_is_not_even_rendered(monkeypatch):
+    doc = pymupdf.open(stream=scan_pdf([["x"]] * 2), filetype="pdf")
+    rendered = []
+    real = ocr.page_image
+    monkeypatch.setattr(ocr, "page_image", lambda page, dpi: rendered.append(page.number) or real(page, dpi))
+    ocr.ocr_pages(doc, [0, 1], budget_s=0.5, reader=fake_reader())
+    assert rendered == []
