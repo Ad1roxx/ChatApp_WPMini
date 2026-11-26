@@ -39,7 +39,7 @@ import jsonschema
 
 from criteria import WINDOW_CHARS, normalise, quote_in, require_gemini
 from extract import has_unread
-from ocr import NO_IMAGE_TEXT
+from ocr import NO_IMAGE_TEXT, UNCLEAR_IMAGE
 from providers import DEFAULT_BUDGET_S, TRUNCATED
 
 ASSESS_PROMPT_VERSION = "coverage-v1"
@@ -72,6 +72,7 @@ REASON_TEXT = {
     "no_verdict": "no verdict was given for it",
     "set_aside": "evidence set aside as a possible instruction; check this part yourself",
     "evidence_found": "evidence was found; check this part yourself",
+    "unclear_image": "a picture in the submission couldn't be read clearly; check it yourself.",
 }
 
 # A line that speaks to whoever marks the work, or makes a claim about the
@@ -320,8 +321,10 @@ def assess(criteria: list[dict], text: str, files: list[dict], provider, *, budg
     # Absence cannot be claimed then.
     low_text = any(p.get("low") for p in passages)
     # An image read with no readable text in it (a graph, a layout) is listed, but is not text OCR missed.
-    unread_scan = any(u.get("reason") != NO_IMAGE_TEXT for f in files for c in f["chunks"]
-                      for u in (c.get("unread") or {}).get("ocr_unread") or [])
+    misses = [(f["name"], u) for f in files for c in f["chunks"] for u in (c.get("unread") or {}).get("ocr_unread") or []]
+    unread_scan = any(u.get("reason") not in (NO_IMAGE_TEXT, UNCLEAR_IMAGE) for _, u in misses)
+    # The human (Entry 174): a picture with words, none read with confidence, stops every Not found.
+    unclear = list(dict.fromkeys(_unclear_place(name, u) for name, u in misses if u.get("reason") == UNCLEAR_IMAGE))
     settled = {c["id"]: {"criterionId": c["id"], "criterion": c["text"], **_cant(c, "set_aside", ""), "offered": []}
                for c in criteria if c["id"] in set_aside_for and not evidence[c["id"]]}
     to_judge = [c for c in criteria if c["id"] not in settled]
@@ -351,7 +354,7 @@ def assess(criteria: list[dict], text: str, files: list[dict], provider, *, budg
                 given[v["criterion_id"]] = v
         for c in batch:
             settled[c["id"]] = _settle(c, given.get(c["id"]), handles[c["id"]], why if data is None else None, low_text=low_text,
-                                       unread_scan=unread_scan)
+                                       unread_scan=unread_scan, unclear=unclear)
 
     return {
         "verdicts": [settled[c["id"]] for c in criteria],
@@ -378,8 +381,17 @@ def _unread_place(u: dict) -> str:
     return f"page {u['page']}" if u.get("page") else "the image"
 
 
+def _unclear_place(name: str, u: dict) -> str:
+    bits = [f"image {u['image']}"] if u.get("image") else [name]
+    if u.get("near"):
+        bits.append(f"near '{u['near']}'")
+    elif u.get("page") and u.get("image"):
+        bits.append(f"page {u['page']}")
+    return ", ".join(bits)
+
+
 def _settle(criterion: dict, given: dict | None, handles: dict[str, dict], failure: str | None, *, low_text: bool = False,
-            unread_scan: bool = False) -> dict:
+            unread_scan: bool = False, unclear: list[str] | None = None) -> dict:
     """One criterion's verdict, as code decides it from what the model said.
 
     S7: text read by OCR with low confidence is never trusted on its own. Met or Partially met
@@ -389,13 +401,14 @@ def _settle(criterion: dict, given: dict | None, handles: dict[str, dict], failu
     The false Not found fix (eval/s8-notfound-rule.txt): Not found for a criterion the evidence pass
     found verified quotes for becomes Can't assess (evidence_found). Every verdict keeps the evidence
     it was offered (`offered`), whatever it is, so its reason can be read afterwards."""
-    settled = _settle_one(criterion, given, handles, failure, low_text=low_text, unread_scan=unread_scan)
+    settled = _settle_one(criterion, given, handles, failure, low_text=low_text, unread_scan=unread_scan,
+                          unclear=unclear or [])
     settled["offered"] = [{"handle": h, "quote": e["quote"], "where": e["where"]} for h, e in handles.items()]
     return settled
 
 
 def _settle_one(criterion: dict, given: dict | None, handles: dict[str, dict], failure: str | None, *, low_text: bool,
-                unread_scan: bool) -> dict:
+                unread_scan: bool, unclear: list[str]) -> dict:
     out = {"criterionId": criterion["id"], "criterion": criterion["text"]}
     if given is None:
         return {**out, **_cant(criterion, "no_verdict", failure or "")}
@@ -410,6 +423,10 @@ def _settle_one(criterion: dict, given: dict | None, handles: dict[str, dict], f
         return {**out, **_cant(criterion, "evidence_found", ""), "strippedCitations": stripped}
     if (verdict in ("met", "partially_met") and all(handles[h].get("low") for h in cited)) or (verdict == "not_found" and low_text):
         return {**out, **_cant(criterion, "low_confidence_ocr", ""), "strippedCitations": stripped}
+    if verdict == "not_found" and unclear:
+        cant = _cant(criterion, "unclear_image", "")
+        cant["reasonText"] = f"a picture in the submission couldn't be read clearly ({'; '.join(unclear)}); check it yourself."
+        return {**out, **cant, "strippedCitations": stripped}
     if verdict == "not_found" and unread_scan:
         return {**out, **_cant(criterion, "unreadable", "scanned pages OCR could not read"), "strippedCitations": stripped}
 

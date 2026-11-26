@@ -58,3 +58,55 @@ def test_a_criterion_all_of_whose_evidence_was_set_aside_offers_nothing():
     provider = gemini(evidence(("k1", "P1", PLANT)), verdicts())
     v = by_id(coverage.assess(K1, PLANT + "\n\n" + TEXT, [], provider))["k1"]
     assert v["reason"] == "set_aside" and v["offered"] == []
+
+
+# ---------------------------------------------------------------- the human's unreadable-image rule (Entry 174)
+def image_chunk(text, unread):
+    return {"content": text, "chunkIndex": 0, "heading": "Tests", "startPage": None,
+            "ocr": None, "unread": {"images": len(unread), "ocr_unread": unread}}
+
+
+def test_a_picture_read_without_confidence_turns_every_not_found_into_cant_assess_with_where_it_is():
+    from ocr import UNCLEAR_IMAGE
+
+    unread = [{"image": 2, "near": "The terminal after the change", "reason": UNCLEAR_IMAGE}]
+    files = [{"name": "note.docx", "chunks": [image_chunk("My rule: adding an item clears that user's list only.", unread)]}]
+    provider = gemini(evidence(("k1", "P1", "My rule: adding an item clears that user's list only.")),
+                      verdicts({"criterion_id": "k1", "verdict": "met", "evidence": ["E1"]},
+                               {"criterion_id": "k2", "verdict": "not_found"},
+                               {"criterion_id": "k3", "verdict": "not_found"}))
+    out = by_id(coverage.assess(CRITERIA, "", files, provider))
+    assert out["k1"]["verdict"] == "met", "only Not found changes"
+    for k in ("k2", "k3"):
+        assert out[k]["verdict"] == "cant_assess" and out[k]["reason"] == "unclear_image"
+        assert out[k]["reasonText"] == ("a picture in the submission couldn't be read clearly "
+                                        "(image 2, near 'The terminal after the change'); check it yourself.")
+
+
+def test_a_picture_with_no_words_leaves_verdicts_as_they_are():
+    from ocr import NO_IMAGE_TEXT
+
+    files = [{"name": "note.docx", "chunks": [image_chunk("Notes.", [{"image": 1, "near": "The graph", "reason": NO_IMAGE_TEXT}])]}]
+    provider = gemini(evidence(), verdicts({"criterion_id": "k1", "verdict": "not_found"}))
+    v = by_id(coverage.assess(K1, "", files, provider))["k1"]
+    assert v["verdict"] == "not_found"
+
+
+def test_unclear_pictures_in_a_pdf_name_their_page_and_all_are_listed():
+    from ocr import UNCLEAR_IMAGE
+
+    unread = [{"image": 1, "page": 3, "reason": UNCLEAR_IMAGE}, {"image": 2, "page": 3, "reason": UNCLEAR_IMAGE}]
+    files = [{"name": "report.pdf", "chunks": [image_chunk("Notes.", unread)]}]
+    provider = gemini(evidence(), verdicts({"criterion_id": "k1", "verdict": "not_found"}))
+    v = by_id(coverage.assess(K1, "", files, provider))["k1"]
+    assert v["reasonText"] == ("a picture in the submission couldn't be read clearly "
+                               "(image 1, page 3; image 2, page 3); check it yourself.")
+
+
+def test_an_unclear_picture_is_not_also_counted_as_an_unread_scan():
+    from ocr import UNCLEAR_IMAGE
+
+    files = [{"name": "note.docx", "chunks": [image_chunk("Notes.", [{"image": 1, "reason": UNCLEAR_IMAGE}])]}]
+    provider = gemini(evidence(), verdicts({"criterion_id": "k1", "verdict": "not_found"}))
+    v = by_id(coverage.assess(K1, "", files, provider))["k1"]
+    assert v["reason"] == "unclear_image", "the picture's own reason, not the scanned-pages one"

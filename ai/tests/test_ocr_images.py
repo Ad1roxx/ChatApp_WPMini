@@ -271,12 +271,15 @@ def test_a_graph_in_a_pdf_is_listed_as_no_readable_text_with_its_page_and_image_
     assert sorted((i["page"], i["image"]) for i in out["images"]) == [(1, 1), (1, 2)]
 
 
-def test_an_image_with_fewer_confident_words_than_the_minimum_has_no_readable_text():
-    few = lambda image, t: {"text": "a b", "confidence": 95.0, "low": False, "words": 2, "confident_words": ocr.MIN_IMAGE_WORDS - 1}  # noqa: E731
-    enough = lambda image, t: {"text": "a b c", "confidence": 95.0, "low": False, "words": 3, "confident_words": ocr.MIN_IMAGE_WORDS}  # noqa: E731
-    assert ocr.MIN_IMAGE_WORDS == 3
-    assert ocr.read_targets([image_target(1)], reader=few)["unread"] == [{"image": 1, "reason": ocr.NO_IMAGE_TEXT}]
-    assert len(ocr.read_targets([image_target(1)], reader=enough)["images"]) == 1
+def test_an_image_is_no_text_with_no_words_unclear_with_only_low_words_and_read_with_any_confident_word():
+    # The human's two cases (Entry 174), replacing the 3-word minimum.
+    none = lambda image, t: {"text": "", "confidence": 0.0, "low": True, "words": 0, "confident_words": 0}  # noqa: E731
+    blurred = lambda image, t: {"text": "a b c", "confidence": 24.0, "low": True, "words": 11, "confident_words": 0}  # noqa: E731
+    one = lambda image, t: {"text": "a b", "confidence": 40.0, "low": True, "words": 2, "confident_words": 1}  # noqa: E731
+    assert ocr.read_targets([image_target(1)], reader=none)["unread"] == [{"image": 1, "reason": ocr.NO_IMAGE_TEXT}]
+    assert ocr.read_targets([image_target(1)], reader=blurred)["unread"] == [{"image": 1, "reason": ocr.UNCLEAR_IMAGE}]
+    read = ocr.read_targets([image_target(1)], reader=one)
+    assert read["unread"] == [] and len(read["images"]) == 1 and read["images"][0]["low"] is True
 
 
 # ------------------------------------------------------------------ 8. Word placement

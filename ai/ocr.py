@@ -24,8 +24,9 @@ high confidence, since Tesseract's confidence covers only the words it found.
 Images (Entry 173): a PNG or JPEG attachment is read as one page, its EXIF orientation applied first; a picture
 embedded in a Word file, or in a PDF page that has text, is read too, and its text records where it sits (page or
 nearest paragraph, and its number). The same caps, timeout and cut-off apply, and an image counts against the page
-cap. Icons and bullets (under MIN_IMAGE_SIDE or MIN_IMAGE_PIXELS) are skipped and counted; an image with too few
-confident words is listed as "image has no readable text"; any other image type is "unsupported image type".
+cap. Icons and bullets (under MIN_IMAGE_SIDE or MIN_IMAGE_PIXELS) are skipped and counted; an image with no words is
+listed as "image has no readable text", one whose words are all below the cut-off as "image could not be read
+clearly" (Entry 174); any other image type is "unsupported image type".
 
 Handwriting is out of scope: Tesseract is not a handwriting model, and nothing here claims it reads it.
 """
@@ -52,7 +53,7 @@ log = logging.getLogger(__name__)
 
 # Bumped whenever a change here could change what a page reads as: stored results from another
 # version are read again, never reused (eval/s7-ocr-rule.txt measures one version).
-OCR_VERSION = "ocr-v2"  # v1: prepare() deskews and evens lighting; v2: dark images inverted, and images read (Entry 173)
+OCR_VERSION = "ocr-v3"  # v1: deskew and even lighting; v2: dark images inverted, images read (Entry 173); v3: unclear images (174)
 
 PAGE_LIMIT = "page limit"
 TIME_LIMIT = "time limit"
@@ -219,9 +220,12 @@ READABLE_IMAGES = {"image/png": "PNG", "image/jpeg": "JPEG"}
 # Smaller than this, an image is an icon, a bullet or a rule: skipped, and counted as skipped, not as unread.
 MIN_IMAGE_SIDE = 16  # px, the shorter side
 MIN_IMAGE_PIXELS = 10_000  # px, e.g. 100 x 100 or a one-line screenshot of 400 x 25
-# Fewer words than this at or above the confidence cut-off, and an image has no readable text (a graph, a
-# layout): listed as such, never skipped silently.
-MIN_IMAGE_WORDS = 3
+# The human's two cases for an image OCR could not use (2026-11-27, after S7 was measured; Entry 174):
+# - no words detected at all (a graph, a layout): "image has no readable text", listed, verdicts unchanged;
+# - words detected, every one below the confidence cut-off: "image could not be read clearly", listed, and in
+#   S8 every Not found for that hand-in becomes Can't assess.
+# An image with any word at or above the cut-off is read as text, flagged low if its mean is below it.
+UNCLEAR_IMAGE = "image could not be read clearly"
 # A screenshot is at screen resolution, and Tesseract misreads text that small: an image file under this on
 # its longer side is read at twice its size (on a stand-in terminal screenshot, 40% of characters wrong at
 # its own size, 6% at twice it; Entry 173). Never past OCR_MAX_PIXELS.
@@ -483,8 +487,11 @@ def read_targets(targets: list[dict], *, budget_s=None, max_pages=None, clock=ti
             pages.append({**t["at"], "dpi": dpi, "deskew": angle, **read})
         else:
             confident = read.get("confident_words", read["words"] if not read["low"] else 0)
-            if confident < MIN_IMAGE_WORDS:
+            if not read["words"]:
                 miss(t, NO_IMAGE_TEXT)  # a graph, a layout, a photo: listed, never skipped silently
+                continue
+            if not confident:
+                miss(t, UNCLEAR_IMAGE)  # words there, none read with confidence: S8 cannot claim absence
                 continue
             images.append({**t["at"], "deskew": angle, **read})
     unread.sort(key=lambda u: (u.get("page") or 0, u.get("image") or 0))
