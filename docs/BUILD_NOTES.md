@@ -8971,8 +8971,47 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 173 — S7: images read by OCR (attachments, and pictures in Word and PDF files); the rule waits for the human's OK of its image marks
+
+**The human's decisions** (2026-11-27):
+- The S7 rule is approved, with two additions: the number of scan questions at each level stated next to the recall marks (40, the same 40 at each level), and a "good page" defined as one with a CER of 5% or less.
+- PNG and JPEG attachments go through the same OCR path as one page, with the same caps, timeout, confidence and set-aside filter, and their EXIF orientation is applied first. Other image types are listed as "not read (unsupported image type)". A phone-photo JPEG with EXIF rotation joins the S7 set.
+- Scope correction: the human's real files are mostly PDF and Word, often with screenshots. So pictures embedded in Word files and in PDF pages with text are read too; tiny images are skipped under a stated size; each image's text records where it sits; images with no readable text are reported as such; the set gains a Word file and a PDF with screenshots, and an S8 case whose evidence is only in a screenshot.
+- The S8 false-not-found fix is approved as proposed, and its rule (`ai/eval/s8-notfound-rule.txt`) was committed before anything of it was built. Correction made in that rule before any measurement: the set is 18 cases (61 labelled criteria), not "36 cases", which was the 18 counted once in each of two runs.
+- Next after S7 and that fix: the table-rubric extraction (R8), ahead of other S8 work, because the human's real rubric is a table.
+
+**Decided on a stand-in, before any measured file.** On a throwaway terminal screenshot, the scan preparation wiped out light-on-dark text (100% CER), so `prepare()` now inverts an image darker than mid-grey first. Screen-resolution text read at 40% CER at its own size and 6% at twice it, so an image file under 2000 px on its longer side is read at twice its size (never past the 25-million-pixel cap). OCR_VERSION is now `ocr-v2`, so stored v1 results are read again.
+
+**What is built.**
+- **`ai/ocr.py`.**
+  - Image files: only PNG and JPEG by their actual format (a GIF named .png is refused); HEIC and other types are "unsupported image type". EXIF orientation is applied, transparency is flattened onto white, and an image over 50 million pixels is refused before it is decoded; one between 25 and 50 million is scaled down to 25.
+  - Pictures in a Word file's body, in reading order, numbered from 1, each with its nearest paragraph (its own, or the one before it, cut to 60 characters). Headers, footers and floating text boxes are not walked.
+  - Pictures on PDF pages that have text, numbered within their page, read at their own resolution without the page's text over them. An image covering 70% or more of a page that has text is that page's own scan under its text layer, or a background, and is not read again. Pages with no text layer are read whole, as before, never twice.
+  - Icons are skipped and counted, not listed as unread: under 16 px on a side or 10,000 px in area. An image needs 3 words at or above the cut-off of 60, or it is listed as "image has no readable text".
+  - Pages and images share one cap (20 a file) and one budget (120 s), in document order; an image past the cap is "page limit (images count with pages)".
+- **`ai/extract.py`.** An image's text becomes its own section carrying `{confidence, low, source: "image", image, near}`. In a PDF it sits on its page after the page's text; in a Word file, right after the section it sits in, under that section's heading. `extract_image` reads an image attachment as one page. What is unread after OCR no longer counts images read, images with no text, or skipped icons. A PDF whose only images are icons asks for no OCR and counts none of them unread (from Codex's review, below).
+- **`ai/ocr_queue.py`, `ai/sources.py`.** The queue opens each type itself; PNG and JPEG are now extractable, and the OCR hook applies to PDF, Word, PNG and JPEG.
+- **S8 (`ai/coverage.py`, `server/lib/coverageReport.js`).** Evidence from an image says "text read from an image (image n) near "...""; an image the file could not have read is listed with its place and reason; a GIF, WebP or HEIC file is "not read (unsupported image type)". An image with no readable text does not stop Not found; any other image OCR missed makes Not found into Can't assess (unreadable), as a missed page does.
+- **The panel.** A citation from a picture says "text read from an image (image n) near "..."", with ", with low confidence: check the original" when low. Both file areas say "Scanned pages, images and screenshots are read automatically; handwriting is not."
+- **The set (`ai/eval/s7_images.py`, `ai/eval/s7_eval.py`).** A phone-photo JPEG on its side with EXIF orientation 6; a Word hand-in and a PDF, each with a terminal screenshot, a code-and-output screenshot, a graph with no text and an icon; truth text for each; and the S8 case (k1 in the text, k2 only in the terminal screenshot, both labelled Met). Conditions 6 to 8 of the rule are computed from these. The cases were run once through extraction to check they work, before the image marks were set, and the rule says so.
+
+**Tests.** `ai/tests/test_ocr_images.py` (implementer; diff read by me, plus two from Codex's test-gap review), `ai/tests/test_s7_eval.py` extended to the eight conditions, and the frontend and server tests for the new wording. `test_ocr_images.py` has 73, against the real Tesseract. The touched Python suites: 282 passed. Frontend `copilot-lib`: 23/23; server `coverage-report`: 27/27. The pre-push hook runs everything.
+
+**Mutation checks, in the worktree.** 36 mutants, 35 caught. The one missed was real: nothing tested that a transparent screenshot is put on white rather than black. A test now does, and catches that mutant.
+
+**Review.** - Codex's step review made one finding: that skipped PDF images stay counted as unread. Not real as stated, since the skipped counts do reach extraction (a PDF with a full-page image, an icon and a screenshot counts 0 unread). A narrower case was real and is fixed: a PDF whose only images are skipped never asked for OCR, so its icons stayed unread. A second plain review of the commit found nothing.
+- Its attack review made three findings. EXIF orientation checked after the size cap: not real, since turning an image does not change its pixel count. A PDF image placed twice is read once: not a risk, since it is the same picture; only its second place is not recorded (open item). An image with no readable text does not stop Not found: a real question, and the human's (below).
+- Its test-gap review made three findings. JPEG through indexing, and the set-aside filter on image text through `assess`: real, and both are now tested. Confident-word counting on real output: already pinned by `test_confidence_is_the_mean_of_real_words_and_below_60_is_low` (`.agent-logs/s173-s7-images-codex.md`).
+
+**For the human.**
+- The image marks of the rule. Mark 6's figures have been seen.
+- Whether an image with no readable text should stop S8 saying Not found. Codex's sharper case: a blurry screenshot whose words all read below 60 is also "no readable text".
+
+---
+
 ### Open items / "later" list
 
+- **S7 images (Entry 173):** a planted line sharing a paragraph with other text is set aside together with that text (safe, but the neighbour's words go to the mentor's set-aside list, not to evidence); a PDF image placed twice records only its first place; pictures in Word headers, footers and floating text boxes are not read.
 - ~~**Groups: no screen yet for adding or removing members (Entry 159)**~~ — built in Entry 162.
 - ~~**For the human (Entry 162): an open group page does not hear of a membership change made by someone else**~~ — done in Entry 163, the human's decision.
 - ~~**`backTo` in the chat page (Entry 159)**~~ — done in Entry 161.
