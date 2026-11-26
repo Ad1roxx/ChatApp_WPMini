@@ -53,6 +53,7 @@ TIME_LIMIT = "time limit"
 TOO_LARGE = "page too large"
 UNREADABLE = "page image could not be read"
 UNAVAILABLE = "OCR is not available on this server"
+NO_TEXT = "no text found on the page"
 
 # Below this, a page is not worth giving to Tesseract: it would time out the budget for nothing.
 MIN_PAGE_SECONDS = 1.0
@@ -109,11 +110,9 @@ def read_image(image, timeout_s: float) -> dict:
     pt = _pytesseract()
     try:
         data = pt.image_to_data(image, lang=OCR_LANG, output_type=pt.Output.DICT, timeout=timeout_s)
-    except RuntimeError as err:
+    except RuntimeError as err:  # pytesseract's TesseractError is one too
         if "timeout" in str(err).lower():
             raise TimeoutError(TIME_LIMIT) from err
-        raise ValueError(UNREADABLE) from err
-    except pt.TesseractError as err:
         raise ValueError(UNREADABLE) from err
     return words_to_page(data)
 
@@ -228,6 +227,12 @@ def ocr_pages(document, page_numbers: list[int], *, budget_s=None, max_pages=Non
             log.warning("page %d could not be rendered for OCR (%s)", n + 1, type(err).__name__)
             unread.append({"page": n + 1, "reason": UNREADABLE})
             continue
+        # Rendering and preparing count against the budget too: Tesseract gets what is left after them.
+        left = budget_s - (clock() - started)
+        if left < MIN_PAGE_SECONDS:
+            out_of_time = True
+            unread.append({"page": n + 1, "reason": TIME_LIMIT})
+            continue
         try:
             read = reader(image, left)
         except TimeoutError:
@@ -236,6 +241,14 @@ def ocr_pages(document, page_numbers: list[int], *, budget_s=None, max_pages=Non
             continue
         except ValueError:
             unread.append({"page": n + 1, "reason": UNREADABLE})
+            continue
+        except Exception as err:  # noqa: BLE001 - a page that fails is listed as not read, never dropped with the job
+            log.warning("page %d could not be read by OCR (%s)", n + 1, type(err).__name__)
+            unread.append({"page": n + 1, "reason": UNREADABLE})
+            continue
+        if not read["words"]:
+            # Nothing found: a blank page, or one too faint to read. Listed, never silently left out.
+            unread.append({"page": n + 1, "reason": NO_TEXT})
             continue
         pages.append({"page": n + 1, "dpi": dpi, "deskew": angle, **read})
     unread.sort(key=lambda u: u["page"])

@@ -275,6 +275,7 @@ def test_a_miss_is_queued_not_read_and_the_queue_reads_it_stores_it_and_resyncs(
 
     data = scan_pdf([[LINE]])
     monkeypatch.setattr(sources, "_attachment_bytes", lambda db, file_id: data)
+    monkeypatch.setattr(sources, "attachment_file_ids", lambda db, t, i: {"f1"})
     resyncs = []
     q = OcrQueue(FakeStore(), records=None, resync=lambda t, i: resyncs.append((t, i)))
     entry = {"file_id": "f1", "parent_type": "submission", "parent_id": "s1"}
@@ -383,3 +384,116 @@ def test_a_tilted_unevenly_lit_page_is_read_whole():
     read = " ".join(out["pages"][0]["text"].split())
     assert read.count("lunch rush") >= 5, read
     assert abs(out["pages"][0]["deskew"] + 3) <= 0.5
+
+
+# ------------------------------------------------------------------ found by review (Entry 172)
+def test_with_no_time_left_tesseract_is_not_called_at_all():
+    doc = pymupdf.open(stream=scan_pdf([["x"]] * 2), filetype="pdf")
+    calls = []
+
+    def read(image, timeout_s):
+        calls.append(timeout_s)
+        return {"text": "x", "confidence": 90.0, "low": False, "words": 1}
+    out = ocr.ocr_pages(doc, [0, 1], budget_s=0.5, reader=read)
+    assert calls == [] and [u["reason"] for u in out["unread"]] == [ocr.TIME_LIMIT] * 2
+
+
+def test_rendering_and_preparing_count_against_the_budget(monkeypatch):
+    doc = pymupdf.open(stream=scan_pdf([["x"]] * 2), filetype="pdf")
+    clock, given = Clock(), []
+    real = ocr.prepare
+
+    def slow_prepare(image):
+        clock.now += 100
+        return real(image)
+    monkeypatch.setattr(ocr, "prepare", slow_prepare)
+
+    def read(image, timeout_s):
+        given.append(timeout_s)
+        return {"text": "x", "confidence": 90.0, "low": False, "words": 1}
+    out = ocr.ocr_pages(doc, [0, 1], budget_s=120, clock=clock, reader=read)
+    assert given == [20], "Tesseract gets what is left after preparing, not before"
+    assert out["unread"] == [{"page": 2, "reason": ocr.TIME_LIMIT}], "the second page's preparing used the rest"
+
+
+def test_a_page_with_no_words_is_listed_never_left_out():
+    blank = pymupdf.open()
+    page = blank.new_page()
+    page.insert_image(page.rect, pixmap=pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.IRect(0, 0, 400, 560), 0))
+    out = ocr.ocr_pages(blank, [0], reader=lambda image, t: {"text": "", "confidence": 0.0, "low": True, "words": 0})
+    assert out["pages"] == [] and out["unread"] == [{"page": 1, "reason": ocr.NO_TEXT}]
+
+
+def test_any_failure_reading_a_page_lists_it_as_unreadable():
+    doc = pymupdf.open(stream=scan_pdf([["x"]]), filetype="pdf")
+
+    def broken(image, timeout_s):
+        raise OSError("tesseract vanished")
+    out = ocr.ocr_pages(doc, [0], reader=broken)
+    assert out["unread"] == [{"page": 1, "reason": ocr.UNREADABLE}]
+
+
+def test_a_file_that_left_its_record_while_being_read_is_not_kept(monkeypatch):
+    import sources
+
+    monkeypatch.setattr(sources, "_attachment_bytes", lambda db, file_id: scan_pdf([[LINE]]))
+    monkeypatch.setattr(sources, "attachment_file_ids", lambda db, t, i: set())
+    resyncs = []
+    q = OcrQueue(FakeStore(), records=None, resync=lambda t, i: resyncs.append((t, i)))
+    assert q.run("f1", "submission", "s1") is None
+    assert q.results.docs == [] and resyncs == []
+
+
+def low_chunk(text, unread=None):
+    return {"content": text, "chunkIndex": 0, "heading": None, "startPage": 1, "ocr": {"confidence": 40.0, "low": True},
+            "unread": unread}
+
+
+def test_through_assess_not_found_with_low_confidence_ocr_is_cant_assess():
+    from test_coverage import evidence, gemini, verdicts
+
+    files = [{"name": "scan.pdf", "chunks": [low_chunk("A circular buffer keeps two indexes on a fixed array.")]}]
+    provider = gemini(evidence(), verdicts({"criterion_id": "k1", "verdict": "not_found"}))
+    out = coverage.assess([CRIT], "", files, provider)
+    v = out["verdicts"][0]
+    assert v["verdict"] == "cant_assess" and v["reason"] == "low_confidence_ocr"
+
+
+def test_through_assess_met_on_low_confidence_ocr_alone_is_cant_assess():
+    from test_coverage import evidence, gemini, verdicts
+
+    files = [{"name": "scan.pdf", "chunks": [low_chunk("Two indexes chase each other around a fixed array.")]}]
+    provider = gemini(evidence(("k1", "P1", "Two indexes chase each other")),
+                      verdicts({"criterion_id": "k1", "verdict": "met", "evidence": ["E1"]}))
+    v = coverage.assess([CRIT], "", files, provider)["verdicts"][0]
+    assert v["verdict"] == "cant_assess" and v["reason"] == "low_confidence_ocr"
+
+
+def test_through_assess_not_found_with_a_scanned_page_ocr_could_not_read_is_cant_assess():
+    from test_coverage import evidence, gemini, verdicts
+
+    chunk = dict(low_chunk("Notes read well."), ocr={"confidence": 90.0, "low": False},
+                 unread={"pages_without_text": 1, "ocr_unread": [{"page": 2, "reason": ocr.TIME_LIMIT}]})
+    provider = gemini(evidence(), verdicts({"criterion_id": "k1", "verdict": "not_found"}))
+    v = coverage.assess([CRIT], "", [{"name": "scan.pdf", "chunks": [chunk]}], provider)["verdicts"][0]
+    assert v["verdict"] == "cant_assess" and v["reason"] == "unreadable"
+    assert "could not read" in v["reasonText"]
+
+
+def test_a_word_with_no_confidence_is_not_counted():
+    data = {"text": ["Pool", "smudge"], "conf": [80, -1], "block_num": [1, 1], "par_num": [1, 1], "line_num": [1, 1]}
+    page = ocr.words_to_page(data)
+    assert page["text"] == "Pool" and page["words"] == 1 and page["confidence"] == 80.0
+
+
+def test_every_sync_of_a_record_purges_its_ocr_results(monkeypatch):
+    import sources
+    import sync
+
+    purged = []
+    monkeypatch.setattr(sources, "source_documents", lambda records, t, i: [])
+    monkeypatch.setattr(sync, "_replace", lambda store, documents, budget=None: (set(), 0))
+    monkeypatch.setattr(sync, "_remove_unless_seen", lambda store, query, seen: 0)
+    monkeypatch.setattr(sync, "purge_ocr", lambda records, t, i: purged.append((t, i)) or 0)
+    sync._sync_one(None, None, "submission", "s1")
+    assert purged == [("submission", "s1")]

@@ -109,6 +109,10 @@ class OcrQueue:
             result = (self.reader or ocr.ocr_pages)(document, pages)
         finally:
             document.close()
+        if parent_type and parent_id and file_id not in sources.attachment_file_ids(self.records, parent_type, parent_id):
+            # The file left its record while it was being read: keep nothing of it.
+            log.info("OCR of file %s not kept: it is no longer on %s %s", file_id, parent_type, parent_id)
+            return None
         self.results.replace_one(
             {"fileId": file_id, "version": ocr.OCR_VERSION},
             {"fileId": file_id, "version": ocr.OCR_VERSION, "parentType": parent_type,

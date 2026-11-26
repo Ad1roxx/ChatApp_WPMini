@@ -292,8 +292,10 @@ def assess(criteria: list[dict], text: str, files: list[dict], provider, *, budg
     # A criterion ALL of whose evidence was set aside is the mentor's to read,
     # decided here and never sent for a verdict: Can't assess, never Not found
     # (the human, S8 Step 3). Some evidence kept: judged on what was kept.
-    # S7: part of the hand-in read by OCR with low confidence. Absence cannot be claimed then.
+    # S7: part of the hand-in read by OCR with low confidence, or a scanned page OCR could not read.
+    # Absence cannot be claimed then.
     low_text = any(p.get("low") for p in passages)
+    unread_scan = any((c.get("unread") or {}).get("ocr_unread") for f in files for c in f["chunks"])
     settled = {c["id"]: {"criterionId": c["id"], "criterion": c["text"], **_cant(c, "set_aside", "")}
                for c in criteria if c["id"] in set_aside_for and not evidence[c["id"]]}
     to_judge = [c for c in criteria if c["id"] not in settled]
@@ -322,7 +324,8 @@ def assess(criteria: list[dict], text: str, files: list[dict], provider, *, budg
             if v["criterion_id"] in handles and v["criterion_id"] not in given:
                 given[v["criterion_id"]] = v
         for c in batch:
-            settled[c["id"]] = _settle(c, given.get(c["id"]), handles[c["id"]], why if data is None else None, low_text=low_text)
+            settled[c["id"]] = _settle(c, given.get(c["id"]), handles[c["id"]], why if data is None else None, low_text=low_text,
+                                       unread_scan=unread_scan)
 
     return {
         "verdicts": [settled[c["id"]] for c in criteria],
@@ -342,7 +345,8 @@ def _unread_text(unread: dict) -> str:
     return ", ".join(one(k, v) for k, v in unread.items() if v)
 
 
-def _settle(criterion: dict, given: dict | None, handles: dict[str, dict], failure: str | None, *, low_text: bool = False) -> dict:
+def _settle(criterion: dict, given: dict | None, handles: dict[str, dict], failure: str | None, *, low_text: bool = False,
+            unread_scan: bool = False) -> dict:
     """One criterion's verdict, as code decides it from what the model said.
 
     S7: text read by OCR with low confidence is never trusted on its own. Met or Partially met
@@ -359,6 +363,8 @@ def _settle(criterion: dict, given: dict | None, handles: dict[str, dict], failu
         return {**out, **_cant(criterion, "unverifiable", ""), "strippedCitations": stripped}
     if (verdict in ("met", "partially_met") and all(handles[h].get("low") for h in cited)) or (verdict == "not_found" and low_text):
         return {**out, **_cant(criterion, "low_confidence_ocr", ""), "strippedCitations": stripped}
+    if verdict == "not_found" and unread_scan:
+        return {**out, **_cant(criterion, "unreadable", "scanned pages OCR could not read"), "strippedCitations": stripped}
 
     reason = given.get("reason") if verdict == "cant_assess" else None
     if verdict == "cant_assess" and reason not in REASONS:
