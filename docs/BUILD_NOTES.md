@@ -9009,8 +9009,36 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 174 — S7 measured: OCR fails on phone photos only; the S8 false Not found fix fails and never fired; the human's unreadable-image rule
+
+**The human's decisions** (2026-11-27):
+- Mark 6 stays at 5% for screenshots. Lines made only of repeated punctuation (progress bars, dividers) are left out of the character error count, at every scan level and for every image. Both were decided AFTER the image figures had been seen, so mark 6 is not blind, and `ai/eval/s7-ocr-rule.txt` says so. The rule was committed, then measured.
+- The order: the false Not found fix built and measured first, on the committed 18 cases; the unreadable-image rule after that measurement, so each change is measured on its own; then one push; then the table-rubric extraction (R8).
+- Unreadable images in S8, two cases. No words detected: "image has no readable text", verdicts unchanged. Words detected but all below the cut-off: every Not found for that hand-in becomes Can't assess, with "a picture in the submission couldn't be read clearly (image N, near '…'); check it yourself."
+
+**S7, measured** (`ai/eval/s7-ocr-report.txt`; run from a worktree at the commit before the S8 fix, so S8's screenshot case saw no other change). **OCR does NOT meet the bar.**
+- Met: search (recall@3 40 of 40 at every level, as born-digital); the planted line set aside and no point; screenshots 0 to 0.8% and the phone JPEG 0.7%; every image accounted for where it sits; the S8 screenshot case (k1 and k2 Met, k2 citing the terminal screenshot).
+- Not met, all at the phone photo level: mean CER 21.2% against 12% (clean, scan and poor 0.1%; phone median page 0.3%); none of the 10 pages over 20% flagged low, at confidence 80 to 96; one phone page read as no text.
+- What the figures point to: each of the 10 bad pages was straightened by exactly 5 degrees, the edge of the angle search. The straightening seems to misjudge a page photographed at an angle and make it worse. Nothing was re-run; what to change is the human's call.
+- Run 2 is identical in every deterministic figure. Codex's recount from the saved files matched every figure; its one point, that "every figure" overstated a determinism check that does not repeat the live part, was right and the wording is fixed (`.agent-logs/s7-recount-codex.md`).
+- Harness fixes before the measured run, found by its first attempt, which stopped before any figure: `evaluate()` failed on a set with no unanswerable questions, and a run now saves its figures before its live calls.
+
+**S8 false Not found fix, measured** (`ai/eval/s8-notfound-rule.txt`, `s8-nf-report.txt`). **It does NOT pass, and it never fired.** No verdict in either run was moved by it (reason evidence_found: 0). Every false Not found on a criterion labelled Met or Partially met had been offered no evidence at all, so the miss is in the evidence pass, not in the verdict, and this fix cannot reach it. Run 1: Not found on labelled Met 2 of 23, on labelled Partially met 2 of 14, Met on labelled Not found 0 of 12, exact 41 of 61, extraction 47 of 61; without R8, Not found on labelled Met is 0 of 20. The movement against the scored run (exact 44 to 41, extraction 50 to 47) is the model varying between runs; the fix changed nothing. The runs hold 19 cases: the S1-injected summary twin, added after the scored runs, is in none of the rule's figures. Codex's recount matched every figure. The fix stays in the code (it is right when it applies); whether to keep it is the human's call.
+- Review: Codex found that the offered evidence does not reach the mentor (the server forwards a fixed list of fields). Out of scope: the rule keeps it so a verdict's reason can be read afterwards; showing it to the mentor is an open item. Mutation: 5 of 5 caught.
+
+**The unreadable-image rule, built after that measurement.** `ocr.py` (v3): no words is NO_IMAGE_TEXT; words but none at or above 60 is UNCLEAR_IMAGE, "image could not be read clearly"; any confident word and the image is read, flagged low if its mean is low (which already stops Not found). This replaces the 3-word minimum chosen on a stand-in; no measured figure depended on it (the graph had no words at all), and the rule's CHANGED block says so. In S8 (`coverage.py`), an unclear picture turns every Not found into Can't assess (unclear_image) with the human's wording, naming each picture by number and nearest paragraph, or page; Met and Partially met are untouched. On a stand-in, a terminal screenshot blurred by 2.4 px read 11 words, none confident; the tests use a fake reader for this, since the exact blur differs between Tesseract versions.
+- Review: Codex found that an unclear picture's reason hid scanned pages that were also not read. Real; the reason now says so too. Mutation: 8 of 8 caught.
+
+**For the human.**
+- S7 on phone photos: whether to change the straightening (for example, refuse an angle at the edge of the search), measured under the same rule.
+- Whether to keep the S8 fix that never fired, and whether the evidence pass is the next thing to fix for false Not found.
+- An image attachment read with no usable text at all is not indexed, so S8 cannot hold back Not found for it (open item below).
+
+---
+
 ### Open items / "later" list
 
+- **S8 (Entry 174):** the evidence each verdict was offered is kept in the AI service's reply but not passed to the mentor; an image attachment with no usable text is not indexed, so S8 lists it as having no readable text but cannot hold back Not found for it; false Not found comes from the evidence pass finding nothing, not from the verdict.
 - **S7 images (Entry 173):** a planted line sharing a paragraph with other text is set aside together with that text (safe, but the neighbour's words go to the mentor's set-aside list, not to evidence); a PDF image placed twice records only its first place; pictures in Word headers, footers and floating text boxes are not read.
 - ~~**Groups: no screen yet for adding or removing members (Entry 159)**~~ — built in Entry 162.
 - ~~**For the human (Entry 162): an open group page does not hear of a membership change made by someone else**~~ — done in Entry 163, the human's decision.

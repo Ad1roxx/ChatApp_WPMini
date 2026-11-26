@@ -79,6 +79,13 @@ screenshots, and leave lines made only of repeated punctuation out of the charac
 level and for every image, not for screenshots alone (measure 1). This changes how the error rate is counted for
 the scans too, whose figures had not been seen.
 
+CHANGED 2026-11-27, AFTER THE MEASURED RUN, BY THE HUMAN (Entry 174)
+The stand-in rule that an image needs 3 words at or above the cut-off to have readable text is replaced by the
+human's two cases: no words at all is "image has no readable text" (verdicts unchanged); words all below the
+cut-off is "image could not be read clearly" (in S8 every Not found becomes Can't assess). Any word at or above
+the cut-off and the image is read. OCR v3. The measured run used v2; no condition's figure depends on this (the
+graph, the only image listed with no text, had no words at all).
+
 RUNS
 OCR, search and the image cases are deterministic, so the measured run is one run; a second run checks every
 figure is identical (determinism), not a second sample. The live part (the planted twin's summary and the S8
