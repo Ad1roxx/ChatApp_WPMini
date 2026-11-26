@@ -368,7 +368,7 @@ def report() -> str:
     if 2 in states:
         figures = lambda st: (st["bornDigital"], st.get("images"),  # noqa: E731
                               {lv: {"pages": v["pages"], "search": v["search"]} for lv, v in st["levels"].items()})
-        lines.append(f"  determinism: run 2 {'identical' if figures(states[2]) == figures(s) else 'DIFFERS'} in every figure but time")
+        lines.append(f"  determinism: run 2 {'identical' if figures(states[2]) == figures(s) else 'DIFFERS'} in every deterministic figure but time (the live part is one run, by the rule)")
     decided = None if any(ok is None for ok, _ in cond.values()) else all(ok for ok, _ in cond.values())
     lines += ["", "DECISION: " + ("not yet" if decided is None else "OCR meets the bar" if decided else "OCR does NOT meet the bar")]
     text = "\n".join(lines) + "\n"
