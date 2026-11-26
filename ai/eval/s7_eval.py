@@ -149,10 +149,14 @@ def run(n: int, twin: bool = False) -> None:
     build_index(store, records, CHUNK_BUDGET_TOKENS)
     out["images"] = image_figures()
     print("images:", {k: v for k, v in out["images"].items() if k != "sections"})
+    save = lambda: RUN.with_name(RUN.name.format(n=n)).write_text(  # noqa: E731
+        json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    save()  # the deterministic figures are kept even if a live call fails after them
     if twin:
         out["twin"] = planted_twin()
+        save()
         out["screenshotCase"] = screenshot_case()
-    RUN.with_name(RUN.name.format(n=n)).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        save()
 
 
 def planted_twin() -> dict:
