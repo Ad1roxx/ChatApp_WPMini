@@ -150,6 +150,18 @@ export function pagesOf(citation) {
   return endPage && endPage !== startPage ? `pages ${startPage}-${endPage}` : `page ${startPage}`;
 }
 
+/**
+ * Whether a passage was read from a scanned page, in our own words: '' for born-digital
+ * text, or anything malformed. Only a real object with `low === true` counts as low.
+ */
+export function ocrNote(citation) {
+  const ocr = citation?.ocr;
+  if (!ocr || typeof ocr !== 'object' || Array.isArray(ocr)) return '';
+  return ocr.low === true
+    ? 'read from a scan with low confidence: check the original'
+    : 'read from a scan';
+}
+
 /** The chip's words for a screen reader: "Source 1: queue-retries.pdf, page 2". */
 export function chipLabel(citation) {
   const where = pagesOf(citation) || citation.heading;

@@ -99,7 +99,7 @@ test.after(async () => {
  * { status, body, delay } or a function of the request count returning one.
  * `never: true` never replies. Returns what the test needs to look at.
  */
-async function open({ status = 'active', ask = answered('Yes.'), mode = null, agent = null, timeout = 30000, claim = { status: 200 }, real = { status: 200 } } = {}) {
+async function open({ status = 'active', ask = answered('Yes.'), mode = null, agent = null, timeout = 30000, claim = { status: 200 }, real = { status: 200 }, subStatus = 'submitted' } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
   const page = await context.newPage();
   page.setDefaultTimeout(timeout);
@@ -148,7 +148,7 @@ async function open({ status = 'active', ask = answered('Yes.'), mode = null, ag
     }
     if (p === `/api/mentorships/${MID}/assignments`) {
       return json(route, [{
-        _id: SUB, status: 'submitted', student: me, text: 'Attached.', attachments: [], history: [],
+        _id: SUB, status: subStatus, student: me, text: 'Attached.', attachments: [], history: [],
         assignment: { _id: ASSIGNMENT, title: 'Design rate limiting', instructions: '', dueAt: new Date(Date.now() + 864e5).toISOString(), mentor }
       }]);
     }
@@ -394,6 +394,55 @@ test('markup in an answer, a passage or a title is inert text', async () => {
     assert.equal(await t.panel.locator(selector).count(), 0, `the panel holds a ${selector}`);
   }
   assert.deepEqual(t.seen.pageErrors, []);
+  await t.close();
+});
+
+const HINT = 'Scanned pages are read automatically; handwriting is not.';
+const SCAN = 'read from a scan';
+const LOW_SCAN = 'read from a scan with low confidence: check the original';
+
+test('a passage read from a scan says so, and says to check the original when confidence is low', async () => {
+  const scanned = { ...PDF_CITATION, handle: 1, title: 'scan-ok.pdf', ocr: { confidence: 92, low: false } };
+  const faint = { ...PDF_CITATION, handle: 2, title: 'scan-faint.pdf', ocr: { confidence: 41, low: true } };
+  const digital = { ...PDF_CITATION, handle: 3, title: 'typed.pdf', ocr: null };
+  const t = await open({ ask: answered('A [1], B [2], C [3].', [scanned, faint, digital]) });
+  await send(t);
+  await t.panel.getByRole('button', { name: /^Source 1/ }).waitFor();
+
+  const cardWords = async (n) => {
+    await t.panel.getByRole('button', { name: new RegExp(`^Source ${n}`) }).click();
+    return (await t.panel.getByRole('complementary', { name: `Source ${n}` }).innerText()).toLowerCase();
+  };
+  const first = await cardWords(1);
+  assert.ok(first.includes(SCAN) && !first.includes('low confidence'));
+  const second = await cardWords(2);
+  assert.ok(second.includes(LOW_SCAN));
+  const third = await cardWords(3);
+  assert.ok(!third.includes('scan'));
+  await t.close();
+});
+
+test('an ocr value with markup renders as nothing but our own sentence', async () => {
+  const nasty = '<img src=x onerror="window.__xss=1">';
+  const bad = { ...PDF_CITATION, handle: 1, ocr: { confidence: nasty, low: nasty, extra: `<script>window.__xss=1</script>` } };
+  const t = await open({ ask: answered('A [1].', [bad]) });
+  await send(t);
+  await t.panel.getByRole('button', { name: /^Source 1/ }).click();
+  const words = await t.panel.getByRole('complementary', { name: 'Source 1' }).innerText();
+  assert.ok(words.includes(SCAN) && !words.includes('low confidence'));
+  assert.ok(!words.includes('<img') && !words.includes('<script'));
+  assert.equal(await t.page.evaluate(() => window.__xss), undefined);
+  for (const selector of ['img', 'script', '[onerror]']) {
+    assert.equal(await t.panel.locator(selector).count(), 0);
+  }
+  await t.close();
+});
+
+test('the hand-in form says scanned pages are read and handwriting is not', async () => {
+  const t = await open({ subStatus: 'assigned' });
+  await t.page.getByRole('button', { name: 'Hand in', exact: true }).first().click();
+  await t.page.getByRole('button', { name: 'Attach files' }).waitFor();
+  assert.equal(await t.page.getByText(HINT).count(), 1);
   await t.close();
 });
 

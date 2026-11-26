@@ -410,6 +410,9 @@ export default function SubmissionRow({
                 Up to {MAX_FILES}, {formatBytes(MAX_FILE_BYTES)} each. Attaching saves a
                 draft your mentor can see.
               </span>
+              <span className={styles.attachHint}>
+                Scanned pages are read automatically; handwriting is not.
+              </span>
             </div>
           </div>
 

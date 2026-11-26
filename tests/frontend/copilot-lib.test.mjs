@@ -10,6 +10,7 @@ import {
   anchorOf,
   chipLabel,
   isRecord,
+  ocrNote,
   recordKindOf,
   recordTarget,
   outcomeOf,
@@ -167,4 +168,19 @@ test("data the agent can't see gets our own sentence, whatever came back", () =>
     state: 'abstained', message: MESSAGES.notVisible
   });
   assert.equal(outcomeOf(200, { status: 'abstained', cause: 'declined' }).message, MESSAGES.abstained);
+});
+
+test('ocrNote: only a real object says it was read from a scan, and only low === true is low', () => {
+  const plain = 'read from a scan';
+  const low = 'read from a scan with low confidence: check the original';
+  assert.equal(ocrNote({ ocr: null }), '');
+  assert.equal(ocrNote({}), '');
+  assert.equal(ocrNote(null), '');
+  assert.equal(ocrNote(undefined), '');
+  assert.equal(ocrNote({ ocr: { confidence: 92, low: false } }), plain);
+  assert.equal(ocrNote({ ocr: { confidence: 41, low: true } }), low);
+  assert.equal(ocrNote({ ocr: { low: 'true' } }), plain);
+  assert.equal(ocrNote({ ocr: 'yes' }), '');
+  assert.equal(ocrNote({ ocr: ['a'] }), '');
+  assert.equal(ocrNote({ ocr: 5 }), '');
 });

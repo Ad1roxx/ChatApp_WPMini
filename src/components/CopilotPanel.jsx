@@ -53,6 +53,7 @@ import {
   recordKindOf,
   recordTarget,
   kindOf,
+  ocrNote,
   outcomeOf,
   pagesOf,
   refusalFor,
@@ -354,6 +355,7 @@ function SourceCard({ citation }) {
           .filter(Boolean)
           .join(' · ')}
       </p>
+      {ocrNote(citation) && <p className={styles.sourceWhere}>{ocrNote(citation)}</p>}
       {citation.passage && <blockquote className={styles.passage}>{shortenPassage(citation.passage)}</blockquote>}
 
       {isFile && canPreview && (
