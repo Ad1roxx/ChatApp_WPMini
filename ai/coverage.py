@@ -426,6 +426,8 @@ def _settle_one(criterion: dict, given: dict | None, handles: dict[str, dict], f
     if verdict == "not_found" and unclear:
         cant = _cant(criterion, "unclear_image", "")
         cant["reasonText"] = f"a picture in the submission couldn't be read clearly ({'; '.join(unclear)}); check it yourself."
+        if unread_scan:  # Codex's review: never hide that pages were not read either
+            cant["reasonText"] += " Scanned pages OCR could not read are also listed under what was not read."
         return {**out, **cant, "strippedCitations": stripped}
     if verdict == "not_found" and unread_scan:
         return {**out, **_cant(criterion, "unreadable", "scanned pages OCR could not read"), "strippedCitations": stripped}

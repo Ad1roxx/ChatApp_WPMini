@@ -110,3 +110,15 @@ def test_an_unclear_picture_is_not_also_counted_as_an_unread_scan():
     provider = gemini(evidence(), verdicts({"criterion_id": "k1", "verdict": "not_found"}))
     v = by_id(coverage.assess(K1, "", files, provider))["k1"]
     assert v["reason"] == "unclear_image", "the picture's own reason, not the scanned-pages one"
+
+
+def test_an_unclear_picture_and_an_unread_scanned_page_are_both_told():
+    # Codex's review (Entry 174): the picture's reason must not hide the pages.
+    from ocr import TIME_LIMIT, UNCLEAR_IMAGE
+
+    unread = [{"image": 1, "near": "Output", "reason": UNCLEAR_IMAGE}, {"page": 4, "reason": TIME_LIMIT}]
+    files = [{"name": "note.pdf", "chunks": [image_chunk("Notes.", unread)]}]
+    provider = gemini(evidence(), verdicts({"criterion_id": "k1", "verdict": "not_found"}))
+    v = by_id(coverage.assess(K1, "", files, provider))["k1"]
+    assert v["reason"] == "unclear_image" and "image 1, near 'Output'" in v["reasonText"]
+    assert "Scanned pages OCR could not read are also listed" in v["reasonText"]
