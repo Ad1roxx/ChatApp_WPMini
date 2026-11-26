@@ -32,6 +32,9 @@ from config import APP_DB_NAME, ASK_BUDGET_S, CATCHUP, RERANK, SERVED_K, SERVICE
 from providers import FAILED, NOT_CONFIGURED, PLAIN, RATE_LIMITED, TRUNCATED, UNAVAILABLE, build_provider
 from store import ChunkStore, embed_query, reranker
 from sync import SyncWorker
+import ocr
+import sources
+from ocr_queue import OcrQueue
 
 # Every chunk the read-time check drops is logged with its reason, at INFO. Python's
 # default level is WARNING, and uvicorn configures only its own loggers, so
@@ -69,11 +72,22 @@ async def lifespan(_app):
     if RERANK:
         reranker()
     worker = SyncWorker(store, store.records)
+    # S7: OCR on its own thread, so a scan never holds up another sync (ocr_queue.py). Without
+    # Tesseract configured, scans stay unread and say so, as before.
+    ocr_jobs = None
+    if ocr.available():
+        ocr_jobs = OcrQueue(store, store.records, lambda kind, source_id: worker.submit(("source", kind, source_id)))
+        sources.OCR = ocr_jobs
+        ocr_jobs.start()
+    else:
+        logging.getLogger(__name__).warning("OCR is not available (no Tesseract at AI_TESSERACT_CMD or on PATH): scans stay unread")
     worker.start()
     if CATCHUP == "full":
         worker.submit(("everything",))
     yield
     worker.stop()
+    if ocr_jobs:
+        ocr_jobs.stop()
 
 
 app = FastAPI(title="MentorConnect retrieval", docs_url=None, redoc_url=None, lifespan=lifespan)

@@ -77,7 +77,25 @@ def _sync_one(store, records, source_type: str, source_id: str, budget=None) -> 
         },
         seen,
     )
+    purge_ocr(records, source_type, source_id)
     return written, removed
+
+
+def purge_ocr(records, source_type: str, source_id: str) -> int:
+    """S7: stored OCR results for files no longer on this record go with them (ocr_queue.py)."""
+    hook = sources.OCR
+    if not hasattr(hook, "purge") or source_type not in ("submission", "assignment"):
+        return 0
+    return hook.purge(source_type, source_id, sources.attachment_file_ids(records, source_type, source_id))
+
+
+def purge_all_ocr(records) -> int:
+    """S7: at the full reconciliation, every stored OCR result whose file has left its record."""
+    hook = sources.OCR
+    if not hasattr(hook, "purge"):
+        return 0
+    parents = {(d.get("parentType"), d.get("parentId")) for d in hook.results.find({}, {"parentType": 1, "parentId": 1})}
+    return sum(purge_ocr(records, t, i) for t, i in parents if t and i)
 
 
 def sync_source(store, records, source_type: str, source_id: str, budget=None) -> dict:
@@ -123,7 +141,8 @@ def sync_everything(store, records, budget=None) -> dict:
     """The full re-index and reconciliation: the start-up catch-up."""
     with _lock:
         _, written, removed = full_run(store, records, None, budget)
-    log.info("catch-up: %d chunks written, %d removed", written, removed)
+        purged = purge_all_ocr(records)
+    log.info("catch-up: %d chunks written, %d removed, %d stored OCR results purged", written, removed, purged)
     return {"written": written, "removed": removed}
 
 

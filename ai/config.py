@@ -182,6 +182,24 @@ DIVERSITY_MARGIN = float(os.getenv("AI_DIVERSITY_MARGIN", "0.2"))
 # nothing at this scale and would want revisiting at a real one.
 CATCHUP = os.getenv("AI_CATCHUP", "full")
 
+# --- S7: OCR for pages with no text layer (AGENT_PLAN S7; BUILD_NOTES Entry 172) ---
+# The Tesseract program, from configuration, never written into the code: AI_TESSERACT_CMD
+# in ai/.env (not a secret) or the environment; empty means look for `tesseract` on PATH.
+TESSERACT_CMD = os.getenv("AI_TESSERACT_CMD", "").strip()
+OCR_LANG = os.getenv("AI_OCR_LANG", "eng")
+# The human's limits (2026-11-26): at most 20 pages and 120 seconds a document. Pages past
+# either are listed as not read, with the limit that stopped them; none is skipped silently.
+OCR_MAX_PAGES = int(os.getenv("AI_OCR_MAX_PAGES", "20"))
+OCR_DOC_BUDGET_S = float(os.getenv("AI_OCR_DOC_BUDGET_S", "120"))
+# A page is rendered at the highest dpi up to OCR_DPI that keeps it under OCR_MAX_PIXELS, and
+# never below OCR_MIN_DPI: a page too large for that is refused as too large, not read badly.
+OCR_DPI = int(os.getenv("AI_OCR_DPI", "300"))
+OCR_MIN_DPI = int(os.getenv("AI_OCR_MIN_DPI", "150"))
+OCR_MAX_PIXELS = int(os.getenv("AI_OCR_MAX_PIXELS", str(25_000_000)))
+# The human's cut-off (2026-11-26), fixed before measuring: a page whose mean word confidence
+# is below it is flagged low confidence wherever its text is shown, and S8 cannot assess it.
+OCR_LOW_CONFIDENCE = float(os.getenv("AI_OCR_LOW_CONFIDENCE", "60"))
+
 # The shared secret Express presents. The service also binds to localhost, so
 # this is the second lock rather than the only one.
 SERVICE_SECRET = os.getenv("AI_SERVICE_SECRET", "")

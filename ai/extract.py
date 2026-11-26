@@ -409,7 +409,29 @@ def _collect_sections(document) -> tuple[list[Section], str]:
     return sections, "\n".join(raw_parts)
 
 
-def extract_pdf(data: bytes, *, filename: str = "document.pdf") -> dict:
+def pages_without_text(document) -> list[int]:
+    """The 0-based pages with no text layer: the only pages OCR reads (S7)."""
+    return [n for n, page in enumerate(document) if not page.get_text("text").strip()]
+
+
+def ocr_sections(result: dict) -> list[dict]:
+    """One section per page read by OCR, each carrying its confidence (S7). Never a heading:
+    a scan has no structure that says which line is one."""
+    out = []
+    for p in result["pages"]:
+        body = flatten(normalise_unicode(p["text"]))
+        if body:
+            out.append({"index": 0, "heading": None, "start_page": p["page"], "end_page": p["page"], "text": body,
+                        "ocr": {"confidence": p["confidence"], "low": p["low"]}})
+    return out
+
+
+def _with_ocr(sections: list[dict], result: dict) -> list[dict]:
+    merged = sorted(sections + ocr_sections(result), key=lambda s: (s.get("start_page") or 0))
+    return [dict(s, index=i) for i, s in enumerate(merged)]
+
+
+def extract_pdf(data: bytes, *, filename: str = "document.pdf", ocr=None) -> dict:
     """Extract sections from PDF bytes.
 
     Bytes rather than a path because attachments live in GridFS, not on disk.
@@ -417,12 +439,41 @@ def extract_pdf(data: bytes, *, filename: str = "document.pdf") -> dict:
     Returns `{filename, kind, page_count, needs_ocr, reason, sections, unread}`
     where each section is `{index, heading, start_page, end_page, text}` and
     `unread` counts what was not read (`_pdf_unread`).
+
+    S7: `ocr(document, pages)` reads the pages with no text layer and returns ocr.ocr_pages's
+    result, or None when that is not ready yet (it runs off the sync path). Without `ocr`, a
+    scan is reported as needing OCR, as before. A page OCR read becomes its own section with
+    its confidence; one it could not read is listed in `unread["ocr_unread"]` with the reason.
     """
     document = pymupdf.open(stream=data, filetype="pdf")
     try:
         page_count = document.page_count
         sections, raw_text = _collect_sections(document)
         unread = _pdf_unread(document)
+        missing = pages_without_text(document) if ocr else []
+        result = ocr(document, missing) if (ocr and missing) else None
+        ocr_read = 0
+        if result is not None:
+            # What is still unread after OCR: the pages it could not read, listed with why, and
+            # not the page images it did read (a scanned page is one image).
+            read = [p["page"] for p in result["pages"]]
+            ocr_read = len(read)
+            unread = dict(unread, pages_without_text=len(result["unread"]),
+                          images=max(0, unread["images"] - sum(len(document[n - 1].get_images(full=True)) for n in read)),
+                          ocr_unread=result["unread"])
+
+        if len(raw_text.strip()) < MIN_TEXT_CHARS and result is not None:
+            # A scan, read by OCR (S7). Nothing of the text layer is worth keeping.
+            return {
+                "filename": filename,
+                "kind": "pdf",
+                "page_count": page_count,
+                "needs_ocr": False,
+                "reason": "" if result["pages"] else "OCR read no page: " + ", ".join(sorted({u["reason"] for u in result["unread"]})),
+                "sections": _with_ocr([], result),
+                "unread": unread,
+                "ocr_read": ocr_read,
+            }
 
         if len(raw_text.strip()) < MIN_TEXT_CHARS:
             # A scan, a photograph, or a PDF of images. Not an error, and not
@@ -437,7 +488,7 @@ def extract_pdf(data: bytes, *, filename: str = "document.pdf") -> dict:
                 "kind": "pdf",
                 "page_count": page_count,
                 "needs_ocr": True,
-                "reason": "no extractable text - needs OCR (S7)",
+                "reason": "no extractable text - needs OCR (S7)" if ocr is None else "no extractable text - waiting for OCR",
                 "sections": [],
                 "unread": unread,
             }
@@ -467,10 +518,12 @@ def extract_pdf(data: bytes, *, filename: str = "document.pdf") -> dict:
             "filename": filename,
             "kind": "pdf",
             "page_count": page_count,
-            "needs_ocr": False,
+            "needs_ocr": bool(missing) and result is None and ocr is not None,
             "reason": "",
-            "sections": cleaned,
+            # A born-digital document with some scanned pages: those pages, read, in page order.
+            "sections": _with_ocr(cleaned, result) if result is not None else cleaned,
             "unread": unread,
+            "ocr_read": ocr_read,
         }
     finally:
         document.close()

@@ -392,6 +392,28 @@ def attachment_entries(record: dict, parent: dict | None) -> list[dict]:
 # --------------------------------------------------------------------------
 # Reading the files
 # --------------------------------------------------------------------------
+# S7: where extraction gets OCR for a PDF's pages with no text layer. None: a scan is reported
+# as needing OCR, as before S7. The service sets an ocr_queue.OcrQueue (off the sync path); a
+# measurement run sets an ocr_queue.InlineOcr. Either has `result(entry, document, pages)`.
+OCR = None
+
+
+def _ocr_for(entry: dict):
+    hook = OCR
+    if hook is None or entry["content_type"] != "application/pdf":
+        return None
+    return lambda document, pages: hook.result(entry, document, pages)
+
+
+def attachment_file_ids(db, source_type: str, source_id: str) -> set[str]:
+    """The files on a record now (none if it is gone): what OCR results may be kept for it."""
+    collection = {"submission": db.submissions, "assignment": db.assignments}.get(source_type)
+    if collection is None:
+        return set()
+    record = collection.find_one({"_id": _oid(source_id)}, {"attachments.fileId": 1}) if _oid(source_id) else None
+    return {_ids(a["fileId"]) for a in (record or {}).get("attachments") or [] if a.get("fileId")}
+
+
 def extract_attachment(db, entry: dict) -> dict | None:
     """Read and extract one attachment entry into an indexable document.
 
@@ -404,7 +426,8 @@ def extract_attachment(db, entry: dict) -> dict | None:
         return None
 
     try:
-        extracted = EXTRACTABLE[entry["content_type"]](data, filename=name)
+        read_ocr = _ocr_for(entry)
+        extracted = EXTRACTABLE[entry["content_type"]](data, filename=name, **({"ocr": read_ocr} if read_ocr else {}))
     except Exception as err:  # noqa: BLE001 - see below
         # Broad on purpose. A truncated PDF raises from PyMuPDF, a renamed zip
         # raises BadZipFile from python-docx, and a malformed part raises

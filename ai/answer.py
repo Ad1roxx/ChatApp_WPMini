@@ -168,6 +168,8 @@ _KIND = {
 CITATION_FIELDS = (
     "title", "sourceType", "sourceId", "chunkIndex", "url", "parentType", "parentId",
     "parentTitle", "attachmentId", "fileKind", "heading", "startPage", "endPage",
+    # S7: {confidence, low} for a passage read by OCR, so the panel can say so.
+    "ocr",
 )
 
 

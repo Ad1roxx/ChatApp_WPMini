@@ -376,6 +376,8 @@ def chunk_sections(
                     "chunk_index": position,
                     "start_page": section.get("start_page"),
                     "end_page": section.get("end_page"),
+                    # S7: {confidence, low} for a page read by OCR, else None.
+                    "ocr": section.get("ocr"),
                 }
             )
 

@@ -53,6 +53,7 @@ def hit(n: int, **fields) -> dict:
         "startPage": n,
         "endPage": n,
         "score": 0.9 - n / 100,
+        "ocr": None,  # S7: a born-digital passage; a page read by OCR carries {confidence, low}
     }
     base.update(fields)
     return base

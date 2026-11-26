@@ -24,6 +24,13 @@ PyMuPDF==1.28.2
 python-docx==1.2.0
 reportlab==5.1.0
 
+# --- S7: OCR ---
+# The Tesseract program itself is installed separately (5.5.3, UB Mannheim on Windows;
+# tesseract-ocr on Ubuntu), and named by AI_TESSERACT_CMD. Pinned as the rest of extraction is:
+# a change in how a page is read changes every chunk made from it.
+pytesseract==0.3.13
+Pillow==13.0.0
+
 # --- S2: generation ---
 # The two providers are called over plain HTTP rather than through their SDKs,
 # which retry 429s on their own policy and hide the rate-limit headers this

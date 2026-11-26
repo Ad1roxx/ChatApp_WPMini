@@ -183,6 +183,11 @@ jobs:
 
       # The CPU build of torch: the default wheel on Linux carries CUDA and is
       # several times the size, for a runner with no GPU.
+      # S7: the OCR tests read real pages with the real Tesseract (BUILD_NOTES Entry 172).
+      # Ubuntu's package, found on PATH (AI_TESSERACT_CMD empty).
+      - name: Install Tesseract
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+
       - name: Install dependencies
         working-directory: ai
         run: |

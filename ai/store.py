@@ -443,6 +443,8 @@ class ChunkStore:
                     "sectionIndex": piece.get("section_index"),
                     "startPage": piece.get("start_page"),
                     "endPage": piece.get("end_page"),
+                    # S7: {confidence, low} when the page was read by OCR, else None.
+                    "ocr": piece.get("ocr"),
                     # What the file's extraction could not read (tables,
                     # images, pages with no text), the same on every chunk of
                     # the file. Stored, never searched or embedded.
@@ -667,6 +669,7 @@ class ChunkStore:
                     "heading": 1,
                     "startPage": 1,
                     "endPage": 1,
+                    "ocr": 1,
                     "score": {"$meta": "vectorSearchScore"},
                 }
             },

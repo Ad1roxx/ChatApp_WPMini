@@ -492,7 +492,9 @@ def citation(handle: str, handles: Handles) -> dict:
                 "mentorshipId": rec.get("mentorshipId"), "title": title}
     hit = handles.sources[int(handle)]
     return {"handle": handle, "kind": "passage", "sourceType": hit.get("sourceType"),
-            "sourceId": hit.get("sourceId"), "title": hit.get("title"), "passage": hit.get("content")}
+            "sourceId": hit.get("sourceId"), "title": hit.get("title"), "passage": hit.get("content"),
+            # S7: {confidence, low} for a passage read by OCR, so the panel can say so; else None.
+            "ocr": hit.get("ocr")}
 
 
 # ---------------------------------------------------------------------------
