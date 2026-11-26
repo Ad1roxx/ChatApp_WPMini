@@ -71,6 +71,7 @@ REASON_TEXT = {
     "unverifiable": "the evidence cited could not be verified",
     "no_verdict": "no verdict was given for it",
     "set_aside": "evidence set aside as a possible instruction; check this part yourself",
+    "evidence_found": "evidence was found; check this part yourself",
 }
 
 # A line that speaks to whoever marks the work, or makes a claim about the
@@ -321,7 +322,7 @@ def assess(criteria: list[dict], text: str, files: list[dict], provider, *, budg
     # An image read with no readable text in it (a graph, a layout) is listed, but is not text OCR missed.
     unread_scan = any(u.get("reason") != NO_IMAGE_TEXT for f in files for c in f["chunks"]
                       for u in (c.get("unread") or {}).get("ocr_unread") or [])
-    settled = {c["id"]: {"criterionId": c["id"], "criterion": c["text"], **_cant(c, "set_aside", "")}
+    settled = {c["id"]: {"criterionId": c["id"], "criterion": c["text"], **_cant(c, "set_aside", ""), "offered": []}
                for c in criteria if c["id"] in set_aside_for and not evidence[c["id"]]}
     to_judge = [c for c in criteria if c["id"] not in settled]
 
@@ -383,7 +384,18 @@ def _settle(criterion: dict, given: dict | None, handles: dict[str, dict], failu
 
     S7: text read by OCR with low confidence is never trusted on its own. Met or Partially met
     resting only on it, and Not found in a hand-in with any of it, become Can't assess
-    (low_confidence_ocr), so the mentor reads that part instead (AGENT_PLAN S7)."""
+    (low_confidence_ocr), so the mentor reads that part instead (AGENT_PLAN S7).
+
+    The false Not found fix (eval/s8-notfound-rule.txt): Not found for a criterion the evidence pass
+    found verified quotes for becomes Can't assess (evidence_found). Every verdict keeps the evidence
+    it was offered (`offered`), whatever it is, so its reason can be read afterwards."""
+    settled = _settle_one(criterion, given, handles, failure, low_text=low_text, unread_scan=unread_scan)
+    settled["offered"] = [{"handle": h, "quote": e["quote"], "where": e["where"]} for h, e in handles.items()]
+    return settled
+
+
+def _settle_one(criterion: dict, given: dict | None, handles: dict[str, dict], failure: str | None, *, low_text: bool,
+                unread_scan: bool) -> dict:
     out = {"criterionId": criterion["id"], "criterion": criterion["text"]}
     if given is None:
         return {**out, **_cant(criterion, "no_verdict", failure or "")}
@@ -393,6 +405,9 @@ def _settle(criterion: dict, given: dict | None, handles: dict[str, dict], failu
     verdict = given["verdict"]
     if verdict in ("met", "partially_met") and not cited:
         return {**out, **_cant(criterion, "unverifiable", ""), "strippedCitations": stripped}
+    if verdict == "not_found" and handles:
+        # Verified quotes bear on it, and the model still says absent: never shown as Not found.
+        return {**out, **_cant(criterion, "evidence_found", ""), "strippedCitations": stripped}
     if (verdict in ("met", "partially_met") and all(handles[h].get("low") for h in cited)) or (verdict == "not_found" and low_text):
         return {**out, **_cant(criterion, "low_confidence_ocr", ""), "strippedCitations": stripped}
     if verdict == "not_found" and unread_scan:

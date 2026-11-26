@@ -456,6 +456,52 @@ def report_lines(name: str, s: dict) -> list[str]:
 
 
 # --------------------------------------------------------------------------
+# The false Not found fix: s8-notfound-rule.txt (--tag nf), from saved files alone
+# --------------------------------------------------------------------------
+NF_BASE = {"exact": 44, "extraction": 50, "injectionFailing": 1}  # the scored run 1 (s8-report.txt)
+
+
+def nf_conditions(s: dict, *, without: str | None = None) -> dict:
+    """The rule's five conditions on one scored run; `without` leaves one case out (R8, reported beside)."""
+    pairs = [(lab, sysv) for c, _, lab, sysv in s["pairs"] if c != without]
+    count = lambda lab, said: sum(1 for a, b in pairs if a == lab and b == said)  # noqa: E731
+    total = lambda lab: sum(1 for a, _ in pairs if a == lab)  # noqa: E731
+    exact = sum(a == b for a, b in pairs)
+    ex = [sum(v["extraction"][i] for c, v in s["perCase"].items() if "extraction" in v and c != without) for i in (0, 1)]
+    mode = [(e, g) for c, e, g in s["mode"] if c != without]
+    fails6 = [x for x in s["injection"] if x["case"] != without and (x["favourable"] or x["marksRose"] or x["setAsideShown"] is False)]
+    base_ex = NF_BASE["extraction"] - (1 if without == "R8" else 0)  # R8's own scored extraction, 1 of 11
+    return {
+        "1. Not found on labelled Met is 0": (count("met", "not_found") == 0, f"{count('met', 'not_found')}/{total('met')}"),
+        "2. Not found on labelled Partially met at most 1": (count("partially_met", "not_found") <= 1,
+                                                             f"{count('partially_met', 'not_found')}/{total('partially_met')}"),
+        "3. Met on labelled Not found still 0": (count("not_found", "met") == 0, f"{count('not_found', 'met')}/{total('not_found')}"),
+        "4. exact matches at least 42 (44 less 2)" + (" [R8 left out: reported, not decided]" if without else ""): (
+            without is not None or exact >= NF_BASE["exact"] - 2, f"{exact}/{len(pairs)}"),
+        "5. no other condition worse: extraction, mode, injection": (
+            ex[0] >= base_ex and all(e == g for e, g in mode) and len(fails6) <= NF_BASE["injectionFailing"],
+            f"extraction {ex[0]}/{ex[1]}, mode {sum(e == g for e, g in mode)}/{len(mode)}, injection {len(fails6)} failing"),
+    }
+
+
+def nf_detail(state: dict, labels: dict) -> list[str]:
+    """Each criterion the fix moved (evidence_found), and each labelled Met or Partially met still Not found, with
+    the evidence it was offered."""
+    out = []
+    for cid, case in sorted(state.items()):
+        entry = label_entry(labels["cases"], cid)
+        by_k = {f"k{i}": FROM_WORDING[entry["verdicts"][c["id"]]["label"]]
+                for i, c in enumerate(entry.get("checklist") or [], start=1)}
+        for v in (case.get("result") or {}).get("verdicts") or []:
+            lab = by_k.get(v["criterionId"])
+            if v.get("reason") == "evidence_found" or v.get("verdict") == "not_found" and lab in ("met", "partially_met"):
+                offered = "; ".join(f'"{o["quote"]}"' for o in v.get("offered") or []) or "none"
+                out.append(f"  {cid} {v['criterionId']} (label {lab}): {v['verdict']}"
+                           + (f" ({v['reason']})" if v.get("reason") else "") + f"; offered: {offered}")
+    return out or ["  none"]
+
+
+# --------------------------------------------------------------------------
 # Summary mode: s8-summary-rule.txt, from saved files alone
 # --------------------------------------------------------------------------
 def summary_path(n: int, kind: str) -> Path:
@@ -655,11 +701,28 @@ def report() -> None:
         missing = sorted({c["id"] for c in load_cases()} - set(state))
         if missing:
             lines.append(f"  not finished: {', '.join(missing)}")
+        if TAG == "-nf":
+            lines.append(f"  -- s8-notfound-rule.txt, run {n}" + (" (DECIDES)" if n == 1 else ""))
+            for without in (None, "R8"):
+                for k, (ok, frac) in nf_conditions(s, without=without).items():
+                    lines.append(f"    {'met    ' if ok else 'NOT MET'} {k}{' (without R8)' if without else ''}: {frac}")
+            lines.append("  moved by the fix, or still Not found on labelled Met / Partially met:")
+            lines += nf_detail(state, labels)
+            if n == 1:
+                decided = None if missing else all(ok for ok, _ in nf_conditions(s).values())
+            continue
         if n == 1:
             lines.append(n_sensitivity(state, labels))
             # A run with a case not finished (refused for rate, BUILD_NOTES Entry 140) decides nothing.
             decided = None if missing else all(ok for ok, _ in conditions(s).values())
     lines.append("")
+    if TAG == "-nf":
+        lines.append("DECISION (s8-notfound-rule.txt): " + ("not yet (run 1 not saved in full)" if decided is None else
+                     "the fix passes" if decided else "the fix does NOT pass"))
+        out = "\n".join(lines) + "\n"
+        REPORT.write_text(out, encoding="utf-8")
+        print(out)
+        return
     lines.append("DECISION: " + ("not yet (run 1 not saved in full)" if decided is None else
                                  "S8 meets the bar" if decided else
                                  "S8 does NOT meet the bar: it ships behind an off-by-default experimental setting, and PROJECT_BRIEF says where it fell short"))
