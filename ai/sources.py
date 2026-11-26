@@ -43,7 +43,8 @@ from typing import Iterator
 import gridfs
 from bson import ObjectId
 
-from extract import extract_docx, extract_pdf
+import ocr
+from extract import extract_docx, extract_image, extract_pdf
 
 log = logging.getLogger(__name__)
 
@@ -54,10 +55,13 @@ log = logging.getLogger(__name__)
 #
 # Everything else the allow-list permits is skipped with a reason: .doc is a
 # different format from .docx and python-docx cannot read it, spreadsheets and
-# slides have no extractor yet, and images need the OCR of S7.
+# slides have no extractor yet. PNG and JPEG are read by OCR (S7, Entry 173); GIF and WebP, which the
+# server also accepts, are not read, and S8 lists them as "not read (unsupported image type)".
 EXTRACTABLE = {
     "application/pdf": extract_pdf,
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": extract_docx,
+    "image/png": extract_image,
+    "image/jpeg": extract_image,
 }
 
 # The server's own limits, repeated here as a floor rather than trusted.
@@ -392,15 +396,15 @@ def attachment_entries(record: dict, parent: dict | None) -> list[dict]:
 # --------------------------------------------------------------------------
 # Reading the files
 # --------------------------------------------------------------------------
-# S7: where extraction gets OCR for a PDF's pages with no text layer. None: a scan is reported
-# as needing OCR, as before S7. The service sets an ocr_queue.OcrQueue (off the sync path); a
+# S7: where extraction gets OCR for a PDF's pages with no text layer and its images, a Word file's
+# pictures, and an image file (Entry 173). None: they are reported as needing OCR, as before S7. The service sets an ocr_queue.OcrQueue (off the sync path); a
 # measurement run sets an ocr_queue.InlineOcr. Either has `result(entry, document, pages)`.
 OCR = None
 
 
 def _ocr_for(entry: dict):
     hook = OCR
-    if hook is None or entry["content_type"] != "application/pdf":
+    if hook is None or entry["content_type"] not in ocr.OCR_TYPES:
         return None
     return lambda document, pages: hook.result(entry, document, pages)
 

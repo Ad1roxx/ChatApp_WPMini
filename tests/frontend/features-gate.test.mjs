@@ -166,7 +166,7 @@ for (const features of ['off', 'error']) {
     // The ordinary file features are still there.
     await page.getByRole('button', { name: 'marking-grid.pdf', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Attach files' }).waitFor();
-    await page.getByText('Scanned pages are read automatically; handwriting is not.').waitFor();
+    await page.getByText('Scanned pages, images and screenshots are read automatically; handwriting is not.').waitFor();
     assert.deepEqual(s8Requests(seen), []);
     await t.close();
   });

@@ -29,6 +29,12 @@ function whereText(where) {
   const bits = [where.file || "the hand-in's text"];
   if (where.file && where.section) bits.push(`section "${where.section}"`);
   if (where.page) bits.push(`page ${where.page}`);
+  // S7 (BUILD_NOTES Entry 173): a quote read by OCR from a picture says so, with where the picture sits.
+  if (where.image && typeof where.image === 'object') {
+    const n = Number.isInteger(where.image.image) ? ` (image ${where.image.image})` : '';
+    const near = typeof where.image.near === 'string' && where.image.near ? ` near "${where.image.near}"` : '';
+    bits.push(`text read from an image${n}${near}`);
+  }
   return bits.join(', ');
 }
 

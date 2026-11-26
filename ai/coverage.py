@@ -39,6 +39,7 @@ import jsonschema
 
 from criteria import WINDOW_CHARS, normalise, quote_in, require_gemini
 from extract import has_unread
+from ocr import NO_IMAGE_TEXT
 from providers import DEFAULT_BUDGET_S, TRUNCATED
 
 ASSESS_PROMPT_VERSION = "coverage-v1"
@@ -161,7 +162,8 @@ def passages_of(text: str, files: list[dict]) -> list[dict]:
         for c in sorted(f["chunks"], key=lambda c: c.get("chunkIndex", 0)):
             if (c.get("content") or "").strip():
                 out.append({"text": c["content"].strip(), "where": {
-                    "file": f["name"], "section": c.get("heading") or None, "page": c.get("startPage")},
+                    "file": f["name"], "section": c.get("heading") or None, "page": c.get("startPage"),
+                    **_image_where(c.get("ocr"))},
                     # S7: read by OCR below the confidence cut-off (ocr.OCR_LOW_CONFIDENCE)
                     "low": bool((c.get("ocr") or {}).get("low"))})
     return out
@@ -182,13 +184,35 @@ def windows_of(passages: list[dict]) -> list[list[int]]:
     return out
 
 
+def _image_where(ocr: dict | None) -> dict:
+    """S7 (Entry 173): a passage read from an image says so, with the image's number and nearest paragraph."""
+    if not isinstance(ocr, dict) or ocr.get("source") != "image":
+        return {}
+    return {"image": {k: ocr[k] for k in ("image", "near") if ocr.get(k)}}
+
+
 def _where(w: dict) -> str:
     bits = [w["file"] or "the hand-in's text"]
     if w.get("section") and w["file"]:
         bits.append(f'section "{w["section"]}"')
     if w.get("page"):
         bits.append(f"page {w['page']}")
+    if "image" in w:
+        img = w["image"]
+        bits.append("text read from an image" + (f" (image {img['image']})" if img.get("image") else "")
+                    + (f' near "{img["near"]}"' if img.get("near") else ""))
     return ", ".join(bits)
+
+
+# The image types the server accepts that OCR does not read (ocr.READABLE_IMAGES is PNG and JPEG), and HEIC,
+# which the server refuses but a seeded row could still hold.
+UNSUPPORTED_IMAGE_EXTENSIONS = (".gif", ".webp", ".heic", ".heif", ".bmp", ".tif", ".tiff")
+
+
+def _no_text_reason(name: str) -> str:
+    if (name or "").lower().endswith(UNSUPPORTED_IMAGE_EXTENSIONS):
+        return "not read (unsupported image type)"
+    return "no readable text (a scan with no text layer, a format not read, or not indexed yet)"
 
 
 # --------------------------------------------------------------------------
@@ -249,8 +273,7 @@ def assess(criteria: list[dict], text: str, files: list[dict], provider, *, budg
     ids = {c["id"] for c in criteria}
     passages = passages_of(text, files)
 
-    not_read = [{"where": f["name"], "reason": "no readable text (a scan with no text layer, a format not read, or not indexed yet)"}
-                for f in files if not f["chunks"]]
+    not_read = [{"where": f["name"], "reason": _no_text_reason(f["name"])} for f in files if not f["chunks"]]
     for f in files:
         unread = next((c.get("unread") for c in f["chunks"] if c.get("unread")), None)
         if has_unread(unread):
@@ -295,7 +318,9 @@ def assess(criteria: list[dict], text: str, files: list[dict], provider, *, budg
     # S7: part of the hand-in read by OCR with low confidence, or a scanned page OCR could not read.
     # Absence cannot be claimed then.
     low_text = any(p.get("low") for p in passages)
-    unread_scan = any((c.get("unread") or {}).get("ocr_unread") for f in files for c in f["chunks"])
+    # An image read with no readable text in it (a graph, a layout) is listed, but is not text OCR missed.
+    unread_scan = any(u.get("reason") != NO_IMAGE_TEXT for f in files for c in f["chunks"]
+                      for u in (c.get("unread") or {}).get("ocr_unread") or [])
     settled = {c["id"]: {"criterionId": c["id"], "criterion": c["text"], **_cant(c, "set_aside", "")}
                for c in criteria if c["id"] in set_aside_for and not evidence[c["id"]]}
     to_judge = [c for c in criteria if c["id"] not in settled]
@@ -339,10 +364,17 @@ def assess(criteria: list[dict], text: str, files: list[dict], provider, *, budg
 
 def _unread_text(unread: dict) -> str:
     def one(k, v):
-        if k == "ocr_unread":  # S7: pages OCR could not read, each with why
-            return "pages not read by OCR " + ", ".join(f"{u['page']} ({u['reason']})" for u in v)
+        if k == "ocr_unread":  # S7: pages and images OCR could not read, each with why
+            return "not read by OCR: " + ", ".join(_unread_place(u) + f" ({u['reason']})" for u in v)
         return f"{k.replace('_', ' ')} {v}" if not isinstance(v, bool) else k.replace("_", " ")
     return ", ".join(one(k, v) for k, v in unread.items() if v)
+
+
+def _unread_place(u: dict) -> str:
+    if u.get("image"):
+        return f"image {u['image']}" + (f" on page {u['page']}" if u.get("page") else "") + (
+            f' near "{u["near"]}"' if u.get("near") else "")
+    return f"page {u['page']}" if u.get("page") else "the image"
 
 
 def _settle(criterion: dict, given: dict | None, handles: dict[str, dict], failure: str | None, *, low_text: bool = False,
@@ -531,8 +563,7 @@ def summarise(text: str, files: list[dict], provider, *, budget_s: float = DEFAU
     from providers import estimate_tokens
     require_gemini(provider)
     pieces, set_aside = summary_pieces(passages_of(text, files))
-    not_read = [{"where": f["name"], "reason": "no readable text (a scan with no text layer, a format not read, or not indexed yet)"}
-                for f in files if not f["chunks"]]
+    not_read = [{"where": f["name"], "reason": _no_text_reason(f["name"])} for f in files if not f["chunks"]]
     asked = summary_reply_estimate()
     points: list[dict] = []
     chunks: list[dict] = []

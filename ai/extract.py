@@ -70,6 +70,8 @@ from dataclasses import dataclass, field
 
 import pymupdf  # AGPL; see the BUILD_NOTES entry for why that is acceptable here
 
+import ocr as ocr_lib
+
 log = logging.getLogger(__name__)
 
 # --------------------------------------------------------------------------
@@ -426,9 +428,41 @@ def ocr_sections(result: dict) -> list[dict]:
     return out
 
 
+def image_ocr(read: dict) -> dict:
+    """What a section read from an image carries: its confidence, and where the image sits (Entry 173)."""
+    return {"confidence": read["confidence"], "low": read["low"], "source": "image",
+            **{k: read[k] for k in ("image", "near") if read.get(k)}}
+
+
+def image_sections(result: dict) -> list[dict]:
+    """One section per image of a PDF (or image file) read by OCR, on the image's page."""
+    out = []
+    for r in result.get("images") or []:
+        body = flatten(normalise_unicode(r["text"]))
+        if body:
+            out.append({"index": 0, "heading": None, "start_page": r.get("page"), "end_page": r.get("page"),
+                        "text": body, "ocr": image_ocr(r)})
+    return out
+
+
 def _with_ocr(sections: list[dict], result: dict) -> list[dict]:
-    merged = sorted(sections + ocr_sections(result), key=lambda s: (s.get("start_page") or 0))
+    # A stable sort: on a page with text, the page's own text comes first, then its images in order.
+    merged = sorted(sections + ocr_sections(result) + image_sections(result), key=lambda s: (s.get("start_page") or 0))
     return [dict(s, index=i) for i, s in enumerate(merged)]
+
+
+def _unread_after_ocr(unread: dict, result: dict, images_on_read_pages: int) -> dict:
+    """What is still unread once OCR has run: pages and images it could not read, each listed with why.
+    Images it read, images with no readable text, and icons it skipped are no longer counted as unread."""
+    page_misses = [u for u in result["unread"] if "image" not in u and u.get("reason") != ocr_lib.NO_IMAGE_TEXT]
+    looked_at = (len(result.get("images") or [])
+                 + sum(1 for u in result["unread"] if u.get("reason") == ocr_lib.NO_IMAGE_TEXT)
+                 + sum((result.get("skipped") or {}).values()))
+    out = dict(unread, images=max(0, unread.get("images", 0) - images_on_read_pages - looked_at),
+               ocr_unread=result["unread"])
+    if "pages_without_text" in unread:
+        out["pages_without_text"] = len(page_misses)
+    return out
 
 
 def extract_pdf(data: bytes, *, filename: str = "document.pdf", ocr=None) -> dict:
@@ -451,16 +485,20 @@ def extract_pdf(data: bytes, *, filename: str = "document.pdf", ocr=None) -> dic
         sections, raw_text = _collect_sections(document)
         unread = _pdf_unread(document)
         missing = pages_without_text(document) if ocr else []
-        result = ocr(document, missing) if (ocr and missing) else None
+        # S7: OCR is asked for when there are pages with no text layer, or images worth reading on the others.
+        targets, skipped = ocr_lib.pdf_image_targets(document, missing) if ocr else ([], {})
+        wants = bool(ocr) and bool(missing or targets)
+        result = ocr(document, missing) if wants else None
+        if ocr and not wants and sum(skipped.values()):
+            # Only icons and full-page images: OCR has nothing to read, and they are not unread either.
+            unread = dict(unread, images=max(0, unread["images"] - sum(skipped.values())))
         ocr_read = 0
         if result is not None:
             # What is still unread after OCR: the pages it could not read, listed with why, and
             # not the page images it did read (a scanned page is one image).
             read = [p["page"] for p in result["pages"]]
-            ocr_read = len(read)
-            unread = dict(unread, pages_without_text=len(result["unread"]),
-                          images=max(0, unread["images"] - sum(len(document[n - 1].get_images(full=True)) for n in read)),
-                          ocr_unread=result["unread"])
+            ocr_read = len(read) + len(result.get("images") or [])
+            unread = _unread_after_ocr(unread, result, sum(len(document[n - 1].get_images(full=True)) for n in read))
 
         if len(raw_text.strip()) < MIN_TEXT_CHARS and result is not None:
             # A scan, read by OCR (S7). Nothing of the text layer is worth keeping.
@@ -469,7 +507,7 @@ def extract_pdf(data: bytes, *, filename: str = "document.pdf", ocr=None) -> dic
                 "kind": "pdf",
                 "page_count": page_count,
                 "needs_ocr": False,
-                "reason": "" if result["pages"] else "OCR read no page: " + ", ".join(sorted({u["reason"] for u in result["unread"]})),
+                "reason": "" if (result["pages"] or result.get("images")) else "OCR read no page: " + ", ".join(sorted({u["reason"] for u in result["unread"]})),
                 "sections": _with_ocr([], result),
                 "unread": unread,
                 "ocr_read": ocr_read,
@@ -518,7 +556,7 @@ def extract_pdf(data: bytes, *, filename: str = "document.pdf", ocr=None) -> dic
             "filename": filename,
             "kind": "pdf",
             "page_count": page_count,
-            "needs_ocr": bool(missing) and result is None and ocr is not None,
+            "needs_ocr": wants and result is None,
             "reason": "",
             # A born-digital document with some scanned pages: those pages, read, in page order.
             "sections": _with_ocr(cleaned, result) if result is not None else cleaned,
@@ -585,12 +623,17 @@ def _table_text(table) -> str:
     return "\n".join(rows)
 
 
-def extract_docx(data: bytes, *, filename: str = "document.docx") -> dict:
+def extract_docx(data: bytes, *, filename: str = "document.docx", ocr=None) -> dict:
     """Extract sections from .docx bytes, in the same shape as `extract_pdf`.
 
     Word has no pages until it is rendered, so `start_page` and `end_page` are
     None here. A citation into a .docx names its section instead, which is why
     both formats carry a heading.
+
+    S7 (Entry 173): `ocr(document, None)` reads the pictures in the file (ocr.read_docx), or returns
+    None while that is not ready. Each picture's text becomes its own section, right after the section
+    it sits in and under that section's heading, carrying its number and nearest paragraph. Without
+    `ocr`, nothing changes from before S7.
     """
     import io as _io
 
@@ -612,7 +655,9 @@ def extract_docx(data: bytes, *, filename: str = "document.docx") -> dict:
         }
         sections.append(current)
 
+    section_at: list[dict | None] = []  # the section current after each block of _docx_blocks
     for block in _docx_blocks(document):
+        section_at.append(current)
         if hasattr(block, "rows"):  # a table
             text = _table_text(block)
             if not text:
@@ -641,28 +686,70 @@ def extract_docx(data: bytes, *, filename: str = "document.docx") -> dict:
             start("Document")
         current["parts"].append(text)
 
-    cleaned = [
-        {
-            "index": index,
-            "heading": section["heading"],
-            "start_page": None,
-            "end_page": None,
+    section_at.append(current)
+    section_at = section_at[1:]  # entry i: the section current once block i was read
+
+    refs = ocr_lib.docx_image_refs(document) if ocr else []
+    result = ocr(document, None) if refs else None
+    by_owner: dict[int, list[dict]] = {}
+    if result is not None:
+        block_of = {r["image"]: r["block"] for r in refs}
+        for read in result.get("images") or []:
+            owner = section_at[block_of[read["image"]]] if read.get("image") in block_of else None
+            by_owner.setdefault(id(owner) if owner is not None else 0, []).append(read)
+
+    def image_parts(owner) -> list[dict]:
+        out = []
+        for read in by_owner.get(id(owner) if owner is not None else 0, []):
+            body = normalise_unicode(read["text"]).strip()
+            if body:
+                out.append({"heading": owner["heading"] if owner is not None else "Document", "text": body,
+                            "ocr": image_ocr(read)})
+        return out
+
+    ordered: list[dict] = image_parts(None)
+    for section in sections:
+        if section["parts"]:
             # Paragraph breaks are kept: they are real structure in Word, and
             # the sentence splitter treats them as whitespace anyway.
-            "text": "\n\n".join(section["parts"]),
-        }
-        for index, section in enumerate(s for s in sections if s["parts"])
-    ]
+            ordered.append({"heading": section["heading"], "text": "\n\n".join(section["parts"])})
+        ordered += image_parts(section)
+    cleaned = [{"index": index, "heading": s["heading"], "start_page": None, "end_page": None, "text": s["text"],
+                **({"ocr": s["ocr"]} if "ocr" in s else {})} for index, s in enumerate(ordered)]
 
     if not cleaned:
         log.warning("%s: no text found in the document", filename)
 
+    unread = _docx_unread(document)
+    if result is not None:
+        unread = _unread_after_ocr(unread, result, 0)
     return {
         "filename": filename,
         "kind": "docx",
         "page_count": None,
-        "needs_ocr": False,
+        "needs_ocr": bool(refs) and result is None,
         "reason": "" if cleaned else "no text found",
         "sections": cleaned,
-        "unread": _docx_unread(document),
+        "unread": unread,
+        **({"ocr_read": len(result.get("images") or [])} if result is not None else {}),
     }
+
+
+# --------------------------------------------------------------------------
+# Image files (S7, Entry 173)
+# --------------------------------------------------------------------------
+def extract_image(data: bytes, *, filename: str = "image", ocr=None) -> dict:
+    """A PNG or JPEG attachment, read by OCR as one page (ocr.read_image_file): `ocr(data, None)` returns
+    the result, or None while it is not ready. With no OCR, it is reported as needing it, as a scan is."""
+    base = {"filename": filename, "kind": "image", "page_count": 1}
+    if ocr is None:
+        return {**base, "needs_ocr": True, "reason": "an image - needs OCR (S7)", "sections": [], "unread": {"images": 1}}
+    result = ocr(data, None)
+    if result is None:
+        return {**base, "needs_ocr": True, "reason": "an image - waiting for OCR", "sections": [],
+                "unread": {"images": 1}}
+    sections = [dict(s, index=i) for i, s in enumerate(image_sections(result))]
+    return {**base, "needs_ocr": False,
+            "reason": "" if sections else "OCR read nothing: " + ", ".join(sorted({u["reason"] for u in result["unread"]})),
+            "sections": sections, "unread": _unread_after_ocr({"images": 1}, result, 0),
+            "ocr_read": len(result.get("images") or [])}

@@ -229,7 +229,7 @@ export default function AssignmentFiles({ assignmentId, initial = [], canEdit = 
             Up to {MAX_FILES}, {formatBytes(MAX_FILE_BYTES)} each. Students it was set for can
             open them.
           </span>
-          <span className={styles.hint}>Scanned pages are read automatically; handwriting is not.</span>
+          <span className={styles.hint}>Scanned pages, images and screenshots are read automatically; handwriting is not.</span>
         </div>
       )}
 

@@ -157,6 +157,13 @@ export function pagesOf(citation) {
 export function ocrNote(citation) {
   const ocr = citation?.ocr;
   if (!ocr || typeof ocr !== 'object' || Array.isArray(ocr)) return '';
+  const low = ocr.low === true ? ', with low confidence: check the original' : '';
+  if (ocr.source === 'image') {
+    // S7 (BUILD_NOTES Entry 173): a picture in the file, or an image file. The page is shown beside it already.
+    const n = Number.isInteger(ocr.image) ? ` (image ${ocr.image})` : '';
+    const near = typeof ocr.near === 'string' && ocr.near ? ` near "${ocr.near}"` : '';
+    return `text read from an image${n}${near}${low}`;
+  }
   return ocr.low === true
     ? 'read from a scan with low confidence: check the original'
     : 'read from a scan';

@@ -90,7 +90,9 @@ def test_confidence_is_the_mean_of_real_words_and_below_60_is_low():
     page = ocr.words_to_page(data)
     assert page["text"] == "Pool ran\n\nout" and page["words"] == 3
     assert page["confidence"] == 50.0 and page["low"] is True
-    assert ocr.words_to_page({"text": [], "conf": []}) == {"text": "", "confidence": 0.0, "low": True, "words": 0}
+    assert page["confident_words"] == 1, "only Pool (90) is at or above the cut-off"
+    assert ocr.words_to_page({"text": [], "conf": []}) == {"text": "", "confidence": 0.0, "low": True, "words": 0,
+                                                           "confident_words": 0}
     assert ocr.words_to_page({"text": ["ok"], "conf": [60], "block_num": [1], "par_num": [1], "line_num": [1]})["low"] is False
 
 
@@ -220,7 +222,7 @@ def test_unread_pages_are_reported_by_extraction_never_dropped():
     assert out["unread"]["ocr_unread"] == [{"page": 1, "reason": ocr.TIME_LIMIT}]
     assert out["unread"]["pages_without_text"] == 1 and extract.has_unread(out["unread"])
     assert coverage._unread_text(out["unread"]).startswith("pages without text 1"), coverage._unread_text(out["unread"])
-    assert "pages not read by OCR 1 (time limit)" in coverage._unread_text(out["unread"])
+    assert "not read by OCR: page 1 (time limit)" in coverage._unread_text(out["unread"])
 
 
 def test_a_chunk_of_an_ocr_page_carries_its_confidence():

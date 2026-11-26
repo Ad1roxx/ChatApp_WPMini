@@ -397,7 +397,7 @@ test('markup in an answer, a passage or a title is inert text', async () => {
   await t.close();
 });
 
-const HINT = 'Scanned pages are read automatically; handwriting is not.';
+const HINT = 'Scanned pages, images and screenshots are read automatically; handwriting is not.';
 const SCAN = 'read from a scan';
 const LOW_SCAN = 'read from a scan with low confidence: check the original';
 
@@ -438,7 +438,7 @@ test('an ocr value with markup renders as nothing but our own sentence', async (
   await t.close();
 });
 
-test('the hand-in form says scanned pages are read and handwriting is not', async () => {
+test('the hand-in form says scanned pages and images are read and handwriting is not', async () => {
   const t = await open({ subStatus: 'assigned' });
   await t.page.getByRole('button', { name: 'Hand in', exact: true }).first().click();
   await t.page.getByRole('button', { name: 'Attach files' }).waitFor();

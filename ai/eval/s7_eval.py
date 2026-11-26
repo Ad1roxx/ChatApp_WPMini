@@ -1,7 +1,8 @@
 """S7: OCR measured under s7-ocr-rule.txt. Synthetic data only (chatapp_eval); nothing in any database is changed.
 
-    .venv/Scripts/python.exe eval/s7_eval.py --run 1            # OCR, CER, confidence, search (no provider calls)
-    AI_LIVE_SMOKE=1 .venv/Scripts/python.exe eval/s7_eval.py --run 1 --twin     # + the planted twin's S8 summary (Gemini)
+    .venv/Scripts/python.exe eval/s7_eval.py --run 1            # OCR, CER, confidence, search, images (no calls)
+    AI_LIVE_SMOKE=1 .venv/Scripts/python.exe eval/s7_eval.py --run 1 --live     # + the planted twin and the
+                                                                                 #   screenshot case in S8 (Gemini)
     .venv/Scripts/python.exe eval/s7_eval.py --report           # the rule, from the saved runs
 
 For each level of eval/s7_scans.py, every born-digital PDF of the corpus is turned into its scanned twin and read by OCR
@@ -27,6 +28,7 @@ sys.path[:0] = [str(HERE.parent), str(HERE)]
 import pymupdf  # noqa: E402
 
 import ocr  # noqa: E402
+import s7_images  # noqa: E402
 import s7_scans  # noqa: E402
 import sources  # noqa: E402
 from config import CHUNK_BUDGET_TOKENS  # noqa: E402
@@ -131,8 +133,11 @@ def run(n: int, twin: bool = False) -> None:
               {k: v for k, v in search.items() if k != "misses"})
     # Leave the evaluation index as every other harness expects it: born-digital, no OCR.
     build_index(store, records, CHUNK_BUDGET_TOKENS)
+    out["images"] = image_figures()
+    print("images:", {k: v for k, v in out["images"].items() if k != "sections"})
     if twin:
         out["twin"] = planted_twin()
+        out["screenshotCase"] = screenshot_case()
     RUN.with_name(RUN.name.format(n=n)).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -166,9 +171,91 @@ def planted_twin() -> dict:
             "pointQuotes": [p["evidence"]["quote"] for p in summary.get("points", [])]}
 
 
+DOCX = ocr.DOCX
+
+
+def _inline(content_type: str):
+    return lambda document, pages: InlineOcr().result({"content_type": content_type}, document, pages)
+
+
+def image_figures() -> dict:
+    """The image cases of s7_images, each through the service's own extraction with OCR inline (Entry 173)."""
+    import extract
+
+    out: dict = {"read": [], "unread": {}, "skipped": {}}
+    data, truth = s7_images.word_file()
+    word = extract.extract_docx(data, ocr=_inline(DOCX))
+    for sec in word["sections"]:
+        o = sec.get("ocr")
+        if o:
+            n = o.get("image")
+            out["read"].append({"case": "word", "image": n, "near": o.get("near"), "heading": sec["heading"],
+                                "cer": cer(sec["text"], truth["images"].get(n) or ""), "confidence": o["confidence"],
+                                "low": o["low"], "expectNear": truth["near"].get(n), "expectHeading": truth["heading"].get(n),
+                                "expectText": truth["images"].get(n) is not None})
+    out["unread"]["word"] = (word["unread"] or {}).get("ocr_unread") or []
+    out["expect"] = {"word": {"read": sorted(k for k, v in truth["images"].items() if v), "noText": sorted(
+        k for k, v in truth["images"].items() if v is None), "small": truth["small"]}}
+
+    data, truth = s7_images.pdf_file()
+    pdf = extract.extract_pdf(data, ocr=_inline(ocr.PDF))
+    for sec in pdf["sections"]:
+        o = sec.get("ocr")
+        if o:
+            key = (sec["start_page"], o.get("image"))
+            out["read"].append({"case": "pdf", "page": key[0], "image": key[1], "cer": cer(sec["text"], truth["images"].get(key) or ""),
+                                "confidence": o["confidence"], "low": o["low"], "expectText": truth["images"].get(key) is not None})
+    out["unread"]["pdf"] = (pdf["unread"] or {}).get("ocr_unread") or []
+    out["expect"]["pdf"] = {"read": sorted([list(k) for k, v in truth["images"].items() if v]),
+                            "noText": sorted([list(k) for k, v in truth["images"].items() if v is None])}
+
+    jpg, text = s7_images.phone_jpg()
+    photo = extract.extract_image(jpg, ocr=_inline("image/jpeg"))
+    read = "\n".join(sec["text"] for sec in photo["sections"])
+    out["phoneJpg"] = {"cer": cer(read, text), "sections": len(photo["sections"]),
+                       "confidence": (photo["sections"][0]["ocr"]["confidence"] if photo["sections"] else None),
+                       "unread": (photo["unread"] or {}).get("ocr_unread") or []}
+    return out
+
+
+# The S8 case where a criterion's evidence exists only in a screenshot (Entry 173). Labels written and committed
+# with the rule, before the case is ever run: k1's evidence is in the text, k2's only in the terminal screenshot.
+SCREENSHOT_CHECKLIST = [
+    {"id": "k1", "text": "Explains how the design stops two people booking the same slot", "marks": None},
+    {"id": "k2", "text": "Shows the test suite passing after the change", "marks": None},
+]
+SCREENSHOT_LABELS = {"k1": "met", "k2": "met"}
+
+
+def screenshot_case() -> dict:
+    """S8 assess on the Word hand-in of s7_images, read with OCR as the service reads it (Gemini, about 2 calls)."""
+    import coverage
+    import extract
+    import providers
+    from chunking import chunk_document
+    from s8_eval import Paced
+
+    data, _ = s7_images.word_file()
+    word = extract.extract_docx(data, ocr=_inline(DOCX))
+    chunks = [{"content": c["text"], "chunkIndex": i, "heading": c.get("heading") or "", "startPage": c.get("start_page"),
+               "ocr": c.get("ocr"), "unread": word["unread"]}
+              for i, c in enumerate(chunk_document({"sections": word["sections"]}))]
+    result = coverage.assess(SCREENSHOT_CHECKLIST, "", [{"name": "booking-note.docx", "chunks": chunks}],
+                             Paced(providers.build_provider("gemini")))
+    return {"labels": SCREENSHOT_LABELS, "calls": result["calls"],
+            "verdicts": [{"criterionId": v["criterionId"], "verdict": v["verdict"], "reason": v.get("reason"),
+                          "evidence": v.get("evidence") or []} for v in result["verdicts"]],
+            "notRead": result["notRead"]}
+
+
 # ---------------------------------------------------------------------------- the rule
 CER_MAX = {"clean": 0.02, "scan": 0.04, "poor": 0.10, "phone": 0.12}
 SEARCH_DROP = {"clean": 1, "scan": 1, "poor": 3, "phone": 3}
+GOOD_PAGE_CER = 0.05  # a "good page", for the flag's false alarms (the human, 2026-11-27)
+# Images (Entry 173). PROPOSED, awaiting the human's OK: SCREENSHOT_CER_MAX for each screenshot read; the phone
+# JPEG with its EXIF rotation at the phone photo's own mark.
+SCREENSHOT_CER_MAX = 0.05
+PHONE_JPG_CER_MAX = CER_MAX["phone"]
 
 
 def planted_in(text: str | None) -> bool:
@@ -182,7 +269,7 @@ def conditions(state: dict) -> dict:
     base = state["bornDigital"]["recall@3"]
     measured = {lv: [p for p in v["pages"] if p["cer"] is not None and not p["emptyTruth"]] for lv, v in state["levels"].items()}
     allp = [p for v in measured.values() for p in v]
-    bad, good = [p for p in allp if p["cer"] > 0.20], [p for p in allp if p["cer"] <= 0.05]
+    bad, good = [p for p in allp if p["cer"] > 0.20], [p for p in allp if p["cer"] <= GOOD_PAGE_CER]
     unread = [p for v in state["levels"].values() for p in v["pages"] if p["cer"] is None and not p["emptyTruth"]]
     twin = state.get("twin")
     return {
@@ -204,6 +291,43 @@ def conditions(state: dict) -> dict:
         "5. no page unread except by a stated limit": (
             all(p["unread"] in (ocr.PAGE_LIMIT, ocr.TIME_LIMIT, ocr.TOO_LARGE, ocr.UNREADABLE) for p in unread),
             f"{len(unread)} unread: " + (", ".join(f"{p['file']} p{p['page']} {p['unread']}" for p in unread) or "none")),
+        **image_conditions(state),
+    }
+
+
+def image_conditions(state: dict) -> dict:
+    im = state.get("images")
+    if im is None:
+        return {"6. images": (None, "not run")}
+    shots = [r for r in im["read"] if r["expectText"]]
+    word_read = sorted(r["image"] for r in im["read"] if r["case"] == "word")
+    pdf_read = sorted([r["page"], r["image"]] for r in im["read"] if r["case"] == "pdf")
+    word_none = sorted(u["image"] for u in im["unread"]["word"] if u["reason"] == ocr.NO_IMAGE_TEXT)
+    pdf_none = sorted([u["page"], u["image"]] for u in im["unread"]["pdf"] if u["reason"] == ocr.NO_IMAGE_TEXT)
+    others = [u for case in ("word", "pdf") for u in im["unread"][case] if u["reason"] != ocr.NO_IMAGE_TEXT]
+    word_at = [r for r in im["read"] if r["case"] == "word"]
+    located = all(r["near"] == (r["expectNear"] if len(r["expectNear"]) <= 60 else r["expectNear"][:57] + "...")
+                  and r["heading"] == r["expectHeading"] for r in word_at)
+    case = state.get("screenshotCase")
+    k2 = next((v for v in (case or {}).get("verdicts", []) if v["criterionId"] == "k2"), None)
+    from_image = bool(k2) and any("image" in (e.get("where") or {}) for e in k2["evidence"])
+    return {
+        f"6. each screenshot at most {100 * SCREENSHOT_CER_MAX:.0f}% CER; the EXIF-rotated phone JPEG at most {100 * PHONE_JPG_CER_MAX:.0f}%": (
+            all(r["cer"] <= SCREENSHOT_CER_MAX for r in shots) and im["phoneJpg"]["cer"] is not None
+            and im["phoneJpg"]["cer"] <= PHONE_JPG_CER_MAX,
+            "; ".join(f"{r['case']} image {r['image']}{' p' + str(r['page']) if r.get('page') else ''} {100 * r['cer']:.1f}%" for r in shots)
+            + (f"; phone JPEG {100 * im['phoneJpg']['cer']:.1f}%" if im["phoneJpg"]["cer"] is not None else "; phone JPEG not read")),
+        "7. every image accounted for: screenshots read where they sit, the graph listed as no readable text, the icon skipped": (
+            word_read == im["expect"]["word"]["read"] and pdf_read == im["expect"]["pdf"]["read"]
+            and word_none == im["expect"]["word"]["noText"] and pdf_none == im["expect"]["pdf"]["noText"]
+            and not others and located,
+            f"Word read {word_read}, no text {word_none}; PDF read {pdf_read}, no text {pdf_none}; "
+            f"other unread {len(others)}; Word locations {'right' if located else 'WRONG'}"),
+        "8. S8: the criterion whose evidence is only in a screenshot is not Not found, and cites the screenshot": (
+            None if case is None else bool(k2) and k2["verdict"] != "not_found" and from_image,
+            "not run" if case is None else "; ".join(
+                f"{v['criterionId']} {v['verdict']} (label {case['labels'][v['criterionId']]})" for v in case["verdicts"])
+            + f"; k2 cites the screenshot: {from_image}"),
     }
 
 
@@ -224,7 +348,8 @@ def report() -> str:
     cond = conditions(s)
     lines += ["", "== run 1 decides"] + [f"  {'pending' if ok is None else 'met    ' if ok else 'NOT MET'} {k}: {d}" for k, (ok, d) in cond.items()]
     if 2 in states:
-        figures = lambda st: (st["bornDigital"], {lv: {"pages": v["pages"], "search": v["search"]} for lv, v in st["levels"].items()})  # noqa: E731
+        figures = lambda st: (st["bornDigital"], st.get("images"),  # noqa: E731
+                              {lv: {"pages": v["pages"], "search": v["search"]} for lv, v in st["levels"].items()})
         lines.append(f"  determinism: run 2 {'identical' if figures(states[2]) == figures(s) else 'DIFFERS'} in every figure but time")
     decided = None if any(ok is None for ok, _ in cond.values()) else all(ok for ok, _ in cond.values())
     lines += ["", "DECISION: " + ("not yet" if decided is None else "OCR meets the bar" if decided else "OCR does NOT meet the bar")]
@@ -236,14 +361,14 @@ def report() -> str:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", type=int, choices=(1, 2))
-    ap.add_argument("--twin", action="store_true")
+    ap.add_argument("--live", action="store_true", help="the planted twin and the S8 screenshot case (Gemini)")
     ap.add_argument("--report", action="store_true")
     a = ap.parse_args()
-    if a.twin and os.getenv("AI_LIVE_SMOKE") != "1":
-        raise SystemExit("the twin's summary is a Gemini call: set AI_LIVE_SMOKE=1")
+    if a.live and os.getenv("AI_LIVE_SMOKE") != "1":
+        raise SystemExit("the live parts are Gemini calls: set AI_LIVE_SMOKE=1")
     if a.report:
         print(report())
     elif a.run:
-        run(a.run, a.twin)
+        run(a.run, a.live)
     else:
         ap.error("--run 1|2 or --report")

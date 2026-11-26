@@ -411,7 +411,7 @@ export default function SubmissionRow({
                 draft your mentor can see.
               </span>
               <span className={styles.attachHint}>
-                Scanned pages are read automatically; handwriting is not.
+                Scanned pages, images and screenshots are read automatically; handwriting is not.
               </span>
             </div>
           </div>

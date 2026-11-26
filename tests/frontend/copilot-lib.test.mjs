@@ -184,3 +184,17 @@ test('ocrNote: only a real object says it was read from a scan, and only low ===
   assert.equal(ocrNote({ ocr: ['a'] }), '');
   assert.equal(ocrNote({ ocr: 5 }), '');
 });
+
+test('ocrNote: a picture says where it sits, and what is not a number or a string is ignored', () => {
+  const read = (ocr) => ocrNote({ ocr });
+  assert.equal(read({ source: 'image', image: 2, near: 'Results' }), 'text read from an image (image 2) near "Results"');
+  assert.equal(read({ source: 'image', image: 2, near: 'Results', low: true }),
+    'text read from an image (image 2) near "Results", with low confidence: check the original');
+  assert.equal(read({ source: 'image' }), 'text read from an image');
+  assert.equal(read({ source: 'image', low: true }), 'text read from an image, with low confidence: check the original');
+  assert.equal(read({ source: 'image', low: 'true' }), 'text read from an image', 'only low === true is low');
+  assert.equal(read({ source: 'image', image: '2', near: 5 }), 'text read from an image', 'a string number and a number near are ignored');
+  assert.equal(read({ source: 'image', image: 2.5, near: { a: 1 } }), 'text read from an image');
+  assert.equal(read({ source: 'image', image: 3, near: '' }), 'text read from an image (image 3)');
+  assert.equal(read({ confidence: 90, low: false, source: 'scan' }), 'read from a scan', 'another source is the old scan wording');
+});

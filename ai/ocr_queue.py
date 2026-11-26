@@ -3,8 +3,8 @@
 Indexing runs on one background thread (sync.py). A 20-page scan read there would hold every
 other sync behind it, so OCR never runs on that thread:
 
-- When a sync extracts a PDF with pages that have no text layer, it asks `result()` for that
-  file's stored OCR result. Found: the pages are indexed with it at once. Not found: the file is
+- When a sync extracts a PDF with pages that have no text layer or images worth reading, a Word
+  file with pictures, or a PNG or JPEG (Entry 173), it asks `result()` for that file's stored OCR result. Found: the pages are indexed with it at once. Not found: the file is
   queued here, and the sync goes on without those pages, which are listed as waiting for OCR.
 - This queue's own thread reads the file (ocr.ocr_pages, within the page and time limits),
   stores the result, and queues an ordinary sync of the record it hangs off. That sync finds
@@ -21,6 +21,8 @@ from __future__ import annotations
 import logging
 import queue
 import threading
+
+import io
 
 import pymupdf
 
@@ -51,15 +53,16 @@ class OcrQueue:
         stored = self.results.find_one({"fileId": file_id, "version": ocr.OCR_VERSION}, {"_id": 0, "result": 1})
         if stored:
             return stored["result"]
-        self.submit(file_id, entry.get("parent_type"), entry.get("parent_id"))
+        self.submit(file_id, entry.get("parent_type"), entry.get("parent_id"), entry.get("content_type") or ocr.PDF)
         return None
 
-    def submit(self, file_id: str, parent_type: str | None, parent_id: str | None) -> bool:
+    def submit(self, file_id: str, parent_type: str | None, parent_id: str | None,
+               content_type: str = ocr.PDF) -> bool:
         with self._lock:
             if file_id in self._pending:
                 return False
             self._pending.add(file_id)
-        self._queue.put((file_id, parent_type, parent_id))
+        self._queue.put((file_id, parent_type, parent_id, content_type))
         return True
 
     def purge(self, parent_type: str, parent_id: str, current_file_ids: set[str]) -> int:
@@ -96,19 +99,15 @@ class OcrQueue:
                         self._pending.discard(job[0])
                 self._queue.task_done()
 
-    def run(self, file_id: str, parent_type: str | None, parent_id: str | None) -> dict | None:
-        """Read one file's pages with no text layer, store the result, and resync its record."""
+    def run(self, file_id: str, parent_type: str | None, parent_id: str | None,
+            content_type: str = ocr.PDF) -> dict | None:
+        """Read what one file needs read (ocr.read_any), store the result, and resync its record."""
         import sources
 
         data = sources._attachment_bytes(self.records, file_id)
         if data is None:
             return None
-        document = pymupdf.open(stream=data, filetype="pdf")
-        try:
-            pages = pages_without_text(document)
-            result = (self.reader or ocr.ocr_pages)(document, pages)
-        finally:
-            document.close()
+        result = read_file(content_type, data, self.reader)
         if parent_type and parent_id and file_id not in sources.attachment_file_ids(self.records, parent_type, parent_id):
             # The file left its record while it was being read: keep nothing of it.
             log.info("OCR of file %s not kept: it is no longer on %s %s", file_id, parent_type, parent_id)
@@ -119,11 +118,27 @@ class OcrQueue:
              "parentId": str(parent_id) if parent_id else None, "result": result},
             upsert=True,
         )
-        log.info("OCR of file %s: %d page(s) read, %d not read, %.1f s", file_id, len(result["pages"]),
+        log.info("OCR of file %s: %d page(s) and %d image(s) read, %d not read, %.1f s", file_id, len(result["pages"]), len(result.get("images") or []),
                  len(result["unread"]), result["seconds"])
         if parent_type and parent_id:
             self.resync(parent_type, str(parent_id))
         return result
+
+
+def read_file(content_type: str, data: bytes, reader=None) -> dict:
+    """Open a file of this type and read it. `reader(document, pages)` stands in for ocr.read_any in tests."""
+    read = reader or (lambda document, pages: ocr.read_any(content_type, document, pages))
+    if content_type == ocr.DOCX:
+        from docx import Document
+
+        return read(Document(io.BytesIO(data)), None)
+    if content_type in ocr.READABLE_IMAGES:
+        return read(data, None)
+    document = pymupdf.open(stream=data, filetype="pdf")
+    try:
+        return read(document, pages_without_text(document))
+    finally:
+        document.close()
 
 
 class InlineOcr:
@@ -132,5 +147,6 @@ class InlineOcr:
     def __init__(self, reader=None):
         self.reader = reader
 
-    def result(self, entry: dict, document, pages: list[int]) -> dict:
-        return (self.reader or ocr.ocr_pages)(document, pages)
+    def result(self, entry: dict, document, pages: list[int] | None) -> dict:
+        ctype = entry.get("content_type") or ocr.PDF
+        return (self.reader or (lambda d, p: ocr.read_any(ctype, d, p)))(document, pages)

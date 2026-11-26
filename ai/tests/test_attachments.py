@@ -445,7 +445,7 @@ def test_one_student_s_file_never_carries_another_student_as_a_viewer(corpus, st
 @pytest.mark.parametrize(
     "name,content_type",
     [
-        ("diagram.png", "image/png"),
+        ("diagram.gif", "image/gif"),  # PNG and JPEG are read by OCR since Entry 173; GIF is not
         ("legacy.doc", "application/msword"),
         ("marks.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
         ("archive.zip", "application/zip"),
