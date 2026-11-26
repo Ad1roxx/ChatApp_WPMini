@@ -1,0 +1,36 @@
+{
+ "c01": {
+  "worst": "partly",
+  "no_verdict": null,
+  "claims": [
+   {
+    "claim": "Reserving a slot needs strong consistency",
+    "quote": "Reserving a slot needs strong consistency",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The reason reserving a slot needs strong consistency is that choosing per operation is cheaper than choosing the strongest everywhere and safer than choosing the weakest",
+    "quote": "because choosing per operation is cheaper than choosing the strongest everywhere and safer than choosing the weakest",
+    "verdict": "partly"
+   }
+  ],
+  "tokens": 1922
+ },
+ "c02": {
+  "worst": "partly",
+  "no_verdict": null,
+  "claims": [
+   {
+    "claim": "Rohan wrote a design note",
+    "quote": "Rohan wrote a design note",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The design note is for the user's ordering API",
+    "quote": "for your ordering API",
+    "verdict": "partly"
+   }
+  ],
+  "tokens": 2038
+ }
+}

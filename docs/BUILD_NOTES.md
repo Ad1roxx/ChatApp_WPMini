@@ -8906,6 +8906,22 @@ One was accurate but partial: the human's agreement is now given as 6 of 20 clai
 
 **S6 is complete.** Its end-of-sprint report goes to the human. S7 and S8's improvements come next, as the human decided on 2026-11-23.
 
+### Entry 171 — S6 closed: the judge catches su-02 and s2-31; two open items
+
+The human accepted S6 (2026-11-26) and asked for one check before closing it: the current judge on the faulty versions of `su-02` and `s2-31`. Both are in calibration set 1, which only judge-v1 judged, and judge-v1 marked both supported (Entry 123).
+
+`qwen/qwen3.8-27b`, judge-v2, one fresh call each by the calibration's own path, with the claim as a one-sentence answer and its verdict the worst of its parts (`ai/eval/s6-closeout-su02-s231.json`):
+- **`s2-31` (c01): caught.** It returned partly, as labelled. "Reserving a slot needs strong consistency" is supported; the reason given for it is partly.
+- **`su-02` (c02): caught.** It returned partly, as labelled. "Rohan wrote a design note" is supported; "the design note is for the user's ordering API" is partly.
+
+This is a check on two known cases, not a calibration: set 1 has been studied since judge-v1 (Entry 124), so it is spent for measuring.
+
+New open items, by the human:
+- Give the judge the asker's identity. Most of the agent's "unsupported" claims in Step 5 are claims about who is who (Entry 169).
+- Stop the agent filling an optional field with the title repeated (S6 Step 6: 5 of 14 in each serving run).
+
+**S6 is closed.**
+
 ---
 
 ### Open items / "later" list
@@ -8917,6 +8933,8 @@ One was accurate but partial: the human's agreement is now given as 6 of 20 clai
 - ~~**For the human (Entry 166): S8 summary mode's condition 1**~~ Decided: summary mode passes on run 3 by the human's calls (Entry 168).
 - **Summary mode** (Entry 168): label 1, the student's main lesson from the mentor's review, is the point most often dropped; quotes run past the 15 words asked (the code checks only that each is found); the reply-size estimate runs high (one reply estimated at 419 tokens against 393 asked, not cut off).
 - ~~**For the human (Entry 164): S6 has stopped.**~~ qwen/qwen3.8-27b is the judge, with condition 6 lowered after the result (Entry 167). Step 5 measured (Entry 169): neither v5 prompt adopted. Step 7, the v1 report, done (Entry 170). S6 is complete.
+- **The judge knows who is asking** (Entry 171, by the human): give it the asker's identity, since most of the agent's "unsupported" claims are identity claims (Entry 169).
+- **No title repeated in an optional field** (Entry 171, by the human): the agent fills one with the title in 5 of 14 write proposals of each serving run (S6 Step 6).
 - **judge-v3** (Entry 167): qwen with a 3-call majority vote per item, to make its verdicts more consistent (3 of 52 claims differed between runs).
 - ~~**S8's off-by-default setting**~~ Built (Entry 168): `RUBRIC_COVERAGE_ENABLED`.
 - **The push lock and a reused pid** (Entry 167): a reused pid can hold a false lock for up to 90 minutes; it only refuses, and the message names the file to remove.
