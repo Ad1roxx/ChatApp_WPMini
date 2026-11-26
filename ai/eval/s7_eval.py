@@ -20,6 +20,7 @@ import os
 import re
 import statistics
 import sys
+import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -56,9 +57,22 @@ def collapse(text: str) -> str:
     return " ".join((text or "").split())
 
 
+def punctuation_line(line: str) -> bool:
+    """A line made only of repeated punctuation or symbols (a progress bar, a divider): at least 3 of them, spaces
+    allowed between, no letter or digit. Left out of the character error count at every level (the human,
+    2026-11-27, decided after the image figures had been seen; s7-ocr-rule.txt)."""
+    marks = [c for c in line if not c.isspace()]
+    return len(marks) >= 3 and all(unicodedata.category(c)[0] in "PS" for c in marks)
+
+
+def counted(text: str) -> str:
+    """The text the error rate is counted on: its lines, without punctuation-only ones."""
+    return chr(10).join(line for line in (text or "").splitlines() if not punctuation_line(line))
+
+
 def cer(read: str, truth: str) -> float | None:
-    truth = collapse(truth)
-    return edit_distance(collapse(read), truth) / len(truth) if truth else None
+    truth = collapse(counted(truth))
+    return edit_distance(collapse(counted(read)), truth) / len(truth) if truth else None
 
 
 def corpus(records) -> list[dict]:
@@ -252,7 +266,7 @@ def screenshot_case() -> dict:
 CER_MAX = {"clean": 0.02, "scan": 0.04, "poor": 0.10, "phone": 0.12}
 SEARCH_DROP = {"clean": 1, "scan": 1, "poor": 3, "phone": 3}
 GOOD_PAGE_CER = 0.05  # a "good page", for the flag's false alarms (the human, 2026-11-27)
-# Images (Entry 173). PROPOSED, awaiting the human's OK: SCREENSHOT_CER_MAX for each screenshot read; the phone
+# Images (Entry 173), agreed by the human 2026-11-27 after the figures were seen: SCREENSHOT_CER_MAX for each screenshot; the phone
 # JPEG with its EXIF rotation at the phone photo's own mark.
 SCREENSHOT_CER_MAX = 0.05
 PHONE_JPG_CER_MAX = CER_MAX["phone"]

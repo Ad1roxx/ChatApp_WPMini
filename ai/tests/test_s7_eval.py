@@ -146,3 +146,15 @@ def test_a_good_page_is_one_at_5_percent_or_less_and_the_flag_rule_uses_it():
     assert ev.conditions(st)["3. every page with CER above 20% flagged low; at most 10% of pages with CER 5% or less flagged"][0] is False,         "a flagged page at exactly 5% is a false alarm"
     st["levels"]["clean"]["pages"] = [page(0.051, True)]
     assert ev.conditions(st)["3. every page with CER above 20% flagged low; at most 10% of pages with CER 5% or less flagged"][0] is True,         "at 5.1% it is not a good page, and is not a bad one either"
+
+
+def test_lines_of_repeated_punctuation_are_left_out_of_the_error_count():
+    # The human, 2026-11-27 (after the image figures were seen): progress bars and dividers do not count, at every level.
+    assert ev.punctuation_line("............") and ev.punctuation_line("-----") and ev.punctuation_line("= = = =")
+    assert ev.punctuation_line("──────") and ev.punctuation_line("***")
+    assert not ev.punctuation_line("....F.......") and not ev.punctuation_line("..") and not ev.punctuation_line("")
+    assert not ev.punctuation_line("12 passed") and not ev.punctuation_line("Contents ..... 3")
+    truth = "$ pytest -q\n............\n12 passed in 0.42s"
+    assert ev.cer("$ pytest -q\n12 passed in 0.42s", truth) == 0.0, "the dots are not counted as missed"
+    assert ev.cer("$ pytest -q\n-----\n12 passed in 0.42s", "$ pytest -q\n12 passed in 0.42s") == 0.0, "nor a read divider"
+    assert ev.cer("$ pytest -q\n12 passed in 0.42", truth) > 0, "everything else still counts"
