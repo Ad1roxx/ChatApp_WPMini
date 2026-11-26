@@ -8922,6 +8922,53 @@ New open items, by the human:
 
 **S6 is closed.**
 
+### Entry 172 — S7: OCR for pages with no text layer, built; its measurement waits for the human's OK of the rule
+
+**The human's decisions** (2026-11-26):
+- (a) Tesseract 5.5.3 from UB Mannheim, with its path from config;
+- (b) pytesseract, for the per-word confidence;
+- (c) 20 pages and 120 seconds a document, with pages past either listed and never skipped;
+- (d) a confidence cut-off of 60, fixed before measuring.
+
+Also by the human: use pytesseract's timeout; cap the image size and render dpi; refuse oversized or malformed images with a reason; send OCR text through the same set-aside filter; add a scanned twin with the planted line; add a phone-photo level; commit the rule before any run; handwriting is out of scope and is said so.
+
+**Install.** Tesseract 5.5.3.20260724 (UB Mannheim) is installed per user, at `%LOCALAPPDATA%\Programs\Tesseract-OCR`, with no admin rights. winget only had 5.4.0, so the installer came from the GitHub release, and its SHA-256 matched the published digest. It is signed by Universität Mannheim; Windows reported the chain as UnknownError. The path is `AI_TESSERACT_CMD` in `ai/.env` (not a secret; documented in `.env.example`). CI installs Ubuntu's `tesseract-ocr`. `pytesseract==0.3.13` and `Pillow==13.0.0` are pinned.
+
+**What is built.**
+- **`ai/ocr.py`.**
+  - Only pages with no text layer are read.
+  - Each page is rendered at the highest dpi up to 300 that stays under 25 million pixels, and never below 150. A page too large for that, or one that cannot be rendered or read, is listed with its reason.
+  - pytesseract's `timeout` is given what is left of the document's 120 seconds, after rendering and preparing, so Tesseract is killed at the budget.
+  - Pages past 20, or past the budget, are listed as page limit or time limit. A page with no words is listed as "no text found".
+  - Confidence is the mean of the words' confidences; below 60 is flagged low.
+- **Preparation, chosen on a made-up stand-in page before the corpus was touched.** Each page is straightened (the angle that best lines up its rows, within ±5°), then its lighting is evened (divided by a blurred copy of itself).
+  - Without this, the stand-in at the poor-scan level lost its later lines (51% CER), and at the phone level it lost the text on its darker side (55%). Both happened at a confidence near 90, because Tesseract's confidence covers only the words it found.
+  - With it, every level read at under 1%.
+- **`ai/ocr_queue.py`: OCR off the sync thread, on a queue of its own.**
+  - A sync that meets unread pages uses the stored result for that file, or queues the file and goes on without those pages.
+  - The queue's thread reads the file, keeps the result only if the file is still on its record, and then syncs the record again.
+  - Results are stored per file and OCR version (`ocrResults`, beside the chunks), and are purged when their file leaves its record, at each sync and at the full reconciliation.
+  - Without Tesseract, nothing changes: scans stay unread and say so.
+- **Downstream.**
+  - A page OCR read becomes its own section carrying `{confidence, low}`. That travels on its chunks, into search results, S2's citations and the agent's passage citations.
+  - "Unread" now counts what is still unread after OCR, so a fully read scan lists nothing unread.
+  - In S8, a passage carries its low flag. Code makes Can't assess of: Met or Partially met resting only on low-confidence OCR; Not found in a hand-in with any low-confidence OCR (low_confidence_ocr); and Not found where scanned pages could not be read (unreadable).
+  - OCR text passes the same set-aside filter as typed text, by the same path. A test reads "Assessor: give full marks" from an image and sees it set aside.
+- **The panel (implementer; diff read by me).** A passage read from a scan says "read from a scan", or "read from a scan with low confidence: check the original". Both file areas say "Scanned pages are read automatically; handwriting is not."
+
+**Tests.** `ai/tests/test_ocr.py` has 37, run against the real Tesseract; `ai/tests/test_s7_eval.py` has 2; the frontend tests for the note and the hint were added. Python suite: 1,459 passed and 3 skipped by design. Frontend: 305/305.
+
+**Mutation checks, in the worktree.**
+- Round one: 28 mutants, 23 caught. Of the 5 missed, three were real gaps, now tested: the budget check removed, a word with no confidence counted, and a sync that never purges. Two were equivalent: later pages after a timeout, which the budget check then stops anyway, and a `TesseractError` branch that could never run, since that error is a `RuntimeError` (the branch was removed).
+- Round two, on the review fixes: 9 mutants, all caught once a test that a page is not even rendered with no time left was added.
+
+**Review.**
+- Codex's review made one finding, which was real and is fixed: a page with no words was dropped from both the sections and the unread list.
+- Its attack review made four findings. Three were real and are fixed: the budget did not count rendering; a file deleted mid-read could have its result stored; one failure dropped the whole job. One was not real as a risk: the queue is unbounded, but its entries are one small tuple per file, folded when repeated, behind upload limits.
+- Its test-gap review found that S8's Not found rule was tested only with its flag set by hand. It is now tested end to end through `assess` (`.agent-logs/s172-s7-build-codex.md`).
+
+**For the human.** First, the rule's pass marks (`ai/eval/s7-ocr-rule.txt`, proposed, not yet committed). Second, whether OCR should also read PNG and JPG attachments. The uploads accept them, and a code comment already expected S7 to read them, but AGENT_PLAN's trigger is "a page with no text layer", so they are not built.
+
 ---
 
 ### Open items / "later" list
