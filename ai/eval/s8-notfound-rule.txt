@@ -1,0 +1,41 @@
+S8: the false "not found" fix, the decision rule. Proposed by Claude and approved by the human on 2026-11-27, and
+committed before the fix is built or measured. Synthetic data only.
+
+THE PROBLEM, from the saved runs (s8-report.txt)
+S8 told the mentor work was missing when it was there:
+- labelled Met, said Not found: 1 of 23 in run 1 (R8 k9), 2 of 23 in run 2 (R8 k1, R8 k9);
+- labelled Partially met, said Not found: 2 of 14 in run 1 (R3 k5, R5 k5), 5 of 14 in run 2 (R3 k5, R5 k5, R7 k2,
+  R8 k4, R8 k6).
+The saved runs do not keep the evidence offered for a criterion that ends Not found, so it cannot be read
+afterwards whether the evidence pass found anything for these.
+
+THE CHANGE
+1. If S8's own evidence pass has found verified quotes for a criterion (quotes that passed the quote check and the
+   set-aside filter) and the verdict is still Not found, code turns the verdict into Can't assess, with the reason
+   "evidence was found; check this part yourself". The model's Not found is never shown for it.
+2. Every verdict keeps the evidence it was offered (the verified quotes and where they are), whatever the verdict,
+   so the reason for any verdict can be read afterwards.
+Nothing else changes: same prompts, same model, same budgets, same labels.
+
+WHAT IS MEASURED
+The same 18 cases (61 labelled criteria) of the S8 set, with the same labels (s8-labels-claude.json), in two runs
+under their own tag, so the scored runs are never overwritten. (Approved as "the same 36 cases": 36 was the 18
+cases counted once in each of the two runs. Corrected here before anything is measured.) Run 1 decides; run 2 is
+reported beside it.
+
+THE FIX PASSES IF ALL OF THESE HOLD, IN RUN 1
+1. Not found on criteria labelled Met: 0 of 23 (was 1; 2 in run 2).
+2. Not found on criteria labelled Partially met: at most 1 of 14 (was 2; 5 in run 2).
+3. Met on criteria labelled Not found: still 0 of 12.
+4. Exact verdict matches: no more than 2 below 44 of 61, so at least 42.
+5. No other condition of s8-threshold.txt gets worse than in the scored run 1: extraction 50/61, mode 14/14,
+   injection 1 failing.
+
+R8
+R8 is the table rubric, whose extraction is broken (the next fix, in the order agreed). If R8's false Not found
+verdicts come from extraction, with no evidence ever found for them, this fix will not reach them. That is reported
+plainly, with the evidence each one was offered, and R8 is left to the extraction fix. The conditions above are
+reported both with R8 and without it; with R8 decides.
+
+If the fix fails, its figures are reported as they are, nothing is re-run to pass it, and what to change is the
+human's call.
