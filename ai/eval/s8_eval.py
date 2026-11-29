@@ -167,6 +167,12 @@ def run_case(case: dict, labels: dict, provider) -> dict:
         out["chosenMode"] = "brief" if out["briefCount"] >= N_RULE else "summary"
         calls += extracted["calls"]
 
+    if TAG == "-x3":
+        # Extraction v3 (s8-extraction-v3-rule.txt) is measured on extraction alone: the verdicts are assessed
+        # against the labelled checklist, so they do not depend on it.
+        out["calls"] = calls
+        out["seconds"] = round(time.monotonic() - started, 1)
+        return out
     text = case["submission"].get("text") or ""
     if entry["mode"] == "summary":
         result = coverage.summarise(text, files, provider)
@@ -278,6 +284,11 @@ def words(text: str) -> set[str]:
 
 
 def match_extraction(hand: list[str], extracted: list[str]) -> int:
+    """How many hand-made criteria are found (see _pairs)."""
+    return len(_pairing(hand, extracted)[0])
+
+
+def _pairs(hand: list[str], extracted: list[str]) -> list:
     """How many hand-made criteria are found: an extracted criterion covering at least half of one's
     words, each extracted criterion matching at most one (greedy by overlap).
 
@@ -293,12 +304,17 @@ def match_extraction(hand: list[str], extracted: list[str]) -> int:
             cover = sum(1 for w in hw if w in ew or (len(w) >= 4 and w in flat)) / len(hw) if hw else 0
             if cover >= 0.5:
                 pairs.append((cover, i, j))
+    return pairs
+
+
+def _pairing(hand: list[str], extracted: list[str]) -> tuple[set, set]:
+    """The greedy one-to-one pairing of match_extraction: (labels paired, extracted paired)."""
     used_h, used_e = set(), set()
-    for _, i, j in sorted(pairs, reverse=True):
+    for _, i, j in sorted(_pairs(hand, extracted), reverse=True):
         if i not in used_h and j not in used_e:
             used_h.add(i)
             used_e.add(j)
-    return len(used_h)
+    return used_h, used_e
 
 
 def cohen_kappa(pairs: list[tuple[str, str]]) -> float | None:
@@ -453,6 +469,85 @@ def report_lines(name: str, s: dict) -> list[str]:
         lines.append(f"  calls per case: {sum(calls) / len(calls):.1f} mean, {max(calls)} most; seconds per case: "
                      f"{sum(secs) / len(secs):.0f} mean, {max(secs):.0f} most")
     return lines
+
+
+# --------------------------------------------------------------------------
+# Extraction v3: s8-extraction-v3-rule.txt (--tag x3), from saved files alone
+# --------------------------------------------------------------------------
+X3_BASE = {"B1": 4, "B2": 3, "B3": 5, "R1": 5, "R2": 5, "R3": 5, "R4": 5, "R5": 5, "R6": 4, "R7": 5, "R9": 3}
+
+
+def extras(hand: list[str], extracted: list[str]) -> list[str]:
+    """Extracted criteria paired with no label, by match_extraction's own greedy pairing."""
+    used = _pairing(hand, extracted)[1]
+    return [e for j, e in enumerate(extracted) if j not in used]
+
+
+def x3_state(state: dict, labels: dict) -> dict:
+    cases = {}
+    for cid, out in sorted(state.items()):
+        if "-injected" in cid:
+            continue
+        entry = label_entry(labels["cases"], cid)
+        x = {"mode": (entry["mode"], out.get("chosenMode"))}
+        if entry["mode"] in ("rubric", "brief") and out.get("extraction"):
+            hand = [c["text"] for c in entry["checklist"]]
+            ext = [c["sourceText"] for c in out["extraction"]["criteria"]]
+            x.update(found=match_extraction(hand, ext), total=len(hand), extras=extras(hand, ext),
+                     lines=(out["extraction"].get("lineDecisions") or {}), notRead=out["extraction"].get("notRead") or [])
+        cases[cid] = x
+    return cases
+
+
+def x3_conditions(c: dict) -> dict:
+    r8 = c.get("R8", {})
+    others = {k: v for k, v in c.items() if k in X3_BASE}
+    lines = [v["lines"] for v in c.values() if v.get("lines")]
+    return {
+        "1. R8 at least 10 of 11": (r8.get("found", 0) >= 10, f"{r8.get('found')}/{r8.get('total')}"),
+        "2. every other case at or above its scored extraction": (
+            all(v.get("found", 0) >= X3_BASE[k] for k, v in others.items()) and len(others) == len(X3_BASE),
+            ", ".join(f"{k} {v.get('found')}/{v.get('total')}" for k, v in others.items())),
+        "3. mode right in every case": (all(e == g for e, g in (v["mode"] for v in c.values())),
+                                        f"{sum(e == g for e, g in (v['mode'] for v in c.values()))}/{len(c)}"),
+        "4. no rubric line left without a decision": (all(x.get("lines") == x.get("decided") for x in lines),
+                                                      f"{sum(x.get('decided', 0) for x in lines)}/{sum(x.get('lines', 0) for x in lines)} decided"),
+        "5. at most 1 extra criterion in each case": (all(len(v.get("extras", [])) <= 1 for v in c.values()),
+                                                      ", ".join(f"{k} {len(v['extras'])}" for k, v in c.items() if v.get("extras")) or "none"),
+    }
+
+
+def x3_report() -> None:
+    labels = json.loads(LABELS.read_text(encoding="utf-8"))
+    lines = ["S8 extraction v3 against s8-extraction-v3-rule.txt. Computed from the saved runs alone "
+             "(eval/s8_eval.py --tag x3 --report). Gemini; synthetic set; labels s8-labels-claude.json."]
+    verdicts = []
+    for n in (1, 2, 3):
+        p = run_path(n)
+        if not p.exists():
+            lines.append(f"== run {n}: not saved")
+            verdicts.append(None)
+            continue
+        state = json.loads(p.read_text(encoding="utf-8"))
+        c = x3_state(state, labels)
+        cond = x3_conditions(c)
+        missing = sorted({k for k in X3_BASE} | {"R8"} - set(c))
+        lines.append(f"== run {n} ({len(c)} cases)")
+        lines += [f"  {'met    ' if ok else 'NOT MET'} {k}: {d}" for k, (ok, d) in cond.items()]
+        for cid, v in c.items():
+            for e in v.get("extras", []):
+                lines.append(f"  extra in {cid}: \"{e}\"")
+            for nr in v.get("notRead", []):
+                lines.append(f"  not read in {cid}: {nr.get('reason')}")
+        if missing:
+            lines.append(f"  not finished: {', '.join(missing)}")
+        verdicts.append(None if missing else all(ok for ok, _ in cond.values()))
+    decided = None if None in verdicts else all(verdicts)
+    lines += ["", "DECISION (s8-extraction-v3-rule.txt, all three runs): " + (
+        "not yet (a run not saved in full)" if decided is None else "v3 passes" if decided else "v3 does NOT pass")]
+    out = "\n".join(lines) + "\n"
+    REPORT.write_text(out, encoding="utf-8")
+    print(out)
 
 
 # --------------------------------------------------------------------------
@@ -684,6 +779,8 @@ def local_report() -> None:
 
 
 def report() -> None:
+    if TAG == "-x3":
+        return x3_report()
     if TAG == "-summary":
         raise SystemExit("the summary runs are scored by --summary-report (s8-summary-rule.txt), not by this rule")
     labels = json.loads(LABELS.read_text(encoding="utf-8"))
@@ -749,7 +846,7 @@ if __name__ == "__main__":
         report()
     elif a.local:
         run(0, local=True)
-    elif a.run == 3 and a.tag != "summary":
+    elif a.run == 3 and a.tag not in ("summary", "x3"):
         ap.error("--run 3 is the summary quick recheck (s8-summary-rule.txt, CHANGED 2026-11-15): use --tag summary")
     elif a.run:
         run(a.run, only=tuple(x for x in a.only.split(",") if x))
