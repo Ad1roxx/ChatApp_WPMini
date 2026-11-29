@@ -27,6 +27,8 @@ const extractedSchema = new mongoose.Schema(
   {
     id: { type: String, required: true },
     sourceText: { type: String, required: true, maxlength: 4000 },
+    // What the mentor is shown: sourceText with words a narrow table cell broke joined (BUILD_NOTES Entry 176).
+    text: { type: String, default: null, maxlength: 4000 },
     marks: { type: Number, default: null },
     weight: { type: Number, default: null }
   },

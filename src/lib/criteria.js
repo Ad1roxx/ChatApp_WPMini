@@ -27,7 +27,8 @@ export function rowsFrom(set, { fromExtraction = false } = {}) {
   }
   return (set?.extracted?.criteria || []).map((c) => ({
     key: newKey(),
-    text: c.sourceText,
+    // Words a narrow table cell broke are joined in what the mentor edits; the quote stays as written (Entry 176).
+    text: c.text || c.sourceText,
     from: [c.id],
     sourceText: c.sourceText,
     marks: c.marks ?? null,

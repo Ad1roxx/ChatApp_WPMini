@@ -177,6 +177,79 @@ def rubric_sections(chunks: list[dict], data: bytes | None, content_type: str | 
     return sections
 
 
+# --------------------------------------------------------------------------
+# Words broken by a narrow table cell (the human, 2026-11-29; BUILD_NOTES Entry 176)
+# --------------------------------------------------------------------------
+# A narrow PDF cell wraps mid-word ("Impleme ntation"), and the break arrives as a space. What the mentor sees
+# (`text`) has such words joined; the quote (`sourceText`) keeps the document's own spacing, so every quote check is
+# unchanged. Two or three neighbouring pieces are joined only when together they are a known word and not all of them
+# are words on their own ("case study" stays apart). The known words are the embedding model's own vocabulary, already
+# on the machine; without it, nothing is joined.
+_FIRST = re.compile(r"^(.*?)([A-Za-z]+)$", re.S)
+_LAST = re.compile(r"^([A-Za-z]+)(.*)$", re.S)
+
+
+def _known_words() -> frozenset:
+    global _VOCAB
+    if _VOCAB is None:
+        try:
+            from transformers import AutoTokenizer
+
+            from config import EMBEDDING_MODEL
+
+            vocab = AutoTokenizer.from_pretrained(EMBEDDING_MODEL, local_files_only=True).get_vocab()
+            _VOCAB = frozenset(w for w in vocab if w.isalpha())
+        except Exception:  # noqa: BLE001 - no vocabulary: show the text as the document spaces it
+            _VOCAB = frozenset()
+    return _VOCAB
+
+
+_VOCAB: frozenset | None = None
+
+
+def join_broken_words(text: str, known: frozenset | None = None) -> str:
+    """`text` with words a narrow cell broke joined again; spacing elsewhere kept exactly. Repeated until nothing
+    changes, so a word broken next to another ("A bstract/relev ant") is joined in both places."""
+    known = _known_words() if known is None else known
+    if not known or not text:
+        return text or ""
+    for _ in range(4):
+        joined = _join_once(text, known)
+        if joined == text:
+            break
+        text = joined
+    return text
+
+
+def _join_once(text: str, known: frozenset) -> str:
+    parts = re.split(r"(\s+)", text)  # words at even indexes, the spaces between them at odd ones
+    out: list[str] = []
+    i = 0
+    while i < len(parts):
+        if i % 2 == 0:
+            for k in (3, 2):
+                idx = [i + 2 * m for m in range(k)]
+                if idx[-1] >= len(parts):
+                    continue
+                first, last = _FIRST.match(parts[idx[0]]), _LAST.match(parts[idx[-1]])
+                middle = [parts[j] for j in idx[1:-1]]
+                if not first or not last or not all(m.isalpha() for m in middle):
+                    continue
+                pieces = [first.group(2), *middle, last.group(1)]
+                word = "".join(pieces)
+                if word.lower() in known and not all(p.lower() in known for p in pieces):
+                    out.append(first.group(1) + word + last.group(2))
+                    i = idx[-1] + 1
+                    break
+            else:
+                out.append(parts[i])
+                i += 1
+            continue
+        out.append(parts[i])
+        i += 1
+    return "".join(out)
+
+
 def number_in(value, quote: str, percent: bool = False) -> bool:
     """Whether `value` is written in `quote` as a number (with % for a weight)."""
     if value is None:
@@ -315,6 +388,8 @@ def extract(sections: list[dict], provider, *, budget_s: float = DEFAULT_BUDGET_
                 criteria.append({
                     "id": f"c{len(criteria) + 1}",
                     "sourceText": quote,
+                    # What the mentor sees and edits: the quote with words broken by a narrow cell joined.
+                    "text": join_broken_words(quote),
                     # Kept only when the quote itself states the number.
                     "marks": marks if number_in(marks, quote) else None,
                     "weight": weight if number_in(weight, quote, percent=True) else None,

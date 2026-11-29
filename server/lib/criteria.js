@@ -43,7 +43,8 @@ function nextVersion(set, sent) {
 
   const sources = new Map();
   for (const c of (set.extracted && set.extracted.criteria) || []) {
-    sources.set(c.id, { quote: c.sourceText, text: c.sourceText, origin: 'extracted' });
+    // Unchanged means unchanged from what the mentor was shown (`text`, Entry 176), else the quote.
+    sources.set(c.id, { quote: c.sourceText, text: c.text || c.sourceText, origin: 'extracted' });
   }
   const versions = set.versions || [];
   const latest = versions.length ? versions[versions.length - 1] : null;

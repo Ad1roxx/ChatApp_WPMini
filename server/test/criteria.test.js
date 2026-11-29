@@ -274,3 +274,25 @@ test('withdrawing the assignment removes its checklists', async () => {
   assert.equal((await api(`/api/assignments/${a._id}`, { as: USERS.mentor, method: 'DELETE' })).status, 200);
   assert.equal(await db().collection('criteriasets').countDocuments(mine), 0);
 });
+
+test('nextVersion: the joined text the mentor was shown counts as unchanged, and the quote stays as written (Entry 176)', () => {
+  const set = {
+    extracted: { criteria: [{ id: 'c1', sourceText: 'Impleme ntation and Pres entation', text: 'Implementation and Presentation' }] },
+    versions: []
+  };
+  const kept = nextVersion(set, [{ text: 'Implementation and Presentation', from: ['c1'] }]);
+  assert.equal(kept.criteria[0].origin, 'extracted');
+  assert.equal(kept.criteria[0].sourceText, 'Impleme ntation and Pres entation');
+  const edited = nextVersion(set, [{ text: 'Implementation', from: ['c1'] }]);
+  assert.equal(edited.criteria[0].origin, 'edited');
+  const old = nextVersion({ extracted: { criteria: [{ id: 'c1', sourceText: 'Topic name' }] }, versions: [] },
+    [{ text: 'Topic name', from: ['c1'] }]);
+  assert.equal(old.criteria[0].origin, 'extracted', 'an extraction from before Entry 176 has no text: the quote is what was shown');
+});
+
+test('CriteriaSet keeps the text an extracted criterion was shown with (Entry 176)', () => {
+  const CriteriaSet = require('../models/CriteriaSet');
+  const doc = new CriteriaSet({ extracted: { criteria: [{ id: 'c1', sourceText: 'Documen tation', text: 'Documentation' }] } });
+  assert.equal(doc.extracted.criteria[0].text, 'Documentation');
+  assert.equal(doc.extracted.criteria[0].sourceText, 'Documen tation');
+});

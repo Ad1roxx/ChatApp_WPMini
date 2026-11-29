@@ -121,3 +121,14 @@ test('problemWith: empty text, and 40 versus 41 rows', () => {
   assert.match(problemWith([row('a', { text: '   ' })]), /wording/);
   assert.equal(problemWith([]), null);
 });
+
+test('rowsFrom: a row starts from the joined text, and keeps the quote as written (Entry 176)', () => {
+  const set = { extracted: { criteria: [
+    { id: 'c1', sourceText: 'Timely s ubmissio n', text: 'Timely submission', marks: null, weight: null },
+    { id: 'c2', sourceText: 'Topic name', marks: null, weight: null }
+  ] } };
+  const rows = rowsFrom(set, { fromExtraction: true });
+  assert.equal(rows[0].text, 'Timely submission');
+  assert.equal(rows[0].sourceText, 'Timely s ubmissio n');
+  assert.equal(rows[1].text, 'Topic name', 'no joined text: the quote, as before');
+});
