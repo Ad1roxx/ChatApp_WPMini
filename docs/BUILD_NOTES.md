@@ -9059,6 +9059,18 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 176 — S8: words broken by narrow table cells joined in what the mentor sees
+
+**The human's decision** (2026-11-29): a small fix before the rest of the order. Join words a narrow table cell broke ("Excelle nt" to "Excellent") in what the mentor sees, keep the original text for the quote checks, and test it on R8.
+
+**What is built.** Each extracted criterion now has `text`, what the mentor is shown and edits, beside `sourceText`, the quote, which keeps the document's own spacing, so every quote check is unchanged (`criteria.join_broken_words`). Two or three neighbouring pieces are joined only when together they are a known word and not all of them are words on their own, so "case study" and "in to" stay apart; punctuation around a piece is kept, and the pass repeats until nothing changes, so "A bstract/relev ant" becomes "Abstract/relevant". The known words are the embedding model's own vocabulary (BAAI/bge-small-en-v1.5, 22,501 alphabetic tokens), already on the machine; without it nothing is joined. The server stores `text` (`CriteriaSet`), and a criterion confirmed unchanged from what the mentor was shown keeps its origin "extracted"; the confirm screen starts each row from `text`. Before this, an extraction has no `text`, and the quote is what was shown, as before.
+
+**On R8**, every change is a broken word made whole: Distribution, Assessment, Satisfactory (twice), Implementation, Presentation, Excellent, inappropriate, Documentation, Abstract, relevant, inference (twice), submission. Nothing else changes. A word outside the vocabulary stays as the document spaces it.
+
+**Review.** Codex's one finding, that WordPiece continuation pieces ("##ation") are left out of the vocabulary, is not real: the joined word must be a whole word, and counting pieces as words would make a fragment look like a word and block joins (`.agent-logs/s176-join-codex.md`). Mutation: 10 mutants, 9 caught; the one missed was real, a test whose word list lacked "into" and "one" and so could not show two words kept apart. Added; caught.
+
+---
+
 ### Open items / "later" list
 
 - **S8 extraction (Entry 175):** a table rubric (R8) is extracted as its row names; v2 and v3 each fixed part and broke part (v2 the list lines, v3 the table cells). A PDF bullet drawn as a middle dot (U+00B7) is not treated as a bullet glyph.

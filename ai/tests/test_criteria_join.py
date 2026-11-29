@@ -14,7 +14,8 @@ from providers import ScriptedProvider
 EVAL = Path(__file__).resolve().parent.parent / "eval"
 R8_PDF = EVAL / "s8-set" / "files" / "R8" / "rubric.pdf"
 KNOWN = frozenset({"implementation", "and", "presentation", "case", "study", "in", "to", "on", "submission", "timely",
-                   "abstract", "relevant", "points", "a", "s", "n", "e", "documentation"})
+                   "abstract", "relevant", "points", "a", "s", "n", "e", "documentation",
+                   "into", "one"})  # joined, these are words too: the test of keeping two words apart needs them
 
 
 def test_a_word_a_narrow_cell_broke_is_joined():
