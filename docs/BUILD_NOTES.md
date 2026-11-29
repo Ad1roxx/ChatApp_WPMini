@@ -9083,6 +9083,21 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 178 — S7 re-measured with the straightening fix: OCR meets the bar; a marker for files OCR read nothing from
+
+**The human's decisions** (2026-11-29): refuse an angle at the edge of the straightening search and re-measure S7 under the same rule; index a marker for image attachments with no usable text, so S8 can hold back Not found.
+
+**The straightening.** `ocr.prepare` no longer turns a page when the best angle is at the edge of the search (5 degrees either way): an angle there measures no tilt. OCR v4.
+
+**S7, re-measured** (`ai/eval/s7-ocr-v4-report.txt`, same rule, the committed runs kept; `--tag v4`). **OCR meets the bar**, all eight conditions in run 1, run 2 identical. Phone photos went from a mean CER of 21.2% to 0.5% (worst page 12.8%), the one unread page is read, and search on every level is 40 of 40. Codex's recount matched every line.
+- What it shows and what it does not. Codex's count of the angles: no phone page was turned at all (each one's best angle was at the edge and was refused), and every scan and poor page was. So the phone photos now read well because they are not turned the wrong way, not because they are straightened. Condition 3 holds with no bad pages left, so the low-confidence flag was not tested against any this time.
+
+**The marker.** When OCR ran and read nothing usable (an image attachment, or a scan whose every page failed), the file is indexed as one marker chunk: no content and no embedding, so `$vectorSearch`, which indexes only documents with the vector field, never returns it, with every gate field set as on any chunk. The gated read of one file (`file_chunks`) returns it with what could not be read, so S8 holds back Not found for that hand-in and names the file for what it is. A scanned PDF whose every page failed gets the same marker: the same gap, so the same fix. Without OCR nothing is indexed, as before.
+
+**Review.** Codex's step review and its attack review on the marker: no findings. Mutation: 9 of 9 (two for the straightening, seven for the marker, among them a marker given an embedding, text, or no viewers).
+
+---
+
 ### Open items / "later" list
 
 - **S8 extraction (Entry 175):** a table rubric (R8) is extracted as its row names; v2 and v3 each fixed part and broke part (v2 the list lines, v3 the table cells). A PDF bullet drawn as a middle dot (U+00B7) is not treated as a bullet glyph.

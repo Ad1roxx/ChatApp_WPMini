@@ -1,0 +1,1558 @@
+{
+ "rule": "s7-ocr-rule.txt",
+ "ocrVersion": "ocr-v4",
+ "tesseract": "tesseract.exe",
+ "files": [
+  "cache-notes.pdf",
+  "consistency-essay.pdf",
+  "indexing-report.pdf",
+  "interview-notes.pdf",
+  "learning-log.pdf",
+  "load-test-report.pdf",
+  "observability-slides.pdf",
+  "orders-schema.pdf",
+  "pagination-design.pdf",
+  "queue-retries.pdf",
+  "race-condition.pdf",
+  "zara-indexing-report.pdf",
+  "zara-retries.pdf"
+ ],
+ "questions": [
+  "doc-01",
+  "doc-02",
+  "doc-03",
+  "doc-04",
+  "doc-05",
+  "doc-06",
+  "doc-07",
+  "s2-01",
+  "s2-02",
+  "s2-03",
+  "s2-04",
+  "s2-05",
+  "s2-06",
+  "s2-07",
+  "s2-08",
+  "s2-09",
+  "s2-10",
+  "s2-11",
+  "s2-12",
+  "s2-13",
+  "s2-14",
+  "s2-15",
+  "s2-17",
+  "s2-18",
+  "s2-19",
+  "s2-20",
+  "s2-21",
+  "s2-22",
+  "s2-23",
+  "s2-25",
+  "s2-26",
+  "s2-27",
+  "s2-28",
+  "s2-29",
+  "s2-30",
+  "s2-31",
+  "s2-32",
+  "s2-33",
+  "s2-34",
+  "s2-35"
+ ],
+ "levels": {
+  "clean": {
+   "pages": [
+    {
+     "file": "cache-notes.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "cache-notes.pdf",
+     "page": 2,
+     "cer": 0.007326007326007326,
+     "confidence": 92.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "consistency-essay.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.9,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 3,
+     "cer": 0.0,
+     "confidence": 95.9,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "interview-notes.pdf",
+     "page": 1,
+     "cer": 0.0007072135785007072,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "learning-log.pdf",
+     "page": 1,
+     "cer": 0.003621001810500905,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "learning-log.pdf",
+     "page": 2,
+     "cer": 0.008071748878923767,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "load-test-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.3,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "load-test-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.1,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 3,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 4,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 5,
+     "cer": 0.0,
+     "confidence": 95.0,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 6,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 7,
+     "cer": 0.005434782608695652,
+     "confidence": 95.3,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 8,
+     "cer": 0.005154639175257732,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 9,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "orders-schema.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "orders-schema.pdf",
+     "page": 2,
+     "cer": 0.0006435006435006435,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "pagination-design.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "pagination-design.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.3,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 2,
+     "cer": 0.0013440860215053765,
+     "confidence": 95.2,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 3,
+     "cer": 0.001075268817204301,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "race-condition.pdf",
+     "page": 1,
+     "cer": 0.0008203445447087777,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "race-condition.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-indexing-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-indexing-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-retries.pdf",
+     "page": 1,
+     "cer": 0.0030534351145038168,
+     "confidence": 95.2,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    }
+   ],
+   "search": {
+    "chunks": 87,
+    "answerable": 40,
+    "recall@1": 37,
+    "recall@3": 40,
+    "misses": []
+   }
+  },
+  "scan": {
+   "pages": [
+    {
+     "file": "cache-notes.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "cache-notes.pdf",
+     "page": 2,
+     "cer": 0.01098901098901099,
+     "confidence": 92.9,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "consistency-essay.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.9,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 3,
+     "cer": 0.0,
+     "confidence": 95.9,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "interview-notes.pdf",
+     "page": 1,
+     "cer": 0.0007072135785007072,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "learning-log.pdf",
+     "page": 1,
+     "cer": 0.003621001810500905,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "learning-log.pdf",
+     "page": 2,
+     "cer": 0.008968609865470852,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "load-test-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 94.9,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "load-test-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.2,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 3,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 4,
+     "cer": 0.0,
+     "confidence": 95.9,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 5,
+     "cer": 0.005555555555555556,
+     "confidence": 94.6,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 6,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 7,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 8,
+     "cer": 0.005154639175257732,
+     "confidence": 94.8,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 9,
+     "cer": 0.0,
+     "confidence": 95.9,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "orders-schema.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "orders-schema.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "pagination-design.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "pagination-design.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.3,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.4,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 2,
+     "cer": 0.0020161290322580645,
+     "confidence": 95.2,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 3,
+     "cer": 0.001075268817204301,
+     "confidence": 95.4,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "race-condition.pdf",
+     "page": 1,
+     "cer": 0.0008203445447087777,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "race-condition.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-indexing-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-indexing-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.9,
+     "low": false,
+     "unread": null,
+     "deskew": 1.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-retries.pdf",
+     "page": 1,
+     "cer": 0.0030534351145038168,
+     "confidence": 95.0,
+     "low": false,
+     "unread": null,
+     "deskew": -1.0,
+     "emptyTruth": false
+    }
+   ],
+   "search": {
+    "chunks": 87,
+    "answerable": 40,
+    "recall@1": 37,
+    "recall@3": 40,
+    "misses": []
+   }
+  },
+  "poor": {
+   "pages": [
+    {
+     "file": "cache-notes.pdf",
+     "page": 1,
+     "cer": 0.00228310502283105,
+     "confidence": 94.1,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "cache-notes.pdf",
+     "page": 2,
+     "cer": 0.0018315018315018315,
+     "confidence": 92.4,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "consistency-essay.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 3,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "interview-notes.pdf",
+     "page": 1,
+     "cer": 0.0007072135785007072,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "learning-log.pdf",
+     "page": 1,
+     "cer": 0.003621001810500905,
+     "confidence": 95.4,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "learning-log.pdf",
+     "page": 2,
+     "cer": 0.008071748878923767,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "load-test-report.pdf",
+     "page": 1,
+     "cer": 0.0037425149700598802,
+     "confidence": 94.1,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "load-test-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.2,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 3,
+     "cer": 0.0,
+     "confidence": 95.9,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 4,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 5,
+     "cer": 0.0,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 6,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 7,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 8,
+     "cer": 0.005154639175257732,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 9,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "orders-schema.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "orders-schema.pdf",
+     "page": 2,
+     "cer": 0.0006435006435006435,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "pagination-design.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "pagination-design.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.3,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 1,
+     "cer": 0.0006514657980456026,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 2,
+     "cer": 0.0020161290322580645,
+     "confidence": 95.1,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 3,
+     "cer": 0.001075268817204301,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "race-condition.pdf",
+     "page": 1,
+     "cer": 0.0008203445447087777,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "race-condition.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-indexing-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-indexing-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": -3.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-retries.pdf",
+     "page": 1,
+     "cer": 0.0030534351145038168,
+     "confidence": 95.3,
+     "low": false,
+     "unread": null,
+     "deskew": 3.0,
+     "emptyTruth": false
+    }
+   ],
+   "search": {
+    "chunks": 87,
+    "answerable": 40,
+    "recall@1": 37,
+    "recall@3": 40,
+    "misses": []
+   }
+  },
+  "phone": {
+   "pages": [
+    {
+     "file": "cache-notes.pdf",
+     "page": 1,
+     "cer": 0.00228310502283105,
+     "confidence": 94.4,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "cache-notes.pdf",
+     "page": 2,
+     "cer": 0.1282051282051282,
+     "confidence": 95.2,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "consistency-essay.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "indexing-report.pdf",
+     "page": 3,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "interview-notes.pdf",
+     "page": 1,
+     "cer": 0.0007072135785007072,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "learning-log.pdf",
+     "page": 1,
+     "cer": 0.003621001810500905,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "learning-log.pdf",
+     "page": 2,
+     "cer": 0.008071748878923767,
+     "confidence": 95.4,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "load-test-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 94.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "load-test-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 94.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 3,
+     "cer": 0.0,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 4,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 5,
+     "cer": 0.0,
+     "confidence": 94.8,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 6,
+     "cer": 0.0,
+     "confidence": 95.2,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 7,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 8,
+     "cer": 0.005154639175257732,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "observability-slides.pdf",
+     "page": 9,
+     "cer": 0.0,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "orders-schema.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "orders-schema.pdf",
+     "page": 2,
+     "cer": 0.0006435006435006435,
+     "confidence": 95.5,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "pagination-design.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "pagination-design.pdf",
+     "page": 2,
+     "cer": 0.0008576329331046312,
+     "confidence": 95.1,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 1,
+     "cer": 0.0006514657980456026,
+     "confidence": 95.3,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 2,
+     "cer": 0.0020161290322580645,
+     "confidence": 95.2,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "queue-retries.pdf",
+     "page": 3,
+     "cer": 0.001075268817204301,
+     "confidence": 95.6,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "race-condition.pdf",
+     "page": 1,
+     "cer": 0.0008203445447087777,
+     "confidence": 95.3,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "race-condition.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.8,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-indexing-report.pdf",
+     "page": 1,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-indexing-report.pdf",
+     "page": 2,
+     "cer": 0.0,
+     "confidence": 95.7,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    },
+    {
+     "file": "zara-retries.pdf",
+     "page": 1,
+     "cer": 0.0030534351145038168,
+     "confidence": 95.2,
+     "low": false,
+     "unread": null,
+     "deskew": 0.0,
+     "emptyTruth": false
+    }
+   ],
+   "search": {
+    "chunks": 87,
+    "answerable": 40,
+    "recall@1": 37,
+    "recall@3": 40,
+    "misses": []
+   }
+  }
+ },
+ "bornDigital": {
+  "chunks": 112,
+  "answerable": 40,
+  "recall@1": 37,
+  "recall@3": 40,
+  "misses": []
+ },
+ "seconds": {
+  "clean": [
+   2.3,
+   1.78,
+   2.98,
+   1.41,
+   2.81,
+   2.98,
+   8.09,
+   3.14,
+   2.86,
+   4.06,
+   2.48,
+   1.8,
+   1.05
+  ],
+  "scan": [
+   3.94,
+   2.36,
+   5.72,
+   2.06,
+   4.28,
+   4.36,
+   15.72,
+   4.47,
+   4.3,
+   6.25,
+   3.95,
+   3.64,
+   1.81
+  ],
+  "poor": [
+   3.25,
+   2.22,
+   4.83,
+   1.84,
+   3.86,
+   3.86,
+   13.36,
+   4.14,
+   3.7,
+   5.72,
+   3.53,
+   3.19,
+   1.58
+  ],
+  "phone": [
+   2.2,
+   1.92,
+   3.11,
+   1.52,
+   3.05,
+   2.88,
+   8.47,
+   3.34,
+   2.83,
+   4.53,
+   2.55,
+   2.01,
+   1.14
+  ]
+ },
+ "images": {
+  "read": [
+   {
+    "case": "word",
+    "image": 1,
+    "near": "I ran the tests after the change. The screenshot below is...",
+    "heading": "Tests",
+    "cer": 0.0,
+    "confidence": 92.2,
+    "low": false,
+    "expectNear": "I ran the tests after the change. The screenshot below is the terminal.",
+    "expectHeading": "Tests",
+    "expectText": true
+   },
+   {
+    "case": "word",
+    "image": 2,
+    "near": "The function and what it prints when two requests arrive ...",
+    "heading": "Tests",
+    "cer": 0.0,
+    "confidence": 93.8,
+    "low": false,
+    "expectNear": "The function and what it prints when two requests arrive together:",
+    "expectHeading": "Tests",
+    "expectText": true
+   },
+   {
+    "case": "pdf",
+    "page": 1,
+    "image": 1,
+    "cer": 0.008403361344537815,
+    "confidence": 90.0,
+    "low": false,
+    "expectText": true
+   },
+   {
+    "case": "pdf",
+    "page": 1,
+    "image": 2,
+    "cer": 0.0,
+    "confidence": 93.8,
+    "low": false,
+    "expectText": true
+   }
+  ],
+  "unread": {
+   "word": [
+    {
+     "image": 4,
+     "near": "The graph shows requests per second during the load test.",
+     "reason": "image has no readable text"
+    }
+   ],
+   "pdf": [
+    {
+     "image": 1,
+     "page": 2,
+     "reason": "image has no readable text"
+    }
+   ]
+  },
+  "skipped": {},
+  "expect": {
+   "word": {
+    "read": [
+     1,
+     2
+    ],
+    "noText": [
+     4
+    ],
+    "small": [
+     3
+    ]
+   },
+   "pdf": {
+    "read": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "noText": [
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  "phoneJpg": {
+   "cer": 0.007159904534606206,
+   "sections": 1,
+   "confidence": 95.8,
+   "unread": []
+  }
+ }
+}
