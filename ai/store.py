@@ -404,6 +404,8 @@ class ChunkStore:
             }
         )
         if not pieces:
+            if doc.get("marker"):
+                self._insert_marker(doc)
             return 0
 
         headers = (
@@ -463,6 +465,38 @@ class ChunkStore:
             ]
         )
         return len(pieces)
+
+    def _insert_marker(self, doc: dict) -> None:
+        """One chunk for a file OCR could read nothing usable from (Entry 178): no content and no embedding, so
+        `$vectorSearch`, which indexes only documents with the vector field, never returns it; `file_chunks`, the
+        gated read of one file, does, with what could not be read. Every gate field is set as on any chunk."""
+        self.chunks.insert_one({
+            "mentorshipId": doc["mentorship_id"],
+            "sourceType": doc["source_type"],
+            "sourceId": doc["source_id"],
+            "title": doc["title"],
+            "content": "",
+            "chunkIndex": 0,
+            "viewers": doc["viewers"],
+            "visibility": doc["visibility"],
+            "ownerId": doc.get("owner_id"),
+            "url": doc.get("url"),
+            "parentType": doc.get("parent_type"),
+            "parentId": doc.get("parent_id"),
+            "parentTitle": doc.get("parent_title"),
+            "attachmentId": doc.get("attachment_id"),
+            "fileKind": doc.get("file_kind"),
+            "assignmentId": doc.get("assignment_id"),
+            "heading": None,
+            "sectionIndex": 0,
+            "startPage": None,
+            "endPage": None,
+            "ocr": None,
+            "unread": doc.get("unread"),
+            "marker": True,
+            "embeddingModel": EMBEDDING_MODEL,
+            "sourceVersion": doc.get("version"),
+        })
 
     def _party_names(self, mentorship_id: str) -> dict:
         """The two parties' display names, so that a header can turn them into roles."""

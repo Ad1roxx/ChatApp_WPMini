@@ -767,3 +767,53 @@ def test_a_transparent_screenshot_is_put_on_white_not_black():
     out = ocr.image_from_bytes(buf.getvalue())
     assert out.mode == "L" and out.getpixel((0, 0)) == 255, "the transparent ground is white"
     assert out.getpixel((out.width // 2, out.height // 2)) < 50, "the opaque ink stays dark"
+
+
+# ------------------------------------------------------------------ Entry 178: a marker for a file OCR read nothing from
+def unclear_reader(document, pages):
+    return {"version": ocr.OCR_VERSION, "pages": [], "images": [], "skipped": {"small": 0, "full_page": 0},
+            "unread": [{"page": 1, "reason": ocr.UNCLEAR_IMAGE}], "seconds": 0.0}
+
+
+def test_an_image_ocr_read_nothing_from_is_indexed_as_a_marker_search_never_returns(corpus, store, monkeypatch):
+    from test_attachments import Corpus, attachment_chunks, index_everything
+
+    corpus.submission(Corpus.M1, Corpus.ADITYA, files=[(shot(LINES), "photo.png", PNG)])
+    monkeypatch.setattr(sources, "OCR", InlineOcr(reader=unclear_reader))
+    index_everything(store)
+    chunks = attachment_chunks(store)
+    assert len(chunks) == 1
+    m = chunks[0]
+    assert m["marker"] is True and m["content"] == "" and "embedding" not in m
+    assert m["unread"]["ocr_unread"] == [{"page": 1, "reason": ocr.UNCLEAR_IMAGE}]
+    hits = store.search(Corpus.M1, Corpus.ADITYA, "connection pool lunch rush photo")
+    assert all(h.get("sourceType") != "attachment" or not h.get("marker") for h in hits), "never a search result"
+    assert all((h.get("content") or "").strip() for h in hits)
+    assert [c["sourceId"] for c in store.file_chunks(Corpus.M1, Corpus.ADITYA, m["sourceId"])] == [m["sourceId"]]
+    assert store.file_chunks(Corpus.M2, Corpus.ZARA, m["sourceId"]) == [], "the same gates as any chunk"
+
+
+def test_without_ocr_an_image_still_indexes_nothing_not_even_a_marker(corpus, store, monkeypatch):
+    from test_attachments import Corpus, attachment_chunks, index_everything
+
+    corpus.submission(Corpus.M1, Corpus.ADITYA, files=[(shot(LINES), "photo.png", PNG)])
+    monkeypatch.setattr(sources, "OCR", None)
+    index_everything(store)
+    assert attachment_chunks(store) == []
+
+
+def test_s8_holds_back_not_found_for_a_hand_in_whose_image_ocr_read_nothing_from(corpus, store, monkeypatch):
+    from test_attachments import Corpus, attachment_chunks, index_everything
+    from test_coverage import evidence, gemini, verdicts
+
+    corpus.submission(Corpus.M1, Corpus.ADITYA, files=[(shot(LINES), "photo.png", PNG)])
+    monkeypatch.setattr(sources, "OCR", InlineOcr(reader=unclear_reader))
+    index_everything(store)
+    file_id = attachment_chunks(store)[0]["sourceId"]
+    files = [{"name": "photo.png", "chunks": store.file_chunks(Corpus.M1, Corpus.PRIYA, file_id)}]
+    assert files[0]["chunks"], "the mentor's own read of the hand-in's file returns the marker"
+    out = coverage.assess([{"id": "k1", "text": "Shows the tests passing", "marks": None}], "My answer.", files,
+                          gemini(evidence(), verdicts({"criterion_id": "k1", "verdict": "not_found"})))
+    v = out["verdicts"][0]
+    assert v["verdict"] == "cant_assess" and v["reason"] == "unclear_image"
+    assert not any("no readable text" in n["reason"] for n in out["notRead"]), "named for what it is, not as unindexed"

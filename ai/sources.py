@@ -443,6 +443,16 @@ def extract_attachment(db, entry: dict) -> dict | None:
         return None
 
     if not extracted["sections"]:
+        misses = (extracted.get("unread") or {}).get("ocr_unread")
+        if read_ocr and misses:
+            # OCR ran and read nothing usable (an image attachment, or a scan whose every page failed): a marker
+            # is indexed, no text and no embedding, so search never returns it, but the file's own read still
+            # shows what could not be read, and S8 can hold back Not found for it (the human, 2026-11-29; Entry 178).
+            log.info("%s: nothing readable; a marker is indexed (%s)", name, extracted.get("reason", ""))
+            document = {key: value for key, value in entry.items() if key not in ("file_id", "content_type")}
+            document.update(sections=[], file_kind=extracted["kind"], page_count=extracted.get("page_count"),
+                            unread=extracted.get("unread"), marker=True)
+            return document
         # A scan with no text layer lands here, having already logged that it
         # needs OCR. Zero chunks is the correct outcome, not an error: indexing
         # the filename alone would make an unreadable file look retrievable.

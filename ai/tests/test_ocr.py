@@ -508,3 +508,20 @@ def test_with_no_time_left_a_page_is_not_even_rendered(monkeypatch):
     monkeypatch.setattr(ocr, "page_image", lambda page, dpi: rendered.append(page.number) or real(page, dpi))
     ocr.ocr_pages(doc, [0, 1], budget_s=0.5, reader=fake_reader())
     assert rendered == []
+
+
+def test_an_angle_at_the_edge_of_the_search_is_refused_and_the_page_is_not_turned(monkeypatch):
+    # The human, 2026-11-29 (Entry 178): S7's bad phone pages were all turned by the full 5 degrees.
+    import numpy as np
+
+    page = Image.new("L", (400, 300), 255)
+    for y in range(40, 260, 30):
+        for x in range(40, 360):
+            page.putpixel((x, y), 0)
+    for edge in (ocr.SKEW_RANGE, -ocr.SKEW_RANGE):
+        monkeypatch.setattr(ocr, "skew_angle", lambda image, edge=edge: edge)
+        out, angle = ocr.prepare(page)
+        assert angle == 0.0
+        assert np.array_equal(np.asarray(out), np.asarray(ocr.even_lighting(page))), "not turned at all"
+    monkeypatch.setattr(ocr, "skew_angle", lambda image: ocr.SKEW_RANGE - ocr.SKEW_STEP)
+    assert ocr.prepare(page)[1] == ocr.SKEW_RANGE - ocr.SKEW_STEP, "just inside the edge is still turned"

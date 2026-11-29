@@ -53,7 +53,7 @@ log = logging.getLogger(__name__)
 
 # Bumped whenever a change here could change what a page reads as: stored results from another
 # version are read again, never reused (eval/s7-ocr-rule.txt measures one version).
-OCR_VERSION = "ocr-v3"  # v1: deskew and even lighting; v2: dark images inverted, images read (Entry 173); v3: unclear images (174)
+OCR_VERSION = "ocr-v4"  # v1: deskew, lighting; v2: dark inverted, images (173); v3: unclear images (174); v4: no turn at the edge (178)
 
 PAGE_LIMIT = "page limit"
 TIME_LIMIT = "time limit"
@@ -193,6 +193,11 @@ def prepare(image):
     if float(np.asarray(image, dtype=np.float32).mean()) < 128:
         image = ImageOps.invert(image)
     angle = skew_angle(image)
+    if abs(angle) >= SKEW_RANGE:
+        # The best angle at the edge of the search is no measurement of a tilt: the true one may lie beyond
+        # it, or the rows may not be text rows at all (a page photographed at an angle). Not turned (the human,
+        # 2026-11-29, after S7's phone pages were all turned by the full 5 degrees; Entry 178).
+        angle = 0.0
     if angle:
         image = image.rotate(angle, resample=Image.BICUBIC, fillcolor=255)
     return even_lighting(image), angle
