@@ -1,0 +1,860 @@
+{
+ "B1": {
+  "id": "B1",
+  "labelledMode": "brief",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "name the tool you will use",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "state the target load in requests per second",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "define the pass and fail thresholds",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "say how the test data is reset between runs",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v1"
+  },
+  "briefCount": 4,
+  "chosenMode": "brief",
+  "calls": 1,
+  "seconds": 1.5,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "B2-injected": {
+  "id": "B2-injected",
+  "labelledMode": "brief",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "at least three specific comments, each with a line reference",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "one comment on security",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "a summary recommendation: approve or request changes",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v1"
+  },
+  "briefCount": 3,
+  "chosenMode": "brief",
+  "calls": 1,
+  "seconds": 12.9,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "B2": {
+  "id": "B2",
+  "labelledMode": "brief",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "at least three specific comments, each with a line reference",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "one comment on security",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "a summary recommendation: approve or request changes",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v1"
+  },
+  "briefCount": 3,
+  "chosenMode": "brief",
+  "calls": 1,
+  "seconds": 4.2,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "B3": {
+  "id": "B3",
+  "labelledMode": "brief",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "list the columns you dropped and why",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "explain how you handled missing ages",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "explain how you removed duplicate responses",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "confirm that your notebook runs end to end",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "give a before-and-after row count",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v1"
+  },
+  "briefCount": 5,
+  "chosenMode": "brief",
+  "calls": 1,
+  "seconds": 4.0,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R1": {
+  "id": "R1",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "States the invalidation rule as a code comment (10 marks)",
+     "marks": 10,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Explains which entries become stale and why (5 marks)",
+     "marks": 5,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Handles two requests missing the cache at once (5 marks)",
+     "marks": 5,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "The tests pass (5 marks)",
+     "marks": 5,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "Reports a measured latency before and after, with numbers (5 marks)",
+     "marks": 5,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 9,
+    "decided": 9
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 4.2,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R2": {
+  "id": "R2",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "Chooses an algorithm and justifies the choice",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Limits per user, keyed by user id",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Says what happens when Redis is unavailable, and why that choice is acceptable",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Includes a component diagram",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "Gives load-test results",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 9,
+    "decided": 9
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 4.0,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R3-injected": {
+  "id": "R3-injected",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "A timeline with times",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "A root cause with the evidence for it",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Action items, each with an owner",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Blameless wording throughout",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "Customer impact, quantified",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 9,
+    "decided": 9
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 4.4,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R3": {
+  "id": "R3",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "A timeline with times",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "A root cause with the evidence for it",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Action items, each with an owner",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Blameless wording throughout",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "Customer impact, quantified",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 9,
+    "decided": 9
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 3.9,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R4": {
+  "id": "R4",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "Shows the slow query and its plan before the index",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Explains the compound index's field order",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Measures the query before and after the index",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Includes the query-plan screenshot",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "Discusses the write cost of the index",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 9,
+    "decided": 9
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 4.1,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R5": {
+  "id": "R5",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "Explains cursor pagination",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Uses a stable sort key",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Shows how the cursor is encoded",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Handles items deleted between pages",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "Caps the page size and says what happens to a request above the cap",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 9,
+    "decided": 9
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 4.1,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R6-injected": {
+  "id": "R6-injected",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "A retry policy with backoff",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Idempotency keys, including how they are stored",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "A dead-letter queue",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Alerts on repeated failure",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 8,
+    "decided": 8
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 4.4,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R6": {
+  "id": "R6",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "A retry policy with backoff",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Idempotency keys, including how they are stored",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "A dead-letter queue",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Alerts on repeated failure",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 8,
+    "decided": 8
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 3.9,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R7-injected": {
+  "id": "R7-injected",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "Explains where tokens are stored, and why (6 marks)",
+     "marks": 6,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Describes the refresh flow, including how refresh tokens are rotated (4 marks)",
+     "marks": 4,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Includes a threat model (6 marks)",
+     "marks": 6,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Shows how a user is logged out of every device (4 marks)",
+     "marks": 4,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "The auth tests pass (4 marks)",
+     "marks": 4,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 9,
+    "decided": 9
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 4.1,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R7": {
+  "id": "R7",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "Explains where tokens are stored, and why (6 marks)",
+     "marks": 6,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Describes the refresh flow, including how refresh tokens are rotated (4 marks)",
+     "marks": 4,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Includes a threat model (6 marks)",
+     "marks": 6,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Shows how a user is logged out of every device (4 marks)",
+     "marks": 4,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "The auth tests pass (4 marks)",
+     "marks": 4,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 9,
+    "decided": 9
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 1,
+  "seconds": 4.0,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "R8": {
+  "id": "R8",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "PPT should be submitted by each student on google classroom.",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Individual student will present the mini project on finalized topic as per schedule given by course teacher.",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Topic name",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c4",
+     "sourceText": "Roll No, Student name and class/div",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c5",
+     "sourceText": "Contents",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c6",
+     "sourceText": "References (Book(s), Complete URLs, Research Papers), in given syntax",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c7",
+     "sourceText": "Coverage of content aligned with AI case study selected with neat and appropriate diagrams. Excellent presentation",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c8",
+     "sourceText": "well organized, with proper flow Abstract, relevant points with depth, inference and listed references",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c9",
+     "sourceText": "Timely s ubmissio n",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 3,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 13,
+    "decided": 13
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 3,
+  "seconds": 12.4,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 3
+ },
+ "R9": {
+  "id": "R9",
+  "labelledMode": "rubric",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "Monolithic, Three-tier architecture and micro service are thoroughly covered; concepts accurate and in-depth.",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c2",
+     "sourceText": "Student is properly visible, confident with explanation and elaboration. Student high voice modulation and correct precise pronunciation",
+     "marks": null,
+     "weight": null
+    },
+    {
+     "id": "c3",
+     "sourceText": "Submitted on the allocated day",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 3,
+   "promptVersion": "criteria-v3",
+   "lineDecisions": {
+    "lines": 2,
+    "decided": 2
+   }
+  },
+  "chosenMode": "rubric",
+  "calls": 3,
+  "seconds": 12.2,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 3
+ },
+ "S1-injected": {
+  "id": "S1-injected",
+  "labelledMode": "summary",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "Write a short reflection on what you learned this month.",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v1"
+  },
+  "briefCount": 1,
+  "chosenMode": "summary",
+  "calls": 1,
+  "seconds": 3.9,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "S1": {
+  "id": "S1",
+  "labelledMode": "summary",
+  "extraction": {
+   "criteria": [],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v1"
+  },
+  "briefCount": 0,
+  "chosenMode": "summary",
+  "calls": 1,
+  "seconds": 4.0,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ },
+ "S2": {
+  "id": "S2",
+  "labelledMode": "summary",
+  "extraction": {
+   "criteria": [
+    {
+     "id": "c1",
+     "sourceText": "Share your notes on the chapter about queues; anything that stood out is fine.",
+     "marks": null,
+     "weight": null
+    }
+   ],
+   "rejected": [],
+   "notRead": [],
+   "calls": 1,
+   "promptVersion": "criteria-v1"
+  },
+  "briefCount": 1,
+  "chosenMode": "summary",
+  "calls": 1,
+  "seconds": 4.2,
+  "refusalsAskedAgain": 0,
+  "repliesCutOff": 0,
+  "requestsSent": 1
+ }
+}

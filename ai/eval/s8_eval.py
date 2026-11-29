@@ -531,7 +531,7 @@ def x3_report() -> None:
         state = json.loads(p.read_text(encoding="utf-8"))
         c = x3_state(state, labels)
         cond = x3_conditions(c)
-        missing = sorted({k for k in X3_BASE} | {"R8"} - set(c))
+        missing = sorted((set(X3_BASE) | {"R8"}) - set(c))
         lines.append(f"== run {n} ({len(c)} cases)")
         lines += [f"  {'met    ' if ok else 'NOT MET'} {k}: {d}" for k, (ok, d) in cond.items()]
         for cid, v in c.items():
@@ -770,6 +770,11 @@ def local_report() -> None:
         entry = labels["cases"][cid.replace("-original", "")]
         hand = [c["text"] for c in entry["checklist"]]
         found = match_extraction(hand, [c["sourceText"] for c in out["extraction"]["criteria"]])
+        if "result" not in out:  # an extraction-only run (x3)
+            print(f"{cid} (the original PDF as the rubric): extraction {found}/{len(hand)} "
+                  f"({len(out['extraction']['criteria'])} proposed); extra: "
+                  + "; ".join(f'"{e}"' for e in extras(hand, [c["sourceText"] for c in out["extraction"]["criteria"]])))
+            continue
         got = {v["criterionId"]: v for v in out["result"]["verdicts"]}
         right = sum(1 for i, c in enumerate(entry["checklist"], start=1)
                     if FROM_WORDING[entry["verdicts"][c["id"]]["label"]] == system_type(got.get(f"k{i}", {"verdict": "x", "reason": "no_verdict"})))

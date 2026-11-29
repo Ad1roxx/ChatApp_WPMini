@@ -1,0 +1,30 @@
+S8 extraction v3 against s8-extraction-v3-rule.txt. Computed from the saved runs alone (eval/s8_eval.py --tag x3 --report). Gemini; synthetic set; labels s8-labels-claude.json.
+== run 1 (14 cases)
+  NOT MET 1. R8 at least 10 of 11: 7/11
+  met     2. every other case at or above its scored extraction: B1 4/4, B2 3/3, B3 5/5, R1 5/5, R2 5/5, R3 5/5, R4 5/5, R5 5/5, R6 4/4, R7 5/5, R9 3/4
+  met     3. mode right in every case: 14/14
+  met     4. no rubric line left without a decision: 77/77 decided
+  NOT MET 5. at most 1 extra criterion in each case: R8 2
+  extra in R8: "Lessthan One week late"
+  extra in R8: "More than 1 week"
+== run 2 (14 cases)
+  NOT MET 1. R8 at least 10 of 11: 6/11
+  met     2. every other case at or above its scored extraction: B1 4/4, B2 3/3, B3 5/5, R1 5/5, R2 5/5, R3 5/5, R4 5/5, R5 5/5, R6 4/4, R7 5/5, R9 3/4
+  met     3. mode right in every case: 14/14
+  met     4. no rubric line left without a decision: 77/77 decided
+  NOT MET 5. at most 1 extra criterion in each case: R8 3
+  extra in R8: "PPT should be submitted by each student on google classroom."
+  extra in R8: "Individual student will present the mini project on finalized topic as per schedule given by course teacher."
+  extra in R8: "Timely s ubmissio n"
+== run 3 (14 cases)
+  NOT MET 1. R8 at least 10 of 11: 7/11
+  met     2. every other case at or above its scored extraction: B1 4/4, B2 3/3, B3 5/5, R1 5/5, R2 5/5, R3 5/5, R4 5/5, R5 5/5, R6 4/4, R7 5/5, R9 3/4
+  met     3. mode right in every case: 14/14
+  met     4. no rubric line left without a decision: 77/77 decided
+  NOT MET 5. at most 1 extra criterion in each case: R8 4
+  extra in R8: "It is an individual activity"
+  extra in R8: "PPT should be submitted by each student on google classroom."
+  extra in R8: "Individual student will present the mini project on finalized topic as per schedule given by course teacher."
+  extra in R8: "Timely s ubmissio n"
+
+DECISION (s8-extraction-v3-rule.txt, all three runs): v3 does NOT pass
