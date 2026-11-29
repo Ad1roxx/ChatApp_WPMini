@@ -57,3 +57,15 @@ def test_every_value_of_the_express_draft_is_in_the_plan():
             assert c["criterion"] in text and c["label"] in text
         for x in s["lookClosely"]:
             assert x["why"] in text
+
+
+def test_a_draft_whose_verdicts_carry_offered_evidence_exports(monkeypatch):
+    # BUILD_NOTES Entry 177: the report now carries the evidence each verdict was offered; the strict export must take it.
+    import copy
+
+    d = copy.deepcopy(FIXTURE)
+    d["sections"][0]["criteria"][0]["offered"] = [{"quote": "My rule clears one list.", "where": "the hand-in's text"}]
+    monkeypatch.setattr(service, "SERVICE_SECRET", SECRET)
+    client = TestClient(service.app, client=("127.0.0.1", 50000))
+    res = client.post("/reports/export", json={"draft": d, "format": "pdf"}, headers={"X-AI-Secret": SECRET})
+    assert res.status_code == 200, res.text[:300]

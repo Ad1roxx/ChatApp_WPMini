@@ -612,6 +612,9 @@ class CriterionOut(_Strict):
     absent: str = _S
     reason: str = _S
     evidence: list[EvidenceOut] = Field(default_factory=list, max_length=50)
+    # The evidence the verdict was offered (BUILD_NOTES Entry 177): accepted, so a report with it exports; the
+    # export prints the cited evidence, as before.
+    offered: list[EvidenceOut] = Field(default_factory=list, max_length=50)
     suggestedMarks: str = Field(default="", max_length=100)
     note: str = _S
 

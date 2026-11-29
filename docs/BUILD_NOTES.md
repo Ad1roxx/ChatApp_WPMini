@@ -9081,6 +9081,8 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 **Review.** Codex: no findings. Mutation: 7 mutants, 7 caught in the end. One server mutant first did not apply (my search string) and was rerun; one browser mutant was missed at first, a real gap (an empty list shown for a verdict offered nothing), and the test now counts the lists. The browser suite times out under the Python mutation runner and passes when run from bash, so its three mutants were run from bash against a green baseline there.
 
+**Correction, found by the pre-push hook.** The report's new `offered` field was not in the AI service's strict export schema (`CriterionOut`, extra fields forbidden), so any report built after this change would have been refused at export; the contract test between Express's draft and the export (`coverage-report-contract.test.js`, `test_report_contract.py`) failed and the push was refused. The export now accepts `offered` (it prints the cited evidence, as before), the shared fixture is regenerated (four `"offered": []` lines), and a test exports a draft carrying offered evidence. Codex: no findings. What I should have run before pushing: the contract test, which covers exactly this.
+
 ---
 
 ### Entry 178 — S7 re-measured with the straightening fix: OCR meets the bar; a marker for files OCR read nothing from

@@ -41,6 +41,7 @@
        "where": "the hand-in's text"
       }
      ],
+     "offered": [],
      "suggestedMarks": "8 of 10",
      "note": ""
     },
@@ -57,6 +58,7 @@
        "where": "report.pdf, section \"Results\", page 3"
       }
      ],
+     "offered": [],
      "suggestedMarks": "",
      "note": ""
     },
@@ -68,6 +70,7 @@
      "absent": "No tests.",
      "reason": "",
      "evidence": [],
+     "offered": [],
      "suggestedMarks": "",
      "note": ""
     },
@@ -79,6 +82,7 @@
      "absent": "",
      "reason": "it needs the code to be run",
      "evidence": [],
+     "offered": [],
      "suggestedMarks": "",
      "note": ""
     }
