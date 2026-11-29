@@ -335,6 +335,8 @@ test('each verdict shows the evidence it was offered, collapsed until the mentor
 
   const summary = page.getByText('Evidence the verdict was offered (1)', { exact: true });
   assert.equal(await summary.count(), 1, 'one list, only where something was offered');
+  assert.equal(await page.locator('details', { hasText: 'Evidence the verdict was offered' }).count(), 1,
+    'a verdict offered nothing, or a result from before, shows no list at all');
   const quote = page.locator('details blockquote', { hasText: 'The offered quote, verified' });
   assert.equal(await quote.isVisible(), false, 'collapsed at first');
   await summary.click();

@@ -9071,6 +9071,18 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 177 — S8: each verdict shows the mentor the evidence it was offered
+
+**The human's decision** (2026-11-29): show mentors the evidence each verdict was offered, collapsed under the verdict, with tests, mutation checks and a Codex review.
+
+**What is built.** The coverage route passes `offered` by name (`server/routes/criteria.js`, VERDICT_FIELDS), so every verified quote a verdict was offered (Entry 174) now reaches the mentor, Not found and Can't assess included. The report copies it from the result, each with where it is in words (`whereText`), and drops anything malformed; a saved draft keeps it from the generated draft and never takes it from the client. In the criteria table, under each verdict, a collapsed "Evidence the verdict was offered (n)" opens to the quotes; a verdict offered nothing, or a result from before, shows no list.
+
+**Tests.** Server: the report carries it with its place, empty for nothing offered, an old result or malformed items; an edit cannot forge it; the route's named-fields test now includes it. Browser: the list is there, collapsed until opened, and only where something was offered.
+
+**Review.** Codex: no findings. Mutation: 7 mutants, 7 caught in the end. One server mutant first did not apply (my search string) and was rerun; one browser mutant was missed at first, a real gap (an empty list shown for a verdict offered nothing), and the test now counts the lists. The browser suite times out under the Python mutation runner and passes when run from bash, so its three mutants were run from bash against a green baseline there.
+
+---
+
 ### Open items / "later" list
 
 - **S8 extraction (Entry 175):** a table rubric (R8) is extracted as its row names; v2 and v3 each fixed part and broke part (v2 the list lines, v3 the table cells). A PDF bullet drawn as a middle dot (U+00B7) is not treated as a bullet glyph.
