@@ -381,7 +381,11 @@ if __name__ == "__main__":
     ap.add_argument("--run", type=int, choices=(1, 2))
     ap.add_argument("--live", action="store_true", help="the planted twin and the S8 screenshot case (Gemini)")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--tag", default="", help="a re-measure's own files, e.g. v4 (s7-ocr-v4-run1.json); the rule is the same")
     a = ap.parse_args()
+    if a.tag:
+        RUN = HERE / f"s7-ocr-{a.tag}-run{{n}}.json"
+        REPORT = HERE / f"s7-ocr-{a.tag}-report.txt"
     if a.live and os.getenv("AI_LIVE_SMOKE") != "1":
         raise SystemExit("the live parts are Gemini calls: set AI_LIVE_SMOKE=1")
     if a.report:
