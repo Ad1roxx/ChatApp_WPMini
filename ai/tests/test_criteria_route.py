@@ -80,8 +80,7 @@ def post(client, body=BODY, secret=SECRET):
     return client.post("/criteria/extract", json=body, headers={"X-AI-Secret": secret} if secret else {})
 
 
-# Extraction v3 (Entry 175): a rubric's text outside tables is decided line by line, so the scripted reply is a line decision.
-REPLY = json.dumps({"lines": [{"line": 1, "criterion": True, "marks": 10, "weight": None}]})
+REPLY = json.dumps({"criteria": [{"source_text": "States the invalidation rule as a comment (10 marks).", "marks": 10}]})
 
 
 def test_the_file_is_read_as_the_viewer_in_the_mentorship_through_the_gated_read(wire):
