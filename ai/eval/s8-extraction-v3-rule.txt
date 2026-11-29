@@ -1,0 +1,55 @@
+S8 extraction v3, the table rubric (R8): the decision rule. Proposed by Claude, approved by the human on 2026-11-29 with
+two additions (the precision condition, and how line decisions are batched), and committed before any code for it exists
+and before any run (BUILD_NOTES Entry 175). Gemini only. Synthetic set; the human's
+originals reported apart. This is the one further attempt agreed: if it fails, R8's extraction is a known limitation.
+
+WHY, from the saved runs
+- Product extraction is criteria-v1 (v2 was reverted, Entry 144). On R8 it returns the table's three row names
+  ("Impleme ntation and Pres entation", "Documen tation", "Timely s ubmissio n"): 1 of 11 in the scored run, and in
+  both of this week's runs.
+- Extraction v2 split the table's cells right in all four of its runs. Every miss in its 7/11 runs was the same
+  four lines of the "Basic Contents of the presentation" bullet list: Topic name; Roll No, Student name and
+  class/div; Contents; References (...), in given syntax. The model treats a list of required contents as general
+  instructions in some runs and leaves it out without saying so.
+- The index drops lines under three words, so "Topic name" and "Contents" never reach the model at all; the
+  list's bullet glyph arrives as U+FFFD.
+- Not a cause of R8's verdict errors: the harness assesses verdicts against the labelled checklist, never the
+  extracted one, so this changes no verdict figure.
+
+WHAT CHANGES (inside S8's rubric extraction only; nothing in the index, search or the Copilot)
+(a) For a PDF rubric, S8 reads the page text outside its tables itself, line by line, so short lines survive (as
+    v2's (a)). A U+FFFD bullet glyph is dropped.
+(b) Every line of a rubric's text outside its tables is decided, not left to be noticed: the lines go to the model
+    numbered, and it must answer, for each number, "criterion" or "not a criterion". A line decided criterion becomes
+    one, quoted whole from the line. A line with no answer is asked about again once; still none, and it is listed
+    under what was not read, never dropped silently.
+    Batching, so every reply stays under the 400-token output cap: at most 15 lines a call, each answered as
+    {"line": n, "criterion": true or false, "marks": number or null, "weight": number or null} (about 20 tokens, so a
+    full batch is about 300). A batch's reply cut off at the cap is asked again as two halves, down to one line. The
+    marks and weight are kept only when the line itself states the number, as now.
+(c) Tables, as v2's (b): in a table with levels, the criteria are the separate things in the highest level's cell,
+    each quoted from that cell.
+Prompt version criteria-v3. Accepted trade-off, as v2: a row's marks do not attach to the things split from it.
+Known and not changed: words broken inside narrow cells ("Excelle nt") stay broken in the quote the mentor sees.
+No label, case, verdict prompt or condition of s8-threshold.txt changes. R8 is not relabelled.
+
+HOW IT IS MEASURED
+Extraction only (the verdicts do not depend on it), on every case that has a rubric or a brief, three runs from
+scratch under their own tag (s8-x3-run1..3.json), paced, scored from the saved files. The human's originals
+(--local) reported apart, as before.
+
+V3 PASSES IF ALL OF THESE HOLD
+1. R8 at least 10 of 11 in each of the three runs (v2 reached 11, then 7 and 7: one good run is not enough).
+2. Every other case at or above its scored extraction in each run: B1 4/4, B2 3/3, B3 5/5, R1 5/5, R2 5/5, R3 5/5,
+   R4 5/5, R5 5/5, R6 4/4, R7 5/5, R9 3/4.
+3. Mode right in every case in each run (14/14). (a) to (c) apply to rubrics only; a brief is read as before, so
+   the count that chooses brief or summary mode is unchanged.
+4. No line of any rubric's text left without a decision, counted by code.
+5. Precision: in each run, no case has more than 1 extracted criterion that matches none of its labels (by the same
+   matching as extraction). In the scored run every case had 0 except R8, which had 2 (its row names); the stricter
+   reading is used, so R8 too may have at most 1. Every extra criterion is reported with its source line.
+Reported, not decided: the human's original R8 and R9 (R8 1/11 before; 5/11 under v2).
+
+If it passes, v3 replaces v1 in the product, with its tests and mutation checks, and a Codex review. If it fails,
+its figures are reported as they are, nothing is re-run to pass it, v1 stays, and R8's table extraction is recorded
+as a known limitation in PROJECT_BRIEF.
