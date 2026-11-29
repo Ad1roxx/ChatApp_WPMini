@@ -1,0 +1,16 @@
+R8 end to end (eval/s8_r8_end_to_end.py): the shipped extraction (criteria-v1), then verdicts on what it extracted. One Gemini run; no pass bar.
+extracted 3 criteria; 1 of the 11 labels pair with one; calls: extraction 1, verdicts 2
+
+  Coverage of content aligned with AI case study selected: label Met; not extracted, so never assessed
+  neat and appropriate diagrams: label Can't assess; not extracted, so never assessed
+  Excellent presentation: label Can't assess; extracted as "Impleme ntation and Pres entation"; said Met
+  well organized, with proper flow: label Partially met; not extracted, so never assessed
+  Abstract: label Not found in submission; not extracted, so never assessed
+  relevant points with depth, inference: label Partially met; not extracted, so never assessed
+  References (Book(s), Complete URLs, Research Papers), in given syntax: label Partially met; not extracted, so never assessed
+  Submitted in time: label Can't assess; not extracted, so never assessed
+  Topic name: label Met; not extracted, so never assessed
+  Roll No, Student name and class/div: label Partially met; not extracted, so never assessed
+  Contents: label Met; not extracted, so never assessed
+  extra, matching no label: "Documen tation"; said Met
+  extra, matching no label: "Timely s ubmissio n"; said Not found in submission

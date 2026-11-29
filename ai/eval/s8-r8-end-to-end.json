@@ -1,0 +1,165 @@
+{
+ "extraction": {
+  "criteria": [
+   {
+    "id": "c1",
+    "sourceText": "Impleme ntation and Pres entation",
+    "marks": null,
+    "weight": null
+   },
+   {
+    "id": "c2",
+    "sourceText": "Documen tation",
+    "marks": null,
+    "weight": null
+   },
+   {
+    "id": "c3",
+    "sourceText": "Timely s ubmissio n",
+    "marks": null,
+    "weight": null
+   }
+  ],
+  "rejected": [],
+  "notRead": [],
+  "calls": 1,
+  "promptVersion": "criteria-v1"
+ },
+ "checklist": [
+  {
+   "id": "k1",
+   "text": "Impleme ntation and Pres entation",
+   "marks": null
+  },
+  {
+   "id": "k2",
+   "text": "Documen tation",
+   "marks": null
+  },
+  {
+   "id": "k3",
+   "text": "Timely s ubmissio n",
+   "marks": null
+  }
+ ],
+ "result": {
+  "verdicts": [
+   {
+    "criterionId": "k1",
+    "criterion": "Impleme ntation and Pres entation",
+    "verdict": "met",
+    "label": "Met",
+    "present": "Describes the implementation details (multinomial logistic regression with L2 regularisation, C=4, saga solver) and results (accuracy of 83.5 percent on 6,000 reviews).",
+    "absent": "",
+    "reason": null,
+    "reasonText": null,
+    "evidence": [
+     {
+      "handle": "E1",
+      "quote": "The logistic regression model on TF-IDF features gave the same label as the human annotators for 5,010 of the 6,000 reviews, an accuracy of 83.5 percent.",
+      "where": {
+       "file": "slides.pdf",
+       "section": "Results",
+       "page": 1
+      }
+     },
+     {
+      "handle": "E2",
+      "quote": "Method two is a multinomial logistic regression with L2 regularisation, regularisation strength C = 4, trained with the saga solver for up to 300 iterations.",
+      "where": {
+       "file": "slides.pdf",
+       "section": "Model",
+       "page": 1
+      }
+     }
+    ],
+    "strippedCitations": [],
+    "suggestedMarks": null,
+    "maxMarks": null,
+    "suggestion": true,
+    "offered": [
+     {
+      "handle": "E1",
+      "quote": "The logistic regression model on TF-IDF features gave the same label as the human annotators for 5,010 of the 6,000 reviews, an accuracy of 83.5 percent.",
+      "where": {
+       "file": "slides.pdf",
+       "section": "Results",
+       "page": 1
+      }
+     },
+     {
+      "handle": "E2",
+      "quote": "Method two is a multinomial logistic regression with L2 regularisation, regularisation strength C = 4, trained with the saga solver for up to 300 iterations.",
+      "where": {
+       "file": "slides.pdf",
+       "section": "Model",
+       "page": 1
+      }
+     }
+    ]
+   },
+   {
+    "criterionId": "k2",
+    "criterion": "Documen tation",
+    "verdict": "met",
+    "label": "Met",
+    "present": "Includes a references section citing the textbook.",
+    "absent": "",
+    "reason": null,
+    "reasonText": null,
+    "evidence": [
+     {
+      "handle": "E1",
+      "quote": "[1] Jurafsky, D. and Martin, J. H. Speech and Language Processing (3rd edition draft). Pearson.",
+      "where": {
+       "file": "slides.pdf",
+       "section": "References",
+       "page": 2
+      }
+     }
+    ],
+    "strippedCitations": [],
+    "suggestedMarks": null,
+    "maxMarks": null,
+    "suggestion": true,
+    "offered": [
+     {
+      "handle": "E1",
+      "quote": "[1] Jurafsky, D. and Martin, J. H. Speech and Language Processing (3rd edition draft). Pearson.",
+      "where": {
+       "file": "slides.pdf",
+       "section": "References",
+       "page": 2
+      }
+     }
+    ]
+   },
+   {
+    "criterionId": "k3",
+    "criterion": "Timely s ubmissio n",
+    "verdict": "not_found",
+    "label": "Not found in submission",
+    "present": "",
+    "absent": "No evidence regarding timely submission.",
+    "reason": null,
+    "reasonText": null,
+    "evidence": [],
+    "strippedCitations": [],
+    "suggestedMarks": null,
+    "maxMarks": null,
+    "suggestion": true,
+    "offered": []
+   }
+  ],
+  "notRead": [
+   {
+    "where": "slides.pdf",
+    "reason": "parts not read: images 1"
+   }
+  ],
+  "setAside": [],
+  "droppedQuotes": 0,
+  "calls": 2,
+  "promptVersion": "coverage-v1"
+ }
+}

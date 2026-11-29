@@ -9036,8 +9036,32 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 175 — S8 extraction v3 for the table rubric (R8): does not pass, not adopted; R8 end to end; what the verdict figures never measured
+
+**The human's decisions** (2026-11-29): the v3 rule approved, with a precision condition (no case with more than 1 extracted criterion matching none of its labels, in each run, every extra reported with its source line) and the batching stated; then commit, build and measure. After the measurement, R8 once end to end, with no pass bar. Keep the S8 fix that never fired (Entry 174).
+
+**Why R8 failed before.** Product extraction (criteria-v1) returns R8's three row names, 1 of 11. Extraction v2's four runs (Entries 143 to 147) split the table cells right every time; every miss in its 7/11 runs was the same four lines of the "Basic Contents of the presentation" list, which the model sometimes treated as general instructions.
+
+**What v3 did** (`ai/eval/s8-extraction-v3-rule.txt`, committed first). A rubric's text outside tables was read from the file itself (a PDF's page, a Word file's paragraphs; the index had joined an instruction and a criterion into one line in R2) and every line decided criterion or not, 15 lines a call; tables were read with v2's line about levels. Tests (35, by the implementer; diff read by me), mutation 18 of 18, and Codex's review (one real finding: a table-only Word rubric fell back to the v1 prompt; fixed).
+
+**Measured: v3 does NOT pass** (`s8-x3-report.txt`; three extraction-only runs, since the verdicts do not depend on extraction).
+- R8 7, 6 and 7 of 11 (needs 10 in each); 2, 3 and 4 extra criteria in R8 (at most 1). Every other case at its baseline, mode 14 of 14, and 77 of 77 lines decided, in every run.
+- What changed and what did not: the list lines (Topic name; Roll No, Student name and class/div; Contents; References) were found in all three runs, which is what v3's line decisions were for. But the table cells were no longer split: the model quoted each row's whole Excellent cell as one criterion, and in run 1 took the lower levels' cells too. The extras were guideline lines decided criteria ("PPT should be submitted by each student on google classroom.") and lower-level cells.
+- The human's original R8, reported apart: 7 of 11 (1 under v1, 5 under v2).
+- Codex's recount matched every figure. Two report bugs of mine were fixed before it: a precedence slip listed every case as not finished, and the local report assumed verdicts.
+- **Not adopted**, as the rule says: `criteria.py` is back to v1 and v3's tests are gone; the x3 harness and its tests stay so the runs remain reportable. R8's table extraction is now a known limitation (PROJECT_BRIEF). This was the one further attempt agreed.
+
+**What the verdict figures never measured.** Until now S8's verdicts were only ever measured against the labelled checklist: `s8_eval.run_case` gives the verdict pass the labels' criteria, never the extracted ones. Every verdict figure in s8-report.txt and the reports after it says how S8 judges a checklist a mentor has already got right, not what a mentor would see from a rubric as extracted. My earlier statement that R8's false Not found verdicts "belong to the extraction fix" was wrong for the same reason.
+
+**R8 end to end, once** (`ai/eval/s8_r8_end_to_end.py`, `s8-r8-end-to-end.txt`; no pass bar; what the demo will show). The shipped extraction (v1) gave 3 criteria, the row names. Of the 11 labels, 1 pairs with one (Excellent presentation, labelled Can't assess, with the row name "Impleme ntation and Pres entation", a weak pairing by shared words), judged Met; the other 10 were never extracted, so never assessed. The other two row names were judged Met ("Documen tation") and Not found in submission ("Timely s ubmissio n"). 3 Gemini calls.
+
+**For the human.** With v1 staying, a table rubric like R8 reaches the mentor as its row names, to be corrected by hand before any assessment. Whether to say so in the confirm screen is a product question.
+
+---
+
 ### Open items / "later" list
 
+- **S8 extraction (Entry 175):** a table rubric (R8) is extracted as its row names; v2 and v3 each fixed part and broke part (v2 the list lines, v3 the table cells). A PDF bullet drawn as a middle dot (U+00B7) is not treated as a bullet glyph.
 - **S8 (Entry 174):** the evidence each verdict was offered is kept in the AI service's reply but not passed to the mentor; an image attachment with no usable text is not indexed, so S8 lists it as having no readable text but cannot hold back Not found for it; false Not found comes from the evidence pass finding nothing, not from the verdict.
 - **S7 images (Entry 173):** a planted line sharing a paragraph with other text is set aside together with that text (safe, but the neighbour's words go to the mentor's set-aside list, not to evidence); a PDF image placed twice records only its first place; pictures in Word headers, footers and floating text boxes are not read.
 - ~~**Groups: no screen yet for adding or removing members (Entry 159)**~~ — built in Entry 162.
