@@ -232,7 +232,9 @@ const COVERAGE_ASSESS_TIMEOUT_MS = Number(process.env.COVERAGE_ASSESS_TIMEOUT_MS
 const ASSESSMENT_FIELDS = ['verdicts', 'notRead', 'setAside', 'droppedQuotes', 'calls', 'promptVersion'];
 const VERDICT_FIELDS = [
   'criterionId', 'criterion', 'verdict', 'label', 'present', 'absent', 'reason', 'reasonText',
-  'evidence', 'strippedCitations', 'suggestedMarks', 'maxMarks', 'suggestion'
+  'evidence', 'strippedCitations', 'suggestedMarks', 'maxMarks', 'suggestion',
+  // Every verified quote the verdict was offered, whatever it said (BUILD_NOTES Entries 174, 177).
+  'offered'
 ];
 const SUMMARY_FIELDS = ['points', 'notRead', 'setAside', 'droppedQuotes', 'calls', 'promptVersion'];
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => k in (obj || {})).map((k) => [k, obj[k]]));

@@ -94,6 +94,11 @@ function buildReport({ student, mentor, mentorship, period, items }) {
 
     for (const v of result.verdicts || []) {
       const evidence = (v.evidence || []).map((e) => ({ quote: e.quote, where: whereText(e.where) }));
+      // Every verified quote the verdict was offered (Entry 177): shown collapsed under it, so a mentor can see
+      // what the verdict rested on, Not found and Can't assess included. Copied from the result, never the client.
+      const offered = (Array.isArray(v.offered) ? v.offered : [])
+        .filter((e) => e && typeof e.quote === 'string')
+        .map((e) => ({ quote: e.quote, where: whereText(e.where) }));
       s.criteria.push({
         id: v.criterionId,
         criterion: v.criterion,
@@ -102,6 +107,7 @@ function buildReport({ student, mentor, mentorship, period, items }) {
         absent: v.absent || '',
         reason: v.label === "Can't assess" ? v.reasonText || '' : '',
         evidence,
+        offered,
         suggestedMarks: v.suggestedMarks != null && v.maxMarks != null ? `${v.suggestedMarks} of ${v.maxMarks}` : '',
         note: ''
       });

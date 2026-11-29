@@ -59,6 +59,20 @@ function Evidence({ list }) {
   );
 }
 
+/** The evidence a verdict was offered, collapsed under it (BUILD_NOTES Entry 177). */
+function Offered({ list }) {
+  const items = (list || []).filter(Boolean);
+  if (items.length === 0) return null;
+  return (
+    <details className={styles.offered}>
+      <summary>
+        Evidence the verdict was offered ({items.length})
+      </summary>
+      <Evidence list={items} />
+    </details>
+  );
+}
+
 function Fact({ label, value }) {
   if (value == null || value === '' || (Array.isArray(value) && value.length === 0)) return null;
   return (
@@ -148,6 +162,7 @@ function Section({ section, setDraft }) {
                   <td>
                     <strong>{c.criterion}</strong>
                     <Evidence list={c.evidence} />
+                    <Offered list={c.offered} />
                   </td>
                   <td>
                     <Select

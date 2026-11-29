@@ -295,3 +295,32 @@ test('whereText: a quote read from an image says which image and what it sits ne
   assert.equal(whereText({ ...at, image: null }), 'note.docx, section "Tests"');
   assert.equal(whereText({ file: 'a.pdf', section: null, page: 3 }), 'a.pdf, page 3', 'no image part: as before');
 });
+
+// Entry 177: every verdict shows the evidence it was offered, collapsed under it.
+test('buildReport carries the evidence each verdict was offered, Not found included, with where it is', () => {
+  const result = {
+    verdicts: [
+      { criterionId: 'k1', criterion: 'Shows tests', label: "Can't assess", reasonText: 'evidence was found; check this part yourself',
+        evidence: [], offered: [{ handle: 'E1', quote: '12 passed', where: { file: 'note.docx', section: 'Tests', page: null } }] },
+      { criterionId: 'k2', criterion: 'States the rule', label: 'Not found in submission', evidence: [], offered: [] },
+      { criterionId: 'k3', criterion: 'Old result', label: 'Met', evidence: [] },
+      { criterionId: 'k4', criterion: 'Malformed', label: 'Met', evidence: [], offered: [null, { quote: 3 }, 'x'] }
+    ]
+  };
+  const d = buildReport({ student: {}, mentor: {}, mentorship: { topic: 'T' }, period: null,
+    items: [{ assignment: { title: 'A' }, submission: null, late: false, result }] });
+  const c = Object.fromEntries(d.sections[0].criteria.map((x) => [x.id, x.offered]));
+  assert.deepEqual(c.k1, [{ quote: '12 passed', where: 'note.docx, section "Tests"' }]);
+  assert.deepEqual([c.k2, c.k3, c.k4], [[], [], []], 'nothing offered, a result from before, or malformed: an empty list');
+});
+
+test('applyEdits never takes offered evidence from the client', () => {
+  const result = { verdicts: [{ criterionId: 'k1', criterion: 'C', label: 'Met', evidence: [],
+    offered: [{ quote: 'real quote', where: { file: null, section: 'Text of the hand-in', page: null } }] }] };
+  const g = buildReport({ student: {}, mentor: {}, mentorship: { topic: 'T' }, period: null,
+    items: [{ assignment: { title: 'A' }, submission: null, late: false, result }] });
+  const sent = structuredClone(g);
+  sent.sections[0].criteria[0].offered = [{ quote: 'forged', where: 'nowhere' }];
+  const out = applyEdits(g, sent);
+  assert.deepEqual(out.draft.sections[0].criteria[0].offered, g.sections[0].criteria[0].offered);
+});

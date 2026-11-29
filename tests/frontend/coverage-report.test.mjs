@@ -322,3 +322,23 @@ test('markup in a draft is shown as text and never runs', async () => {
   assert.equal(await page.evaluate(() => window.__xss), undefined);
   await t.close();
 });
+
+test('each verdict shows the evidence it was offered, collapsed until the mentor opens it (Entry 177)', async () => {
+  const world = newWorld({ listed: true });
+  const c = world.report.sections[0].criteria[0];
+  c.offered = [{ quote: 'The offered quote, verified', where: 'report.pdf, page 2' }];
+  world.report.sections[0].criteria[1] && (world.report.sections[0].criteria[1].offered = []);
+  const t = await open({ user: mentorUser, startPath: `/mentorships/${MID}`, world });
+  const { page } = t;
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
+  await page.getByText('Draft, reviewed by the mentor.', { exact: false }).waitFor();
+
+  const summary = page.getByText('Evidence the verdict was offered (1)', { exact: true });
+  assert.equal(await summary.count(), 1, 'one list, only where something was offered');
+  const quote = page.locator('details blockquote', { hasText: 'The offered quote, verified' });
+  assert.equal(await quote.isVisible(), false, 'collapsed at first');
+  await summary.click();
+  assert.equal(await quote.isVisible(), true);
+  assert.equal(await page.getByText('report.pdf, page 2').count() >= 1, true);
+  await t.close();
+});

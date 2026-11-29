@@ -19,7 +19,9 @@ const SECRET = 'stub-secret';
 const VERDICT = {
   criterionId: 'k1', criterion: 'States the rule', verdict: 'met', label: 'Met', present: 'It does.', absent: '',
   reason: null, reasonText: null, evidence: [{ handle: 'E1', quote: 'My rule', where: { file: null } }],
-  strippedCitations: [], suggestedMarks: 8, maxMarks: 10, suggestion: true
+  strippedCitations: [], suggestedMarks: 8, maxMarks: 10, suggestion: true,
+  // Entry 177: the evidence the verdict was offered reaches the mentor, as a named field.
+  offered: [{ handle: 'E1', quote: 'My rule', where: { file: null } }]
 };
 const ASSESSED = {
   status: 'ok', verdicts: [{ ...VERDICT, grade: 'A', score: 8 }], notRead: [], setAside: [], droppedQuotes: 0,
