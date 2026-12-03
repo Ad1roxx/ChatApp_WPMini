@@ -188,3 +188,11 @@ def test_the_export_reads_and_calls_nothing():
     mods = {(n.module or "").split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | {
         a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     assert not mods & {"httpx", "requests", "urllib", "socket", "store", "appdb", "sources", "pymongo"}
+
+
+def test_both_formats_say_experimental_on_every_page_and_under_the_title():
+    assert rx.MARKER == "Experimental. Draft, reviewed by the mentor"
+    assert all("Experimental" in p for p in pdf_pages(rx.to_pdf(draft())))
+    doc = Document(io.BytesIO(rx.to_docx(draft())))
+    assert "Experimental" in doc.sections[0].header.paragraphs[0].text
+    assert any("Experimental" in p.text for p in doc.paragraphs)

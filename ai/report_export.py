@@ -25,7 +25,8 @@ import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-MARKER = "Draft, reviewed by the mentor"
+# On every page and under the title. Experimental: rubric coverage did not meet its own bar (the human, Entry 182).
+MARKER = "Experimental. Draft, reviewed by the mentor"
 FONT_DIR = Path(__file__).resolve().parent / "fonts"
 # Longest piece of text put in one table cell or paragraph before splitting.
 CELL_CHARS = 1200

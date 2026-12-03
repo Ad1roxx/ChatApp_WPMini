@@ -10,6 +10,7 @@ const Mentorship = require('../models/Mentorship');
 const CriteriaSet = require('../models/CriteriaSet');
 const criteriaRules = require('../lib/criteria');
 const coverageMode = require('../lib/coverageMode');
+const { isHandInTime, timeVerdict } = require('../lib/handInTime');
 // Reads with their permission checks, shared by the routes below and the
 // agent's tools, so that each check is written once.
 const { loadOwnAssignment, loadSubmission } = require('../lib/reads');
@@ -331,6 +332,16 @@ async function checkSubmission(req, res) {
       : null;
     const rubricReady = Boolean(rubricSet && rubricSet.latest()) && mode.mode !== 'rubric';
 
+    // A criterion that only asks when the work was handed in is answered here, from the two dates (Entry 182).
+    const byDate = new Map(
+      mode.mode === 'summary'
+        ? []
+        : latest.criteria
+            .filter((c) => isHandInTime(c.text))
+            .map((c) => [c.id, timeVerdict(c, { submittedAt: submission.submittedAt, dueAt: assignment.dueAt })])
+    );
+    const toRead = mode.mode === 'summary' ? [] : latest.criteria.filter((c) => !byDate.has(c.id));
+
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), COVERAGE_ASSESS_TIMEOUT_MS);
     let upstream;
@@ -345,15 +356,21 @@ async function checkSubmission(req, res) {
         files: submission.attachments.map((f) => ({ fileId: String(f.fileId), name: f.name }))
       };
       const summary = mode.mode === 'summary';
-      upstream = await fetch(`${AI_SERVICE_URL}${summary ? '/coverage/summary' : '/coverage/assess'}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-AI-Secret': AI_SERVICE_SECRET },
-        body: JSON.stringify(
-          summary ? scope : { ...scope, criteria: latest.criteria.map((c) => ({ id: c.id, text: c.text, marks: c.marks })) }
-        ),
-        signal: controller.signal
-      });
-      body = await upstream.json().catch(() => null);
+      if (!summary && toRead.length === 0) {
+        // Nothing left that needs the hand-in read: the AI service is not called.
+        upstream = { ok: true, status: 200 };
+        body = { verdicts: [], notRead: [], setAside: [], droppedQuotes: 0, calls: 0, promptVersion: '' };
+      } else {
+        upstream = await fetch(`${AI_SERVICE_URL}${summary ? '/coverage/summary' : '/coverage/assess'}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-AI-Secret': AI_SERVICE_SECRET },
+          body: JSON.stringify(
+            summary ? scope : { ...scope, criteria: toRead.map((c) => ({ id: c.id, text: c.text, marks: c.marks })) }
+          ),
+          signal: controller.signal
+        });
+        body = await upstream.json().catch(() => null);
+      }
     } finally {
       clearTimeout(timer);
     }
@@ -382,7 +399,11 @@ async function checkSubmission(req, res) {
       return res.json({ ...result, ...head, checklist: null });
     }
     const result = pick(body, ASSESSMENT_FIELDS);
-    result.verdicts = body.verdicts.map((v) => pick(v, VERDICT_FIELDS));
+    const read = body.verdicts.filter((v) => !byDate.has(v?.criterionId)).map((v) => pick(v, VERDICT_FIELDS));
+    // Back in the checklist's order, the ones answered from the dates in their places.
+    const place = new Map(latest.criteria.map((c, i) => [c.id, i]));
+    const placeOf = (v) => place.get(v.criterionId) ?? place.size;
+    result.verdicts = [...read, ...byDate.values()].sort((a, b) => placeOf(a) - placeOf(b));
     res.json({
       ...result,
       ...head,

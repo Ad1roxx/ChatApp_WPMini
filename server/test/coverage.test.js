@@ -69,7 +69,7 @@ function upload(path, as, name, content) {
 }
 
 /** Work with a rubric, its checklist extracted (and confirmed unless told not to), and the student's hand-in. */
-async function scene(title, { confirmed = true, handIn = true } = {}) {
+async function scene(title, { confirmed = true, handIn = true, criteria = null } = {}) {
   const a = await api('/api/assignments', {
     as: USERS.mentor, method: 'POST', body: { title, dueAt: inDays(7), mentorshipIds: [m1._id] }
   }).then((r) => r.json());
@@ -78,7 +78,7 @@ async function scene(title, { confirmed = true, handIn = true } = {}) {
   const set = await api(`/api/assignments/${a._id}/criteria/extract`, { as: USERS.mentor, method: 'POST' }).then((r) => r.json());
   if (confirmed) {
     await api(`/api/assignments/${a._id}/criteria/${set.id}/confirm`, {
-      as: USERS.mentor, method: 'POST', body: { criteria: [{ text: 'States the rule', from: [set.extracted.criteria[0].id], marks: 10 }] }
+      as: USERS.mentor, method: 'POST', body: { criteria: criteria || [{ text: 'States the rule', from: [set.extracted.criteria[0].id], marks: 10 }] }
     });
   }
   const { mine } = await api('/api/assignments', { as: USERS.student }).then((r) => r.json());
@@ -216,4 +216,50 @@ test('a check that takes too long says so, and the reply is not a verdict', asyn
   const body = await res.json();
   assert.match(body.error, /took too long/);
   assert.ok(!('verdicts' in body));
+});
+
+// ---- Entry 182: a criterion about when the work was handed in is answered from the two dates
+const { db, mongoose } = require('./helpers/harness');
+const setDates = async (a, sub, { submittedAt, dueAt }) => {
+  const id = (x) => new mongoose.Types.ObjectId(String(x));
+  await db().collection('submissions').updateOne({ _id: id(sub._id) }, { $set: { submittedAt } });
+  await db().collection('assignments').updateOne({ _id: id(a._id) }, { $set: { dueAt } });
+};
+const DUE = new Date('2026-12-10T11:30:00Z');
+
+test('"submitted in time" is answered from the dates, in its place, and the model is never asked about it', async () => {
+  const { a, sub, set } = await scene('On time', {
+    criteria: [{ text: 'Submitted in time', marks: 2 }, { text: 'States the rule', marks: 10 }]
+  });
+  for (const [submittedAt, dueAt, label] of [
+    [new Date('2026-12-03T08:00:00Z'), DUE, 'Met'],
+    [DUE, DUE, 'Met'],
+    [new Date(DUE.getTime() + 1), DUE, 'Not found in submission'],
+    [null, DUE, "Can't assess"],
+    [new Date('2026-12-03T08:00:00Z'), null, "Can't assess"]
+  ]) {
+    await setDates(a, sub, { submittedAt, dueAt });
+    received = [];
+    const body = await check(USERS.mentor, sub, set.id).then((r) => r.json());
+    assert.deepEqual(received.map((r) => r.body.criteria.map((c) => c.text)), [['States the rule']], 'only the other one is sent');
+    assert.equal(body.verdicts[0].criterion, 'Submitted in time');
+    assert.equal(body.verdicts[0].label, label, `${submittedAt} against ${dueAt}`);
+    assert.equal(body.verdicts[0].suggestedMarks, null);
+  }
+});
+
+test('a checklist that only asks when it was handed in calls no model at all', async () => {
+  const { sub, set } = await scene('Only time', { criteria: [{ text: 'Timely submission', marks: 2 }] });
+  received = [];
+  const body = await check(USERS.mentor, sub, set.id).then((r) => r.json());
+  assert.deepEqual(received, []);
+  assert.deepEqual([body.calls, body.verdicts.length, body.verdicts[0].label], [0, 1, 'Met']);
+});
+
+test('a verdict the service sends for a criterion answered from the dates is not used', async () => {
+  // The stub always answers for k1, which here is the timing criterion.
+  const { sub, set } = await scene('Not twice', { criteria: [{ text: 'Submitted in time' }, { text: 'States the rule' }] });
+  const body = await check(USERS.mentor, sub, set.id).then((r) => r.json());
+  assert.deepEqual(body.verdicts.map((v) => v.criterionId), ['k1']);
+  assert.equal(body.verdicts[0].evidence[0].where, 'Submission date');
 });

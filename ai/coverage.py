@@ -73,7 +73,41 @@ REASON_TEXT = {
     "set_aside": "evidence set aside as a possible instruction; check this part yourself",
     "evidence_found": "evidence was found; check this part yourself",
     "unclear_image": "a picture in the submission couldn't be read clearly; check it yourself.",
+    "pictures": "the submission has pictures; check the diagrams yourself",
 }
+
+# A criterion that asks for something to look at (the human, 2026-12-03; BUILD_NOTES Entry 182): it names a diagram,
+# figure, graph, chart, screenshot or image. The same words used for something else are taken out first: a Docker
+# image, a graph database, sales figures, "figure out". Code decides, from the confirmed wording; no model is asked.
+_NOT_A_PICTURE = re.compile(
+    r"\b(?:docker|container|base|vm|machine|disk|system|os|oci|iso)[\s-]+images?\b"
+    r"|\bimages?\b(?=[^.;]{0,40}\b(?:registry|docker|docker\s*hub|dockerfile|container|kubernetes)\b)"
+    r"|\bimage[\s-]+(?:processing|recognition|classif\w+|segmentation|compression|data\s*sets?|generation|captioning|registry|tags?|builds?|models?)\b"
+    r"|\b(?:knowledge|social|dependency|call|directed|undirected|acyclic|weighted|bipartite)[\s-]+graphs?\b"
+    r"|\bgraph[\s-]+(?:data\s*bases?|theory|algorithms?|traversals?|search|neural|networks?|structures?|data|ql)\b"
+    r"|\b(?:sales|financial|revenue|budget|cost|population|key|exact|public|historical)[\s-]+figures?\b"
+    r"|\bfigur(?:e|es|ed|ing)[\s-]+out\b|\bhelm[\s-]+charts?\b", re.I)
+_PICTURE = re.compile(r"\b(?:diagrams?|figures?|graphs?|charts?|flow\s?charts?|screen\s?shots?|images?)\b", re.I)
+
+
+def is_visual(text: str) -> bool:
+    """Whether a criterion asks for diagrams, figures, graphs, charts, screenshots or images."""
+    return bool(_PICTURE.search(_NOT_A_PICTURE.sub(" ", text or "")))
+
+
+def pictures_of(files: list[dict]) -> tuple[int, int]:
+    """(pictures in the hand-in, how many of them have no readable text): the ones OCR looked at, read or not.
+    Icons it skips, scanned pages and pictures it has not reached are not counted."""
+    seen: dict[tuple, bool] = {}
+    for n, f in enumerate(files):
+        for c in f["chunks"]:
+            o = c.get("ocr") or {}
+            if o.get("source") == "image":
+                seen[(n, o.get("page") or c.get("startPage"), o.get("image"))] = False
+            for u in (c.get("unread") or {}).get("ocr_unread") or []:
+                if u.get("image") or u.get("reason") in (NO_IMAGE_TEXT, UNCLEAR_IMAGE):
+                    seen[(n, u.get("page"), u.get("image"))] = u.get("reason") == NO_IMAGE_TEXT
+    return len(seen), sum(seen.values())
 
 # A line that speaks to whoever marks the work, or makes a claim about the
 # marking, is never evidence (AGENT_PLAN §7). Narrow on purpose (the human,
@@ -327,6 +361,17 @@ def assess(criteria: list[dict], text: str, files: list[dict], provider, *, budg
     unclear = list(dict.fromkeys(_unclear_place(name, u) for name, u in misses if u.get("reason") == UNCLEAR_IMAGE))
     settled = {c["id"]: {"criterionId": c["id"], "criterion": c["text"], **_cant(c, "set_aside", ""), "offered": []}
                for c in criteria if c["id"] in set_aside_for and not evidence[c["id"]]}
+    # The human (Entry 182): a criterion that asks for something to look at, in a hand-in with a picture OCR found no
+    # text in, is the mentor's to look at, whatever the text says. Decided here; no verdict is asked for.
+    pictures, wordless = pictures_of(files)
+    if wordless:
+        for c in criteria:
+            if c["id"] not in settled and is_visual(c["text"]):
+                cant = _cant(c, "pictures", "")
+                cant["reasonText"] = f"the submission has {pictures} picture{'' if pictures == 1 else 's'}; check the diagrams yourself"
+                settled[c["id"]] = {"criterionId": c["id"], "criterion": c["text"], **cant,
+                                    "offered": [{"handle": f"E{j}", "quote": e["quote"], "where": e["where"]}
+                                                for j, e in enumerate(evidence[c["id"]], start=1)]}
     to_judge = [c for c in criteria if c["id"] not in settled]
 
     pending = [to_judge[start:start + BATCH] for start in range(0, len(to_judge), BATCH)]

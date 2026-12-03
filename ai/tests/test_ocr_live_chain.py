@@ -42,7 +42,7 @@ def word_with_screenshot() -> bytes:
     (lambda: scan_pdf([[LINE]], dpi=150), "scan.pdf", PDF_TYPE, LINE),
     (lambda: shot([SEEN, "Slot 14 already taken"]), "shot.png", "image/png", SEEN),
 ], ids=["word file with a screenshot", "scanned pdf", "png"])
-def test_a_hand_ins_picture_text_reaches_the_index(clean_search_store, test_app_db, monkeypatch, make, name, kind, expected):
+def test_a_hand_ins_picture_text_is_read_indexed_and_searchable(clean_search_store, test_app_db, monkeypatch, make, name, kind, expected):
     store, corpus = clean_search_store, Corpus(test_app_db)
     store._records = appdb.wrap(test_app_db)
     sid = corpus.submission(Corpus.M1, Corpus.ADITYA, files=[(make(), name, kind)])
@@ -60,6 +60,11 @@ def test_a_hand_ins_picture_text_reaches_the_index(clean_search_store, test_app_
         chunks = list(store.chunks.find({"sourceType": "attachment", "parentId": str(sid)}))
         assert expected in "\n".join(c.get("content") or "" for c in chunks)
         assert any(c.get("ocr") for c in chunks), "and says it was read by OCR"
+        # Searchable, through the real search, by the two people it belongs to and nobody else.
+        assert store.wait_until_searchable(store.chunks.count_documents({}))
+        for viewer, sees in [(Corpus.ADITYA, True), (Corpus.PRIYA, True), (Corpus.ZARA, False)]:
+            hits = store.search(Corpus.M1, viewer, expected, k=10, rerank=False, diversity="none")
+            assert any(expected in h["content"] for h in hits) is sees, viewer
     finally:
         jobs.stop()
         worker.stop()
