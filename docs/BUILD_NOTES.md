@@ -9226,9 +9226,21 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 184 — A link, session or goal you add shows once
+
+**What:** the fix for Entry 183's doubled link, and the same fault in sessions and goals, at the human's word. The reply to your own request now goes through `addOnce` (`src/lib/addOnce.js`), which leaves the list alone if the record is already there. Used in `Resources.jsx` (its live update too), `Sessions.jsx` and `MentorshipDetailPage.jsx`.
+
+**Why keep rather than replace:** the live copy can be newer than the reply, if the other person confirmed a session in between, and is never older.
+
+**Tests:** `tests/frontend/no-double-add.test.mjs`, 8 tests in a real browser with the server and socket stubbed: each of the three, with the live update first and with the reply first, a newer live update kept, and the helper. Before the fix, all three failed with the live update first, so sessions and goals had the bug too, although neither was seen doubling in the demo.
+
+**Review.** Codex's step review found nothing. Mutation, in a worktree, from a green baseline: 7 of 7 caught.
+
+---
+
 ### Open items / "later" list
 
-- **A shared link shows twice to its sharer until a reload (Entry 183):** `Resources.jsx`; the same unchecked add is in `Sessions.jsx` and `MentorshipDetailPage.jsx`.
+- ~~**A shared link shows twice to its sharer until a reload (Entry 183)**~~ — done in Entry 184, for sessions and goals too.
 - **Agent (Entry 183):** "Which algorithm did I choose for my rate limiter, and why?" runs out of steps; and "your" said to the mentor about the student's work, twice.
 - ~~**For the human (Entry 181): "Submitted in time", diagrams, and Experimental in the export**~~ — done in Entry 182.
 - **A criterion about a video or a voice (Entry 182)** can be Not found when the hand-in is a transcript (DevOps IA1's "Individual performance").

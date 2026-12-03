@@ -32,7 +32,7 @@ Keep this order: later steps use what earlier ones made.
 | 5 | Goals | Meera: open the "Backend engineering" mentorship, **New goal**, one milestone per line. Rohan ticks one | "1 of 2" on Meera's page. Rohan has no **New goal** button |
 | 6 | Sessions | Rohan: **Propose a time**. Meera: **Confirm**, then **Reschedule**. Rohan confirms the new time. Cancel another one | The person who proposed can't confirm. A moved session needs confirming again |
 | 6b | Session notes | Propose a session two minutes ahead and confirm it. Once it starts: **Mark as done**, then add notes | Notes appear for both. There is no notes button before a session is done |
-| 7 | Resources | Meera: **Share a link** with `javascript:alert(1)`, then a real https link, then remove it | "Only http and https links can be shared"; then the link is added (see "Known problems") |
+| 7 | Resources | Meera: **Share a link** with `javascript:alert(1)`, then a real https link, then remove it | "Only http and https links can be shared"; then the link is added, once |
 | 8 | Assignments | Meera: **Assignments**, **Set an assignment**, tick both students. Rohan: **Hand in**, write, **Save draft**, **Edit draft**, attach a file and open it, **Hand in**, **Unsubmit**, **Hand in** | Each change of status shows at once |
 | 9 | Review | Meera: **See each student**, **Ask for changes**. Rohan: **Hand in again**. Meera: **Accept** | **History** lists every step with its time |
 | 10 | Progress | Open **Progress** as each person | Milestones and streaks match what you just did |
@@ -93,7 +93,6 @@ Don't switch anyone's role in **Profile** during the demo.
 
 ## Known problems
 
-- **A link you share shows twice on your own page** until it is reloaded. It is stored once. Reload before you point at it, or have Rohan show it.
 - **The assistant can say "your" to the mentor about the student's work:** "your postmortem" and "your goal", both to Meera. The facts and sources were right.
 - The seeded texts show stray line breaks and indentation.
 

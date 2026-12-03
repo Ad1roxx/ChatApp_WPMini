@@ -12,10 +12,10 @@ commit that records them.
 
 | | |
 | --- | --- |
-| Commits | 377 (`git rev-list --count HEAD`, 2026-12-03, before the commit that records it); 332 at the v1 report, 2026-11-23 |
+| Commits | 379 (`git rev-list --count HEAD`, 2026-12-03, before the commit that records it); 332 at the v1 report, 2026-11-23 |
 | Active | 2025-08-23 → 2026-12-03 |
-| Source | 43,107 lines of tracked JS/JSX/MJS/CJS outside `ai/` and 34,018 lines of Python in `ai/` (`git ls-files … \| xargs wc -l`, 2026-12-03) |
-| Automated tests | server **1,486/1,486**, frontend **313/313**, Python **1,669** passed and **3** skipped by design (live provider calls), 2026-12-03; all in CI |
+| Source | 43,313 lines of tracked JS/JSX/MJS/CJS outside `ai/` and 34,018 lines of Python in `ai/` (`git ls-files … \| xargs wc -l`, 2026-12-03) |
+| Automated tests | server **1,486/1,486**, frontend **321/321**, Python **1,669** passed and **3** skipped by design (live provider calls), 2026-12-03; all in CI |
 | Deployed | No |
 | CI | GitHub Actions: lint and key scan, build, frontend browser tests, server tests, AI service tests |
 
@@ -116,7 +116,7 @@ behind an Express and Socket.IO server written for this project.
 
 | Fact | Source |
 | --- | --- |
-| **1,486** server tests in **53** files, all passing; **313** frontend tests (Playwright in a real browser, every server stubbed, and pure-library tests), all passing; **1,669** Python tests passing and **3** skipped unless a live provider call is opted into. Measured 2026-12-03; every suite runs on every push in GitHub Actions and in the pre-push hook, which counts any other skip as a failure | `cd server && npm test` · `npm run test:frontend` · `cd ai && AI_TESTS_REQUIRE_ATLAS=1 .venv/Scripts/python.exe -m pytest` · `.github/workflows/ci.yml` · `scripts/pre-push.mjs` |
+| **1,486** server tests in **53** files, all passing; **321** frontend tests (Playwright in a real browser, every server stubbed, and pure-library tests), all passing; **1,669** Python tests passing and **3** skipped unless a live provider call is opted into. Measured 2026-12-03; every suite runs on every push in GitHub Actions and in the pre-push hook, which counts any other skip as a failure | `cd server && npm test` · `npm run test:frontend` · `cd ai && AI_TESTS_REQUIRE_ATLAS=1 .venv/Scripts/python.exe -m pytest` · `.github/workflows/ci.yml` · `scripts/pre-push.mjs` |
 | Runner is Node's built-in `node:test` — **no test-runner dependency**; the only devDependency added was `socket.io-client`, needed to drive the socket layer | `server/package.json` |
 | Tests spawn the **real server as a child process**, so they exercise config validation, the Mongo connection and the startup presence reset rather than an imported app object | `server/test/helpers/harness.js`, `start()` |
 | They run against a throwaway `chatapp_test` database dropped on teardown, so they cannot touch development data | `server/test/helpers/harness.js`, `TEST_DB` and `stop()` |
