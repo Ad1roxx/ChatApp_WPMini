@@ -131,7 +131,7 @@ async function open({ user, startPath, world }) {
     }
     if (p === `/api/mentorships/${MID}/coverage-reports`) {
       if (method === 'POST') return json(route, world.view(), 201);
-      return json(route, { reports: world.listed ? [{ id: REPORT, createdAt: new Date().toISOString(), period: '', reviewedAt: world.reviewedAt, exports: [], assignments: ['A', 'B', 'C'] }] : [] });
+      return json(route, { reports: world.listed ? [{ id: REPORT, createdAt: new Date().toISOString(), period: '', reviewedAt: world.reviewedAt, exports: [], assignments: world.listedAssignments ?? 3 }] : [] });
     }
     if (p === `/api/coverage-reports/${REPORT}`) {
       if (world.notFound) return json(route, { error: 'Not found' }, 404);
@@ -368,4 +368,39 @@ test('the confirm screen warns above the criteria when the rubric has a table, a
     }
     await t.close();
   }
+});
+
+test('a dialog opens in the middle of the window, not in its corner', async () => {
+  const t = await open({ user: mentorUser, startPath: '/assignments', world: newWorld() });
+  const { page } = t;
+  await page.getByRole('button', { name: 'Withdraw' }).first().click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.waitFor();
+  await page.waitForTimeout(300); // its opening animation
+  const box = await dialog.boundingBox();
+  const { width, height } = page.viewportSize();
+  assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 12, `across: ${JSON.stringify(box)}`);
+  assert.ok(Math.abs(box.y + box.height / 2 - height / 2) < 12, `down: ${JSON.stringify(box)}`);
+  await t.close();
+});
+
+test('the list of drafts says how many assignments each covers, as the server sends it: a number', async () => {
+  for (const [n, words] of [[1, '1 assignment'], [3, '3 assignments']]) {
+    const t = await open({ user: mentorUser, startPath: `/mentorships/${MID}`, world: newWorld({ listed: true, listedAssignments: n }) });
+    await t.page.getByText(`· ${words} ·`).waitFor({ timeout: 8000 });
+    await t.close();
+  }
+});
+
+test('the details of a verdict get room to be read: the widest column of the criteria table', async () => {
+  const t = await open({ user: mentorUser, startPath: `/mentorships/${MID}`, world: newWorld({ listed: true }) });
+  const { page } = t;
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
+  const reason = page.getByLabel(/^Absent: /).first();
+  await reason.waitFor();
+  const width = (await reason.boundingBox()).width;
+  assert.ok(width >= 280, `${width}px wide`);
+  const [first, second, third] = await page.locator('table th').evaluateAll((l) => l.slice(0, 3).map((x) => x.getBoundingClientRect().width));
+  assert.ok(third > first && third > second, `${[first, second, third]}`);
+  await t.close();
 });

@@ -143,6 +143,12 @@ test('a section whose check could not run says why', async () => {
   assert.deepEqual(r.draft.sections[0].criteria, []);
 });
 
+test('the list says how many assignments each draft covers, as a number (the screen counts on it)', async () => {
+  const { reports } = await api(`/api/mentorships/${m1._id}/coverage-reports`, { as: USERS.mentor }).then((r) => r.json());
+  assert.ok(reports.length >= 2);
+  for (const r of reports) assert.equal(r.assignments, 1);
+});
+
 test('nobody but the mentor can draft, list, read, edit, review or export', async (t) => {
   for (const [who, as] of [['the student', USERS.student], ['another mentor of the student', USERS.admin]]) {
     await t.test(who, async () => {
@@ -323,4 +329,16 @@ test('applyEdits never takes offered evidence from the client', () => {
   sent.sections[0].criteria[0].offered = [{ quote: 'forged', where: 'nowhere' }];
   const out = applyEdits(g, sent);
   assert.deepEqual(out.draft.sections[0].criteria[0].offered, g.sections[0].criteria[0].offered);
+});
+
+test("the report's history names every kind of event in words, never by its stored code", () => {
+  const { EVENT_TYPES } = require('../models/Submission');
+  const history = EVENT_TYPES.map((type) => ({ type, at: new Date('2026-12-03T10:00:00Z') }));
+  const d = buildReport({ student: {}, mentor: {}, mentorship: { topic: 'T' }, period: null,
+    items: [{ assignment: { title: 'A' }, submission: { status: 'submitted', history }, late: false, result: null }] });
+  const words = d.sections[0].history;
+  assert.equal(words.length, EVENT_TYPES.length);
+  for (const [i, line] of words.entries()) {
+    assert.match(line, /^[A-Z][a-z ]+, 3 Dec 2026$/, EVENT_TYPES[i]);
+  }
 });

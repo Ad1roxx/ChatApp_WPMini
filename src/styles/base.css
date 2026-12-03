@@ -16,6 +16,11 @@
   margin: 0;
 }
 
+/* The browser centres an open dialog with `margin: auto`; the reset above took that away. */
+dialog {
+  margin: auto;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }

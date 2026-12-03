@@ -89,7 +89,8 @@ def _attachment_bytes(db, file_id) -> bytes | None:
     included.
     """
     try:
-        with db.open_download_stream(file_id) as stream:
+        # By ObjectId whichever form the caller holds: the OCR queue keeps ids as strings, which GridFS does not find.
+        with db.open_download_stream(_oid(file_id)) as stream:
             if stream.length > MAX_ATTACHMENT_BYTES:
                 log.warning(
                     "attachment %s is %.1f MB, over the %d MB limit - skipped",

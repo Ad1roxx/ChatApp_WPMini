@@ -497,7 +497,7 @@ export default function CoverageReports({ mentorshipId }) {
         ) : (
           <ul className={styles.items}>
             {reports.map((r) => {
-              const n = (r.assignments || []).length;
+              const n = r.assignments; // the list route sends how many, not which
               return (
                 <li key={r.id} className={styles.listRow}>
                   <span>

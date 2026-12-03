@@ -44,7 +44,9 @@ const EVENT_WORDS = {
   'changes-requested': 'Changes asked for',
   accepted: 'Accepted',
   'draft-saved': 'Draft saved',
-  created: 'Set'
+  assigned: 'Assigned',
+  'file-attached': 'File attached',
+  'file-removed': 'File removed'
 };
 
 function submittedLine(submission, assignment, late) {

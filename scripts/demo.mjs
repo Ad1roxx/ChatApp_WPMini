@@ -209,6 +209,8 @@ async function main() {
       AI_SERVICE_SECRET: secret,
       AGENT_TOKEN_SECRET: agentSecret,
       AGENT_PROPOSAL_SECRET: proposal.secret,
+      // S8 is off by default; the demo alone shows it, marked Experimental (the human, 2026-12-03).
+      RUBRIC_COVERAGE_ENABLED: '1',
       COPILOT_AGENT: args.includes('--s2') ? 'off' : 'on'
     }
   });

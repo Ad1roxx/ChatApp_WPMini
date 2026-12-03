@@ -94,3 +94,13 @@ test('the demo refuses before starting anything, and gives the key to Express al
   const api = demo.slice(demo.indexOf("run('api'"), demo.indexOf("await until('Express'"));
   assert.match(api, /AGENT_PROPOSAL_SECRET: proposal\.secret/);
 });
+
+test('the demo turns rubric coverage on for its own Express, and nothing else does (it is off by default)', () => {
+  const demo = readFileSync(path.join(ROOT, 'scripts', 'demo.mjs'), 'utf8');
+  const api = demo.slice(demo.indexOf("run('api'"), demo.indexOf("await until('Express'"));
+  assert.match(api, /\.\.\.process\.env,[\s\S]*^ +RUBRIC_COVERAGE_ENABLED: '1',$/m, 'set after the value the shell has');
+  assert.equal(demo.split('RUBRIC_COVERAGE_ENABLED:').length, 2, 'once, for Express');
+  const example = readFileSync(path.join(ROOT, 'server', '.env.example'), 'utf8');
+  assert.match(example, /^# RUBRIC_COVERAGE_ENABLED=1$/m, 'documented, and commented out');
+  assert.doesNotMatch(example, /^\s*RUBRIC_COVERAGE_ENABLED=/m, 'off in a copied file');
+});
