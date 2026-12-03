@@ -65,7 +65,7 @@ One command, on invented people and invented work:
 npm run demo
 ```
 
-It needs Docker Desktop running, MongoDB on 27017, and the Python environment from [`ai/README.md`](ai/README.md), with
+It needs Docker Desktop running, MongoDB on 27017, [Tesseract](#tesseract-for-scans-and-screenshots) for scans and screenshots, and the Python environment from [`ai/README.md`](ai/README.md), with
 the `AI_ENV_FILE` environment variable naming a file outside the repository that holds `GEMINI_API_KEY`, `GROQ_API_KEY` and
 `AI_SERVICE_SECRET` (see [`ai/.env.example`](ai/.env.example)). It starts the Atlas container, the AI service, Express and two front ends on databases
 of their own, seeds the demo data, and prints two addresses, already signed in: a student on
@@ -105,6 +105,22 @@ An ended mentorship refuses, before anything is searched:
 
 ![The ended-mentorship state](docs/images/copilot-ended.png)
 
+**Rubric coverage (experimental).** The demo turns this on; everywhere else it is off unless the server sets
+`RUBRIC_COVERAGE_ENABLED=1` (see [`server/.env.example`](server/.env.example)). As the mentor, set work with your rubric attached, choose
+**Mark as rubric**, then **Read criteria from the rubric**. Nothing is checked until you confirm the checklist, and a rubric
+with a table needs the most care, because tables are often read as their row headings:
+
+![The criteria as read from a table rubric, with the warning above them](docs/images/rubric-confirm.png)
+
+Once the student has handed in, open the mentorship and choose **Draft a report**. Each criterion gets a suggested verdict with the words it
+rests on and where they are, those in a screenshot included. You edit it, tick that you have reviewed it, and export it as PDF or Word. It is never sent to the student and
+gives no grade:
+
+![A criterion met by code that is only in a screenshot](docs/images/rubric-report.png)
+
+It carries an "Experimental" label for a reason: it did not meet its own accuracy bar, and it can say "Not found in submission" of work that is there.
+Check every result. Give scans and screenshots a minute to be read before you draft. Like the assistant, it runs only on the synthetic databases listed in code.
+
 The earlier assistant often abstains on questions it could answer: see BUILD_NOTES Entry 80 for what it found and why. The tests:
 
 ```bash
@@ -114,7 +130,20 @@ npm run check:keys        # no provider key in anything git would keep
 
 ## Running it
 
-You need **Node.js** and a **MongoDB** instance (local or Atlas).
+You need **Node.js** and a **MongoDB** instance (local or Atlas). That runs the app itself. The assistant, search over files and rubric coverage
+also need the service in [`ai/README.md`](ai/README.md), and reading scans needs Tesseract.
+
+### Tesseract, for scans and screenshots
+
+Scanned pages, photos and screenshots in hand-ins are read by Tesseract, which is a program and not a Python package:
+
+- **Windows:** install the [UB Mannheim build](https://github.com/UB-Mannheim/tesseract/wiki) (5.5.3 is what was measured), then set
+  `AI_TESSERACT_CMD` in `ai/.env` to the full path of `tesseract.exe`. The installer does not put it on PATH.
+- **Ubuntu or Debian:** `sudo apt-get install tesseract-ocr tesseract-ocr-eng`. Leave `AI_TESSERACT_CMD` empty.
+
+Without it everything else works, and scans stay unread and are listed as such. The service says so in its log when it starts. Handwriting is not read.
+
+### Starting it
 
 **1. Backend**
 
@@ -428,11 +457,16 @@ Worth stating plainly rather than discovering later:
 - **Presence is connection-based.** "Online" means "has a live socket", so a
   half-closed connection can leave a stale green dot until the socket times
   out.
-- **No pagination in the UI.** The group history endpoint supports `?limit`
-  and `?before`, but no page uses them; the announcement feed is capped at 50
-  server-side. Fine at project scale, the first thing to revisit beyond it.
-- **No rate limiting.** Nothing stops a signed-in client from flooding
-  messages or announcements.
+- **Only conversations page back.** One-to-one and group chats load earlier
+  messages on request. The announcement feed shows the latest 50 and the other
+  lists load whole.
+- **Rate limits cover some actions only,** and in this process's memory.
+  Messages, reports, uploads and sign-ins are limited per account, and the
+  assistant has its own limits; posting announcements is not limited.
+- **Rubric coverage is experimental and off by default.** It did not meet its
+  accuracy bar: see [PROJECT_BRIEF](docs/PROJECT_BRIEF.md).
+- **The assistant and rubric coverage run on synthetic databases only,** by a
+  list in code. The free model tiers may use what they are sent.
 - **Sessions do not leave the app.** There is no calendar export and no
   reminder before one starts — you find out a session is coming by opening
   Mentorship. Times are stored as UTC and rendered in each viewer's own

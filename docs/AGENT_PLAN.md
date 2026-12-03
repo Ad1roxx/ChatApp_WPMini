@@ -1,8 +1,7 @@
 # AGENT_PLAN — an LLM agent inside MentorConnect
 
-**Planning document. Nothing here is built.** The decisions in §10 were taken
-by the project owner on 2026-10-28 and are recorded here as APPROVED; the
-sprints still have to be built. Written 2026-10-28 against
+**Planning document, kept as written. Status, 2026-12-03: S1 to S8 are built** (S1 to S6 are v1; S7 and S8 came after). Each sprint's section says what was built and how it measured, and PROJECT_BRIEF holds the current figures. The decisions in §10 were taken
+by the project owner on 2026-10-28 and are recorded here as APPROVED. Written 2026-10-28 against
 MentorConnect `9a0b6b9` and RAG-Project `695795a` (local checkout
 `E:\RAG Project`, verified identical to `origin/main`, clean tree, 0 unpushed).
 
@@ -1038,6 +1037,12 @@ the agent with read tools (S4) and with write proposals behind approval (S5), an
 
 ### S7 — OCR for scanned documents
 
+**Status, 2026-12-03: built, and it meets its bar** (BUILD_NOTES Entries 172 to 174, 178 and 181; `ai/eval/s7-ocr-v4-report.txt`). `pytesseract` was chosen.
+It reads pages with no text layer, PNG and JPEG attachments, and pictures inside Word files and PDFs, on a thread of its own with page and time limits; confidence
+is kept per page and low confidence is marked. Handwriting is not read.
+**Until Entry 181 the running app read nothing this way:** the queue asked for each file by the wrong form of its id. The measurement read files directly, so its figures stand, but no
+hand-in in the app was read by OCR before that fix. A test now covers the whole path. What follows is the plan as written.
+
 Trigger: a page with **no text layer**. Run OCR only on those pages, never on
 born-digital pages — it is slower and worse.
 
@@ -1072,6 +1077,11 @@ the OCR numbers will flatter themselves against a benchmark that was never
 hard.
 
 ### S8 — Rubric coverage and progress reports
+
+**Status, 2026-12-03: built, experimental, off by default** (`RUBRIC_COVERAGE_ENABLED`; only the demo turns it on). All of (a) to (f) and the three modes exist, with PDF and Word export.
+**It did not meet its own bar** (Entry 141). Summary mode passed under a bar the human lowered after the results (Entries 167, 168). The fix for false "Not found" (Entry 174)
+and the evidence prompt coverage-v2 (Entries 179, 180) did not pass their rules and serve by the human's decision; table extraction v3 did not pass and was reverted, so a table rubric
+is often read as its row names (Entry 175), and the confirm screen says so (Entry 179). What follows is the plan as written.
 
 Mentor-only, own mentorships only. MentorConnect has no rubric feature; mentors
 already write rubrics as documents.

@@ -75,6 +75,8 @@ Then, from `ai/`:
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt   # Windows
 cp .env.example .env
+# Scans and screenshots need the Tesseract program: see "Tesseract" in ../README.md,
+# then AI_TESSERACT_CMD in .env (empty means: look on PATH).
 # Secrets go outside the repository: see the top of .env.example for AI_ENV_FILE.
 
 # The served index, from the app's own database (read-only):

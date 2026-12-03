@@ -9145,8 +9145,42 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 181 — The full demo run: OCR had never run in the app, five fixes, the docs brought up to date, no title repeated
+
+**The human's decisions** (2026-12-03): do the demo run, then the README and setup, then AGENT_PLAN and the brief's numbers, in that order. S8 is on in the demo only, with its Experimental label; the default stays off. The synthetic-database allowlist does not change. Real files: only the human's own de-identified copies, in `chatapp_demo` only, kept outside the repo; everything else synthetic. Fix only what breaks, each with a test. Then, if quick, stop the agent repeating the title. The judge-identity change waits.
+
+**The run.** `npm run demo`, driven in a real browser (Edge) on synthetic files: the mentor sets work with R8's table rubric attached and marks it; the student hands in a Word file with a terminal screenshot, a code screenshot and a graph; the mentor reads the criteria (the table warning shows, and three row names come back), rewrites them into six, confirms, drafts a report, saves, ticks it as reviewed and exports PDF and Word. The human's own files have not been run yet: they had not arrived when this was written.
+
+**What broke, and is fixed:**
+- **OCR had never read anything in the running app.** `ocr_queue.py` keeps file ids as strings; `_attachment_bytes` passed that to GridFS, which holds ObjectIds and found nothing, and the queue gave up after one log line ("its bytes are gone"). Every scan, photo and screenshot handed in since S7 stayed unread in the app. S7's figures stand, because the measurement reads files directly, but nothing tested the path around it: the queue's tests replaced the read. `_attachment_bytes` now takes the id in either form. `test_ocr_live_chain.py` goes from a file in GridFS through the queue, the worker and the index, with no read replaced, for a Word file, a scanned PDF and a PNG. Before the fix the criterion whose evidence is only in the code screenshot was Partially met on the prose around it. After it: Met, quoting the code and naming image 2. A scan already indexed unread is read at the next start-up catch-up, which syncs every record.
+- **Every dialog opened in the top-left corner.** `* { margin: 0 }` in base.css took the `margin: auto` that centres a native dialog.
+- **The drafts list said "assignments" with no number.** The route sends a count and the screen took the length of a list. The browser test's stub sent a list; it now sends what the server sends, and a server test holds the route to it.
+- **The report's history showed stored codes** ("file-attached") on screen and in the export. Every event type now has words, and a test goes through all of them.
+- **The report's Details column was about 100 px wide** (107 px on the demo), so a verdict's reason could not be read. It is now the widest column.
+
+**Seen and not changed (they are the human's call):**
+- **A criterion about time ("Submitted in time") came back Not found in all four runs**, though the app knows the date and shows it above the table. S8 reads the hand-in only.
+- **A criterion about diagrams became Not found once OCR worked.** Entry 174's rule says a picture with no words changes no verdict, so the graph is listed under "What could not be assessed" while the diagrams criterion says Not found. Before the fix, with the pictures unread, it was Can't assess.
+- **The same hand-in gave different verdicts on one criterion:** "well organized, with an abstract" was Partially met in two runs and Not found in two, with an abstract there.
+- **The exported file does not say Experimental**; the screens do. It says "Draft, reviewed by the mentor".
+- The demo's seeded texts carry line breaks and indentation from the script's triple quotes, and it shows.
+
+**The demo turns S8 on** by giving its own Express `RUBRIC_COVERAGE_ENABLED=1`. The setting is in `server/.env.example`, commented out, and in the README; a test holds all three.
+
+**Docs.** README: Tesseract, S8 with two screenshots, and the Known limitations (it said there was no rate limiting and no paging). AGENT_PLAN: it said nothing was built; it now has its status, and S7 and S8 have theirs. PROJECT_BRIEF: figures measured today.
+
+**No title repeated in an optional field.** Done in code, not in the prompt, so nothing needs measuring again: `agentWrites.js` leaves optional text empty when it only repeats the title (case, spacing and end punctuation aside), in `build`, before anything is shown or signed. The dialog still shows exactly what runs. By the saved runs that is 5 of 14 write proposals in each serving run. The model still writes them; the person no longer sees them. Text that says anything more is kept.
+
+**Review.** Codex's two step reviews found nothing. Its attack review found no way to read, change or skip anything; its test-gap list (end punctuation, odd Unicode, a brief's file) changed nothing: the first is tested (the test's title ends in a full stop and its repeat does not), the second only leaves the repeat in view, and the third is the same read. Mutation: demo fixes 8, 7 caught, and the eighth (`table-layout: fixed` alone) changes nothing that shows, since the column widths hold without it; the title rule 8 of 8.
+
+---
+
 ### Open items / "later" list
 
+- **For the human (Entry 181): S8 and "Submitted in time".** A criterion about when work was handed in is judged from the hand-in alone, so it comes back Not found. The date is already in the report.
+- **For the human (Entry 181): S8 and diagrams.** A graph with no words changes no verdict (Entry 174), so a criterion asking for diagrams can be Not found although the hand-in has one, listed as an image with no readable text.
+- **For the human (Entry 181): the exported report does not say Experimental.** The screens do.
+- **Demo data (Entry 181):** seeded texts show the script's line breaks and indentation.
 - **Mutation worktrees hold junctions to the real `node_modules` (2026-12-03).** The worktree used for mutation runs (`s8/wt`, in a session's temporary scratchpad outside the repo; `git worktree list` shows it) has `node_modules` and `server/node_modules` as Windows junctions to this repo's real folders. **Never delete that worktree recursively** (`rm -rf`, `Remove-Item -Recurse`, `git worktree remove --force`): the delete can go through a junction and empty the real folder. First remove each junction by itself (`cmd /c rmdir <worktree>\node_modules` and `cmd /c rmdir <worktree>\server\node_modules`, without `/s`), check the real folders are still there, then remove the worktree. If one is emptied, `npm ci` in the repo root and in `server/` restores it.
 - **R4 k5 (Entry 180):** the evidence prompt's new sentence made it quote an irrelevant line once (v2 run 1: a line about options "I did not choose"), which turned a right Not found into Can't assess.
 - **R8 k9 and k11 (Entry 180):** labelled Met and Not found in both v2 runs, offered no evidence; nf run 1 did the same.
@@ -9163,7 +9197,7 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 - **Summary mode** (Entry 168): label 1, the student's main lesson from the mentor's review, is the point most often dropped; quotes run past the 15 words asked (the code checks only that each is found); the reply-size estimate runs high (one reply estimated at 419 tokens against 393 asked, not cut off).
 - ~~**For the human (Entry 164): S6 has stopped.**~~ qwen/qwen3.8-27b is the judge, with condition 6 lowered after the result (Entry 167). Step 5 measured (Entry 169): neither v5 prompt adopted. Step 7, the v1 report, done (Entry 170). S6 is complete.
 - **The judge knows who is asking** (Entry 171, by the human): give it the asker's identity, since most of the agent's "unsupported" claims are identity claims (Entry 169).
-- **No title repeated in an optional field** (Entry 171, by the human): the agent fills one with the title in 5 of 14 write proposals of each serving run (S6 Step 6).
+- ~~**No title repeated in an optional field** (Entry 171, by the human)~~ — done in code in Entry 181.
 - **judge-v3** (Entry 167): qwen with a 3-call majority vote per item, to make its verdicts more consistent (3 of 52 claims differed between runs).
 - ~~**S8's off-by-default setting**~~ Built (Entry 168): `RUBRIC_COVERAGE_ENABLED`.
 - **The push lock and a reused pid** (Entry 167): a reused pid can hold a false lock for up to 90 minutes; it only refuses, and the message names the file to remove.
