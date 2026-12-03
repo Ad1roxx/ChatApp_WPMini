@@ -66,6 +66,15 @@ function text(value, max, { required = false, multiline = false } = {}) {
   return { value: clean };
 }
 
+/** Two values that say the same: case, spacing and end punctuation aside (as eval/s6_proposals.py counts it). */
+const plain = (s) => s.replace(/\s+/g, ' ').replace(/^[\s.!?;:,'"]+|[\s.!?;:,'"]+$/g, '').toLowerCase();
+
+/**
+ * Optional text as it goes into the proposal: empty when it only repeats the title, which the model often
+ * writes when nobody asked for any (Entry 181). Done in `build`, before anything is shown or signed.
+ */
+const unlessTitle = (value, title) => (plain(value) === plain(title) ? '' : value);
+
 /** A moment from what the model wrote, as the ISO string the route will be sent. `describe` checks it's in the future. */
 function isoTime(value) {
   const at = parseLocal(value);
@@ -120,7 +129,7 @@ const WRITE_TOOLS = {
       if (due.refuse) return due;
       return {
         // This mentorship only (the human, 2026-11-10), set here and never by the model.
-        args: { title: title.value, instructions: instructions.value, dueAt: due.value, mentorshipIds: [String(mentorship._id)] }
+        args: { title: title.value, instructions: unlessTitle(instructions.value, title.value), dueAt: due.value, mentorshipIds: [String(mentorship._id)] }
       };
     },
     describe({ args, mentorship, parties }) {
@@ -187,7 +196,7 @@ const WRITE_TOOLS = {
         if (one.refuse) return one;
         milestones.push(one.value);
       }
-      return { args: { mentorshipId: String(mentorship._id), title: title.value, description: description.value, milestones } };
+      return { args: { mentorshipId: String(mentorship._id), title: title.value, description: unlessTitle(description.value, title.value), milestones } };
     },
     describe({ args, mentorship, parties }) {
       const elsewhere = inThisMentorship(args.mentorshipId, mentorship);
@@ -246,7 +255,7 @@ const WRITE_TOOLS = {
       const d = input.duration_minutes;
       if (!Number.isInteger(d) || d < 5 || d > 480) return refuse('bad_args');
       return {
-        args: { mentorshipId: String(mentorship._id), title: title.value, agenda: agenda.value, scheduledFor: when.value, durationMinutes: d }
+        args: { mentorshipId: String(mentorship._id), title: title.value, agenda: unlessTitle(agenda.value, title.value), scheduledFor: when.value, durationMinutes: d }
       };
     },
     describe({ args, mentorship, role, parties }) {
@@ -303,7 +312,7 @@ const WRITE_TOOLS = {
       const link = parseSharedUrl(input.url);
       if (link.error) return refuse('bad_url');
       // As the route will store it, so the link shown is the link kept.
-      return { args: { mentorshipId: String(mentorship._id), title: title.value, url: link.url, note: note.value } };
+      return { args: { mentorshipId: String(mentorship._id), title: title.value, url: link.url, note: unlessTitle(note.value, title.value) } };
     },
     describe({ args, mentorship, parties, role }) {
       const elsewhere = inThisMentorship(args.mentorshipId, mentorship);

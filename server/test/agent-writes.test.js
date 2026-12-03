@@ -491,3 +491,25 @@ test('the time parser reads the shown zone, and refuses what is not a real time'
     assert.equal(parseLocal(bad), null, String(bad));
   }
 });
+
+test('optional text that only repeats the title is left empty, in what is shown and in what is sent', async () => {
+  const T = 'Read chapter three.';
+  const cases = [
+    ['create_assignment', { title: T, due_at: FUTURE }, 'instructions', 'Instructions'],
+    ['set_goal', { title: T }, 'description', 'Description'],
+    ['propose_session', { title: T, scheduled_for: LATER, duration_minutes: 30 }, 'agenda', 'Agenda'],
+    ['add_resource', { title: T, url: 'https://example.com/a' }, 'note', 'Note']
+  ];
+  for (const [tool, input, key, label] of cases) {
+    for (const same of [T, ' read  CHAPTER three ']) {
+      const p = decode((await propose(USERS.mentor, tool, { ...input, [key]: same })).proposal);
+      assert.equal(p.args[key], '', `${tool} sends none for ${JSON.stringify(same)}`);
+      assert.equal(field(p, label), '', `${tool} shows none`);
+      assert.equal(p.args.title, T, 'the title itself is untouched');
+    }
+    for (const more of ['Read chapter three, then four.', 'chapter three']) {
+      const p = decode((await propose(USERS.mentor, tool, { ...input, [key]: more })).proposal);
+      assert.equal(p.args[key], more, `${tool} keeps text that says anything else`);
+    }
+  }
+});
