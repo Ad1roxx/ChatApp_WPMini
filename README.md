@@ -71,6 +71,8 @@ the `AI_ENV_FILE` environment variable naming a file outside the repository that
 of their own, seeds the demo data, and prints two addresses, already signed in: a student on
 <http://localhost:5173> and their mentor on <http://localhost:3000>. Ctrl+C stops what it started.
 
+For a demo of every feature in order, with questions that work, resetting and troubleshooting, see the [runbook](docs/RUNBOOK.md).
+
 **When to demo.** Between 11:00 and 19:00 IST, demo on Gemini, the default. Over three days of probing, Gemini's hourly medians
 in that window were 1.1–2.3 s, and its slowest call took 3.4 s. From 19:00 it slowed: hourly medians of 10–11 s, with calls of up
 to 21.6 s (`ai/eval/gemini-latency.txt`). In the evening you can switch to Groq by hand: set `AI_LLM_PROVIDER=groq` in `ai/.env` (with

@@ -9208,8 +9208,28 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 183 — The demo runbook, written from a run of every feature
+
+**What:** `docs/RUNBOOK.md`, asked for by the human: start, workflow, questions, limits, stop, reset and troubleshooting, linked from the README. Docs only: no code changed. Every step was run in Edge against `npm run demo -- --reseed` on 2026-12-03, about 21:20 to 21:50 IST, with the synthetic rubric and hand-in. `chatapp_demo` was backed up outside the repo first.
+
+**What the run corrected in the checklist I had given first:** session notes exist only after "Mark as done", so the runbook proposes a session two minutes ahead. Creating a group opens it.
+
+**Found, not fixed** (open items below, since only a runbook was asked for):
+- **A shared link shows twice to the person who shared it**, in both tries, until a reload. One record is stored. `resource-added` reaches the sharer before the reply to their own POST, and `share()` in `Resources.jsx` adds the reply's record without checking for it. `Sessions.jsx` and `MentorshipDetailPage.jsx` add theirs the same way; neither was seen doubling.
+- **"Which algorithm did I choose for my rate limiter, and why?"** was stopped twice by the step limit (three model calls, the first two each running a search) and timed out once, in three tries. It is one of the demo check's own questions. Not investigated.
+- **The agent spoke to the mentor as if the student's work were theirs:** "your postmortem", "your goal". Two of the mentor's answers. S4's measured runs had none of this, so it is a lead for a measured check and not a figure.
+- Gemini in the evening was as slow as the README says: successful calls of up to 17.4 s, two turns stopped by the 30 s limit, two failed on a timeout.
+
+**A mistake of mine in the run:** the first two OCR tries asked about a picture my script had never uploaded, because it looked for the button before the page had loaded. The assistant's "couldn't find" was right. Uploaded properly, the picture's words were found and cited as text read from an image.
+
+**Review.** Codex's step review had one finding, corrupted characters in the runbook. Not real: the file is valid UTF-8 and its only non-ASCII character is the ellipsis, which Windows PowerShell shows wrongly. No mutation checks, as no code changed.
+
+---
+
 ### Open items / "later" list
 
+- **A shared link shows twice to its sharer until a reload (Entry 183):** `Resources.jsx`; the same unchecked add is in `Sessions.jsx` and `MentorshipDetailPage.jsx`.
+- **Agent (Entry 183):** "Which algorithm did I choose for my rate limiter, and why?" runs out of steps; and "your" said to the mentor about the student's work, twice.
 - ~~**For the human (Entry 181): "Submitted in time", diagrams, and Experimental in the export**~~ — done in Entry 182.
 - **A criterion about a video or a voice (Entry 182)** can be Not found when the hand-in is a transcript (DevOps IA1's "Individual performance").
 - **Visual criteria (Entry 182):** a hand-in whose pictures all have words in them, or have not been read yet, is judged as before.
