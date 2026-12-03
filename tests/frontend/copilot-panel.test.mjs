@@ -185,6 +185,9 @@ async function open({ status = 'active', ask = answered('Yes.'), mode = null, ag
   await page.goto(`http://localhost:${PORT}/mentorships/${MID}`);
   await page.getByRole('heading', { name: 'Ask about this mentorship' }).waitFor();
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Ask about this mentorship' }) });
+  // The panel asks as before until the server's mode reply arrives, so a question sent
+  // sooner goes to the wrong route, and the agent's answer never comes (Entry 185).
+  if (mode === 'agent') await panel.getByText('and your own work and sessions.', { exact: false }).waitFor();
   const close = () => context.close();
   return { page, panel, seen, close };
 }

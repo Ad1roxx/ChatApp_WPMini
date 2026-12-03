@@ -9238,6 +9238,20 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 185 — CI failed on a docs-only commit: a race in the panel tests' setup
+
+**What happened:** GitHub's frontend job failed on `14de0e1`, which changed only docs, with 311 passing, 1 skipped and 1 failing: "an expired proposal cannot be approved" timed out waiting for the proposal. The human sent the log. The same suite had passed here before that push.
+
+**Cause:** the panel asks by S2's route until `GET /api/copilot/mode` answers `agent`. The tests' `open()` waited only for the panel's heading, so on a slow machine a question could go out first, to the wrong route, and no proposal came. Every agent test in the file had the same gap. With the mode reply delayed 1.5 s in a worktree copy, the test failed with the same error as CI. CI's own timing can't be seen, so that this is what happened there is the likely explanation, not a proven one.
+
+**Fix:** with `mode: 'agent'`, `open()` in `tests/frontend/copilot-panel.test.mjs` also waits for the panel to say it sees your own work. Test setup only: no assertion changed, no test removed, no app code touched. With the delay still in place, all 63 tests in the file pass, and without it too.
+
+**Seen, not changed:** in the app, a question asked in the moment before the mode reply gets S2's answer. The code does that on purpose.
+
+**Review.** Codex's step review found nothing. The check that matters was the delayed run, failing before the change and passing after it.
+
+---
+
 ### Open items / "later" list
 
 - ~~**A shared link shows twice to its sharer until a reload (Entry 183)**~~ — done in Entry 184, for sessions and goals too.

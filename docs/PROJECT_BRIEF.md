@@ -12,9 +12,9 @@ commit that records them.
 
 | | |
 | --- | --- |
-| Commits | 379 (`git rev-list --count HEAD`, 2026-12-03, before the commit that records it); 332 at the v1 report, 2026-11-23 |
+| Commits | 380 (`git rev-list --count HEAD`, 2026-12-03, before the commit that records it); 332 at the v1 report, 2026-11-23 |
 | Active | 2025-08-23 → 2026-12-03 |
-| Source | 43,313 lines of tracked JS/JSX/MJS/CJS outside `ai/` and 34,018 lines of Python in `ai/` (`git ls-files … \| xargs wc -l`, 2026-12-03) |
+| Source | 43,316 lines of tracked JS/JSX/MJS/CJS outside `ai/` and 34,018 lines of Python in `ai/` (`git ls-files … \| xargs wc -l`, 2026-12-03) |
 | Automated tests | server **1,486/1,486**, frontend **321/321**, Python **1,669** passed and **3** skipped by design (live provider calls), 2026-12-03; all in CI |
 | Deployed | No |
 | CI | GitHub Actions: lint and key scan, build, frontend browser tests, server tests, AI service tests |
