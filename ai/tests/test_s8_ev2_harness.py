@@ -53,6 +53,7 @@ def test_every_condition_holds_exactly_at_its_mark():
     ({"partially_met": (5, "met")}, ["7"]),  # a fourth Met, no target among them
     ({"met": (0, "not_found")}, ["3"]),
     ({"not_found": (0, "met")}, ["4"]),
+    ({"not_found": (11, "met")}, ["4"]),  # one Met with 11 still kept: the Met alone fails it
     ({"not_found": (0, "partially_met")}, ["4"]),  # the reverse error without a Met: only 10 kept
 ])
 def test_each_verdict_condition_fails_one_past_its_mark(change, conditions):
