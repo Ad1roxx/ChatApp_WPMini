@@ -9131,13 +9131,29 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 180 — S8 evidence pass v2 adopted by the human, though it did not meet its rule
+
+**The human's decision, made after seeing the results** (2026-12-03): the new evidence prompt, coverage-v2, serves. **It did not meet its rule** (`ai/eval/s8-evidence-v2-rule.txt`): conditions 3 and 4 were not met in the deciding run (Entry 179), and that result stands. No mark was moved and nothing was re-run.
+
+**Why, in the human's words.** Compared with the old prompt's two latest runs (s8-nf-run1, s8-nf-run2), it is no worse on any condition, and better on the targets that came back Not found (0, 0 against 1, 1) and on exact matches (46, 47 against 41, 39). Conditions 3 and 4 fail for both prompts, so they are limits of R8 and the evidence step, not of this change.
+
+**Checked against the saved runs.** The figures are as stated. Two details beside them: condition 4 was met in v2's second run (12 of 12 kept), and one of the three Not found verdicts v2 lost in its first run is the new sentence's doing (R4 k5), which is an open item. Without it, 10 would have been kept, still under the mark. The two prompts ran on different days, two runs each, so this is a comparison of saved runs and not a controlled one. The human chose to skip a same-day comparison for now; it stays an option (open items).
+
+**What was done.** `coverage.py` and its test are back as they were when measured (commit 4816289; only a comment differs). The report carries the decision under its result line, written by `s8_eval.py` so a regenerated report keeps it, and the rule has a CHANGED block. The false Not found fix (Entry 174) has now fired once, on R4 k5; "never fired" in earlier notes was true of its own two runs.
+
+**Docs brought up to date in the same pass.** PROJECT_BRIEF still said that an image attachment with no usable text is not indexed (it has been, as a marker, since Entry 178). Open items that were already done are struck. `ai/.env.example` had a tab inside the Tesseract path.
+
+---
+
 ### Open items / "later" list
 
 - **Mutation worktrees hold junctions to the real `node_modules` (2026-12-03).** The worktree used for mutation runs (`s8/wt`, in a session's temporary scratchpad outside the repo; `git worktree list` shows it) has `node_modules` and `server/node_modules` as Windows junctions to this repo's real folders. **Never delete that worktree recursively** (`rm -rf`, `Remove-Item -Recurse`, `git worktree remove --force`): the delete can go through a junction and empty the real folder. First remove each junction by itself (`cmd /c rmdir <worktree>\node_modules` and `cmd /c rmdir <worktree>\server\node_modules`, without `/s`), check the real folders are still there, then remove the worktree. If one is emptied, `npm ci` in the repo root and in `server/` restores it.
-- **S8 evidence pass (Entry 179):** v2 found text for R3 k5 and R5 k5 but did not pass its rule; R8 k9 and k11 are Not found with nothing offered in every recent run; v2 also quoted an irrelevant line once (R4 k5).
+- **R4 k5 (Entry 180):** the evidence prompt's new sentence made it quote an irrelevant line once (v2 run 1: a line about options "I did not choose"), which turned a right Not found into Can't assess.
+- **R8 k9 and k11 (Entry 180):** labelled Met and Not found in both v2 runs, offered no evidence; nf run 1 did the same.
+- **Same-day comparison of the two evidence prompts (Entry 180): an option, skipped for now by the human.** Three fresh runs of each under a rule committed first, about 480 Gemini requests, so two days with both prompts on each.
 - **Table warning (Entry 179):** a table in a scanned page or a picture is not seen, and a checklist read before 2026-12-03 shows no warning until the rubric is read again.
 - **S8 extraction (Entry 175):** a table rubric (R8) is extracted as its row names; v2 and v3 each fixed part and broke part (v2 the list lines, v3 the table cells). A PDF bullet drawn as a middle dot (U+00B7) is not treated as a bullet glyph.
-- **S8 (Entry 174):** the evidence each verdict was offered is kept in the AI service's reply but not passed to the mentor; an image attachment with no usable text is not indexed, so S8 lists it as having no readable text but cannot hold back Not found for it; false Not found comes from the evidence pass finding nothing, not from the verdict.
+- ~~**S8 (Entry 174):** offered evidence not shown to the mentor; an image attachment with no usable text not indexed~~ — done in Entries 177 and 178.
 - **S7 images (Entry 173):** a planted line sharing a paragraph with other text is set aside together with that text (safe, but the neighbour's words go to the mentor's set-aside list, not to evidence); a PDF image placed twice records only its first place; pictures in Word headers, footers and floating text boxes are not read.
 - ~~**Groups: no screen yet for adding or removing members (Entry 159)**~~ — built in Entry 162.
 - ~~**For the human (Entry 162): an open group page does not hear of a membership change made by someone else**~~ — done in Entry 163, the human's decision.
@@ -9151,12 +9167,12 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 - **judge-v3** (Entry 167): qwen with a 3-call majority vote per item, to make its verdicts more consistent (3 of 52 claims differed between runs).
 - ~~**S8's off-by-default setting**~~ Built (Entry 168): `RUBRIC_COVERAGE_ENABLED`.
 - **The push lock and a reused pid** (Entry 167): a reused pid can hold a false lock for up to 90 minutes; it only refuses, and the message names the file to remove.
-- **Summary mode has never produced points (Entry 157):** the human's order of 13 November: label S1 and S2, commit a summary-content condition with N stated, then reuse S4's section-by-section approach with a split on cut-off.
+- ~~**Summary mode has never produced points (Entry 157)**~~ — it does; it passes on run 3 under the lowered bar (Entry 168).
 - ~~**`s8_eval.py --local` reads its own result files as cases (Entry 157)**~~ — fixed in Entry 161.
 - **Marks are almost never kept at extraction; weight is untested; the coverage report and export are in no saved run (Entry 157).**
 - **The user list and the group list are unpaginated (audit H8, Entry 154): deferred by the human, Entry 156.** A server cap needs paging or search in the two pages first, or it hides people past it.
 - ~~**The chat pages do not show the socket's `error` event (Entry 152)**~~ — done in Entry 156.
-- **The CI job for the AI service has not run on GitHub yet (Entry 154):** check it at the next push.
+- ~~**The CI job for the AI service has not run on GitHub yet (Entry 154)**~~ — checked 2026-12-03: the CI workflow is green on the last five completed pushes to `main`.
 - **Three major upgrades in the root package (Entry 153): not for now, the human, Entry 156.** `firebase`, `vite` and `react-router-dom`; 15 advisories remain, classified in Entry 156. Only `react-router`'s flagged code ships.
 - ~~**Should other users see a user's email? (Entry 151)**~~ — decided and built in Entry 156.
 - ~~**Verdict calls cut off at the output cap (Entry 144)**~~ — fixed in Entry 145.

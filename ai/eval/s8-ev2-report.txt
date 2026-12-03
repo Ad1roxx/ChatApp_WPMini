@@ -81,3 +81,9 @@ S8 evaluation: rubric coverage against s8-threshold.txt. Computed from the saved
   R8 k11 (label met): not_found; offered: none
 
 DECISION (s8-evidence-v2-rule.txt): coverage-v2 does NOT pass
+
+ADOPTED ANYWAY, BY THE HUMAN, AFTER SEEING THESE RESULTS (2026-12-03, BUILD_NOTES Entry 180). coverage-v2 serves although it
+did not meet its rule: conditions 3 and 4 were not met in run 1, and the decision line above stands. The human's reasons: against
+the old prompt's two latest runs (s8-nf-run1, s8-nf-run2) it is no worse on any condition, and better on the targets that came
+back Not found (0, 0 against 1, 1) and on exact matches (46, 47 against 41, 39); conditions 3 and 4 fail for the old prompt too,
+so they are limits of R8 and the evidence step, not of this change. The two prompts were not run on the same day.

@@ -50,5 +50,10 @@ and R7 k2 without the new sentence being the cause either. "Offered no evidence"
 the scored runs never kept what was offered.
 No fresh run of the old prompt is made beside these: the human approved two runs of v2.
 
+CHANGED BY THE HUMAN, 2026-12-03, AFTER THE RESULTS (BUILD_NOTES Entry 180)
+coverage-v2 did not pass: conditions 3 and 4 were not met in run 1. The human adopted it all the same, after seeing the figures,
+because against the old prompt's two latest runs it is no worse on any condition and better on the targets and on exact matches,
+and because conditions 3 and 4 fail for the old prompt too. No mark above was changed. What the rule said would happen:
+
 If it passes, coverage-v2 replaces v1. If it fails, its figures are reported as they are, nothing is re-run to pass it, v1
 stays, and what to change is the human's call.

@@ -581,6 +581,13 @@ def nf_conditions(s: dict, *, without: str | None = None) -> dict:
 
 # The evidence pass v2: s8-evidence-v2-rule.txt (--tag ev2), from saved files alone
 EV2_TARGETS = (("R3", "k5"), ("R5", "k5"), ("R7", "k2"))
+EV2_ADOPTED = (
+    "ADOPTED ANYWAY, BY THE HUMAN, AFTER SEEING THESE RESULTS (2026-12-03, BUILD_NOTES Entry 180). coverage-v2 serves although it",
+    "did not meet its rule: conditions 3 and 4 were not met in run 1, and the decision line above stands. The human's reasons: against",
+    "the old prompt's two latest runs (s8-nf-run1, s8-nf-run2) it is no worse on any condition, and better on the targets that came",
+    "back Not found (0, 0 against 1, 1) and on exact matches (46, 47 against 41, 39); conditions 3 and 4 fail for the old prompt too,",
+    "so they are limits of R8 and the evidence step, not of this change. The two prompts were not run on the same day.",
+)
 
 
 def ev2_conditions(s: dict, *, without: str | None = None) -> dict:
@@ -874,6 +881,8 @@ def report() -> None:
         rule, what = ("s8-notfound-rule.txt", "the fix") if TAG == "-nf" else ("s8-evidence-v2-rule.txt", "coverage-v2")
         lines.append(f"DECISION ({rule}): " + ("not yet (run 1 not saved in full)" if decided is None else
                      f"{what} passes" if decided else f"{what} does NOT pass"))
+        if TAG == "-ev2":
+            lines += ["", *EV2_ADOPTED]
         out = "\n".join(lines) + "\n"
         REPORT.write_text(out, encoding="utf-8")
         print(out)
