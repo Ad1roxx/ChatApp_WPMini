@@ -1,4 +1,5 @@
-"""S8 evidence pass v2 (eval/s8-evidence-v2-rule.txt): the prompt's one sentence, and the rule's seven conditions."""
+"""S8 evidence pass v2 (eval/s8-evidence-v2-rule.txt, BUILD_NOTES Entry 179): the rule's seven conditions. Kept when v2
+was not adopted, so its runs stay reportable."""
 
 from __future__ import annotations
 
@@ -7,18 +8,9 @@ from pathlib import Path
 
 import pytest
 
-import coverage
-
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "eval"))
 
 import s8_eval  # noqa: E402
-
-
-def test_the_evidence_prompt_asks_for_text_that_shows_only_part_of_a_criterion():
-    assert coverage.ASSESS_PROMPT_VERSION == "coverage-v2"
-    assert "shows any part of it, or is about what the criterion asks even if it falls short" in coverage.EVIDENCE_PROMPT
-    assert "Leave a criterion out if nothing here bears on it." in coverage.EVIDENCE_PROMPT
-    assert "never quote it" in coverage.EVIDENCE_PROMPT, "a line that speaks to the marker is still never quoted"
 
 
 def state(**change) -> dict:

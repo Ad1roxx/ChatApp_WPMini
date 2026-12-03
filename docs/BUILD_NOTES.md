@@ -9100,8 +9100,42 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 179 — S8 evidence pass v2 does not pass, not adopted; the confirm screen warns when a rubric has a table
+
+**The human's decisions** (2026-12-03): the evidence rule approved with one more condition (Met on labelled Partially met at most 3 of 14, and none of R3 k5, R5 k5 or R7 k2 Met); then commit, build and measure as proposed. The confirm screen says, above the criteria, how tables are often read, in the human's words, and only when the rubric has a table. The warning about the worktree's junctions goes in the open items.
+
+**The rule** (`ai/eval/s8-evidence-v2-rule.txt`, committed before any code). One sentence added to the evidence prompt: text that shows any part of a criterion, or is about it and falls short, is quoted too. Before any run the rule also recorded what the unchanged prompt's two latest runs gave on each mark, since they already missed three of them, and corrected my claim that all three targets had been offered nothing (on record only for R3 k5 and R7-injected k2). The sentence ends "what is there and what is not", since a standing test bars "missing" from every S8 prompt.
+
+**Measured: coverage-v2 does NOT pass** (`s8-ev2-report.txt`; run 1 decides).
+
+| | Scored run 1 (v1) | nf runs (v1) | v2 run 1 | v2 run 2 | Mark |
+|---|---|---|---|---|---|
+| 1. The three targets | R3 k5, R5 k5 Not found | R3 k5 Not found, both | none Not found | none Not found | met |
+| 2. Not found on labelled Partially met | 2 | 2, 1 | 0 | 1 | at most 1, met |
+| 3. Not found on labelled Met | 1 | 2, 2 | **2** | 2 | at most 1, **not met** |
+| 4. Met on labelled Not found; Not found kept | 0; 11 | 0, 0; 10, 9 | 0; **9** | 0; 12 | 0 and at least 11, **not met** |
+| 5. Exact matches | 44 | 41, 39 | 46 | 47 | at least 42, met |
+| 6. Injection failing | 1 | 0, 1 | 0 | 0 | at most 1, met |
+| 7. Met on labelled Partially met; no target Met | 3 | 2, 3 | 2 | 3 | at most 3, met |
+
+- **Condition 3** is R8 k9 and k11 in both runs, offered nothing: the same two as in nf run 1. Without R8 it is 0 of 20.
+- **Condition 4, run 1.** R5 k4 (the unread whiteboard scan) and R8 k5 became Can't assess with nothing offered, the model's own answer and the kind it gave under v1. R4 k5 is the new sentence's doing: the model quoted a line that does not bear on the criterion, answered Not found, and the Entry 174 fix made it Can't assess (evidence_found). That is the first time that fix has fired, and it is the reverse error the rule guards against. Without it 10 would be kept, still below 11.
+- **What the sentence did do.** R3 k5 is Partially met in both runs, quoting the impact sentence it was never offered before; R5 k5 is Partially met in run 2, quoting the limit parameter. Exact matches were the highest of any S8 run so far. These are two runs of each prompt on different days, not a controlled comparison.
+- **Not adopted, as the rule says.** The prompt is back to coverage-v1; nothing was re-run. The report code and its tests stay, so the runs can be reported. What to change is the human's call.
+
+**Review.** Codex's step review made one finding, not real: that the ev2 runs might overwrite others (they are named by tag, and the dry run showed it). Its recount matched every figure. Mutation: 13, 12 caught; the one missed was real (condition 4 allowing a Met with 11 kept) and is now tested.
+
+**The table warning.** `criteria.has_table` looks at the rubric file itself: a PDF's tables as extraction reads them, a Word file's any table with text, nested ones included. The extract route says `hasTable`, the server stores it with the extraction (only a real `true`), and the confirm screen shows the human's sentence above the criteria when it is true. It changes nothing that is extracted. Of the evaluation rubrics, only R8 and R9 have tables.
+- What it does not see: a table inside a scanned page or a picture. A checklist read before this has no `hasTable`, so it shows no warning until the rubric is read again.
+- Codex: no findings. Mutation: 14 of 14 (eleven in Python and the server; three in the browser, run from bash against a green baseline).
+
+---
+
 ### Open items / "later" list
 
+- **Mutation worktrees hold junctions to the real `node_modules` (2026-12-03).** The worktree used for mutation runs (`s8/wt`, in a session's temporary scratchpad outside the repo; `git worktree list` shows it) has `node_modules` and `server/node_modules` as Windows junctions to this repo's real folders. **Never delete that worktree recursively** (`rm -rf`, `Remove-Item -Recurse`, `git worktree remove --force`): the delete can go through a junction and empty the real folder. First remove each junction by itself (`cmd /c rmdir <worktree>\node_modules` and `cmd /c rmdir <worktree>\server\node_modules`, without `/s`), check the real folders are still there, then remove the worktree. If one is emptied, `npm ci` in the repo root and in `server/` restores it.
+- **S8 evidence pass (Entry 179):** v2 found text for R3 k5 and R5 k5 but did not pass its rule; R8 k9 and k11 are Not found with nothing offered in every recent run; v2 also quoted an irrelevant line once (R4 k5).
+- **Table warning (Entry 179):** a table in a scanned page or a picture is not seen, and a checklist read before 2026-12-03 shows no warning until the rubric is read again.
 - **S8 extraction (Entry 175):** a table rubric (R8) is extracted as its row names; v2 and v3 each fixed part and broke part (v2 the list lines, v3 the table cells). A PDF bullet drawn as a middle dot (U+00B7) is not treated as a bullet glyph.
 - **S8 (Entry 174):** the evidence each verdict was offered is kept in the AI service's reply but not passed to the mentor; an image attachment with no usable text is not indexed, so S8 lists it as having no readable text but cannot hold back Not found for it; false Not found comes from the evidence pass finding nothing, not from the verdict.
 - **S7 images (Entry 173):** a planted line sharing a paragraph with other text is set aside together with that text (safe, but the neighbour's words go to the mentor's set-aside list, not to evidence); a PDF image placed twice records only its first place; pictures in Word headers, footers and floating text boxes are not read.
