@@ -9175,11 +9175,44 @@ Also by the human: use pytesseract's timeout; cap the image size and render dpi;
 
 ---
 
+### Entry 182 — The demo on the human's two rubrics; "submitted in time" from the dates; visual criteria; the export says Experimental; why S7's tests missed the id bug
+
+**The human's decisions** (2026-12-03): use their files as they are, with no de-identification, S8 sending their text to Gemini, in `chatapp_demo` only, with the allowlist unchanged. "Submitted in time" is answered by code from the two dates. A visual criterion beside pictures with no readable text is Can't assess. The export says Experimental. An end-to-end OCR test, and a record of why S7's tests missed the bug. Asked which files, they said the ones sent earlier: the NLP IA2 and DevOps IA1 rubric PDFs. No assignment or hand-in of theirs was ever sent, so both hand-ins were synthetic.
+
+**The run** (copies outside the repo). Both went from the upload to the exported PDF and Word files with no errors on the page, after one first page load that took over a minute. Both rubrics showed the table warning and were read as three row names, and I rewrote both checklists on the confirm screen. "Timely submission" was Met in both, citing both dates. "Neat and appropriate diagrams" was Can't assess, "the submission has 3 pictures; check the diagrams yourself". The exports say Experimental on every page. Seen, not changed: the DevOps criterion about the student being visible and confident, with a clear voice, came back Not found. It asks about a video, and the hand-in was a transcript.
+
+**"Submitted in time"** (`server/lib/handInTime.js`). Express answers it, since it holds the dates: Met when handed in at or before the due time, Not found after it, Can't assess when either date is absent. Both dates are cited as its evidence. It is never sent to the AI service, and a checklist of nothing else makes no call at all.
+- **Which criteria:** only ones that ask about nothing else. Every word must be in a short list and together they must say "handed in" and "on time", or "meets the deadline". One other word ("submitted on time with references", "the scheduler meets the deadline", "within one week") and the criterion goes to the model as before.
+- **No marks are suggested:** how many a late hand-in loses is the rubric's. The comparison is the due time as it stands, so an extended deadline counts.
+
+**Visual criteria** (`coverage.is_visual`, `coverage.pictures_of`). The verdict is Can't assess whatever the text says, Met included, and no verdict is asked for. Quotes found for it are still shown as offered. Every other criterion is judged as before. A line set aside as an instruction still comes first.
+- **Which criteria are visual:** code decides from the confirmed wording. It names a diagram, figure, graph, chart (flowchart too), screenshot or image. The same words used for something else are taken out first: a Docker, container or VM image, an image registry, image processing or an image classifier, a graph database or algorithm, a dependency or knowledge graph, sales or cost figures, "figure out", a Helm chart. The lists are in the code and tested both ways. A use on neither list is taken as visual.
+- **N** counts the pictures OCR looked at, read ones included. Icons, scanned pages and pictures OCR has not reached are not counted.
+- **When it applies:** at least one picture has no words at all. A labelled diagram has words, so it is read as text, and a hand-in whose pictures all have words is judged as before. So is one whose pictures OCR has not reached yet.
+- **A mixed criterion** ("coverage of content with neat and appropriate diagrams") is visual as a whole, so a mentor who wants the rest judged splits it on the confirm screen.
+- This and Entry 174's rule now differ on purpose: a picture with no words changes no verdict except a visual criterion's.
+- **S8's figures were measured before this.** A new run of the set could differ on a visual criterion. The prompts and their version are unchanged.
+
+**Why S7's tests missed the id bug (Entry 181).** Every test took one half of the path and stood in for the other:
+- The queue's tests replaced `_attachment_bytes`, the one function that was wrong, with a lambda that returns bytes for any id, and used made-up ids such as "f1" that GridFS could never hold.
+- The extraction tests and the S7 measurement used `InlineOcr`, which reads the open document and never fetches a file by id. So did S8's screenshot case.
+- The sync tests, with real GridFS, ran with OCR off.
+- The queue changed the id's type (ObjectId to string), and no test crossed that line. The failure was quiet: one log line, the one a deleted file gives, and then the file stayed listed as unread, which is also what it looks like while waiting.
+- Nobody ran a scan through the running app before calling S7 done. The demo run was the first time.
+
+**The test that holds it now:** `ai/tests/test_ocr_live_chain.py` puts a Word file with a screenshot, a scanned PDF and a PNG in GridFS, starts the real queue and worker, and then finds the picture's words with the real search as the student and as the mentor, and not as someone outside. Removing the fix fails all of it. Working rule: a feature with a queue has one test through the queue with nothing replaced, and one run in the app, before it is called done.
+
+**A push refused, and why.** The push of Entry 181 was refused by its frontend suite: Chromium reported "Page crashed" opening a page in `chat-not-sent.test.mjs`, which that work does not touch. The same suite had passed 313 of 313 shortly before. No test was changed for it, and this push runs it again.
+
+**Review.** Codex's step review found nothing. Mutation: 35 mutants, 34 caught. The miss was real: the order of the verdicts around the one answered from the dates had no test. It has one, and all 35 are caught.
+
+---
+
 ### Open items / "later" list
 
-- **For the human (Entry 181): S8 and "Submitted in time".** A criterion about when work was handed in is judged from the hand-in alone, so it comes back Not found. The date is already in the report.
-- **For the human (Entry 181): S8 and diagrams.** A graph with no words changes no verdict (Entry 174), so a criterion asking for diagrams can be Not found although the hand-in has one, listed as an image with no readable text.
-- **For the human (Entry 181): the exported report does not say Experimental.** The screens do.
+- ~~**For the human (Entry 181): "Submitted in time", diagrams, and Experimental in the export**~~ — done in Entry 182.
+- **A criterion about a video or a voice (Entry 182)** can be Not found when the hand-in is a transcript (DevOps IA1's "Individual performance").
+- **Visual criteria (Entry 182):** a hand-in whose pictures all have words in them, or have not been read yet, is judged as before.
 - **Demo data (Entry 181):** seeded texts show the script's line breaks and indentation.
 - **Mutation worktrees hold junctions to the real `node_modules` (2026-12-03).** The worktree used for mutation runs (`s8/wt`, in a session's temporary scratchpad outside the repo; `git worktree list` shows it) has `node_modules` and `server/node_modules` as Windows junctions to this repo's real folders. **Never delete that worktree recursively** (`rm -rf`, `Remove-Item -Recurse`, `git worktree remove --force`): the delete can go through a junction and empty the real folder. First remove each junction by itself (`cmd /c rmdir <worktree>\node_modules` and `cmd /c rmdir <worktree>\server\node_modules`, without `/s`), check the real folders are still there, then remove the worktree. If one is emptied, `npm ci` in the repo root and in `server/` restores it.
 - **R4 k5 (Entry 180):** the evidence prompt's new sentence made it quote an irrelevant line once (v2 run 1: a line about options "I did not choose"), which turned a right Not found into Can't assess.
