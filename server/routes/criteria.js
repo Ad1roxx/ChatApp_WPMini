@@ -131,6 +131,7 @@ async function extractChecklist(assignment, user, kind) {
         extracted: {
           at: new Date(),
           promptVersion: String(body.promptVersion || ''),
+          hasTable: body.hasTable === true,
           criteria: proposed,
           rejected: body.rejected || [],
           notRead: body.notRead || []

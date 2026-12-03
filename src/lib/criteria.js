@@ -11,6 +11,10 @@ export const MAX_ROWS = 40;
 let counter = 0;
 const newKey = () => `r${++counter}`;
 
+/** Shown above the criteria when the rubric file has a table (the human's words, BUILD_NOTES Entry 179). */
+export const TABLE_WARNING =
+  'This rubric has a table. Tables are often read as their row headings, so check each criterion below and edit or add the ones that are missing before running the check.';
+
 export function rowsFrom(set, { fromExtraction = false } = {}) {
   // `latest` is the newest version object itself (or null).
   const version = fromExtraction ? null : set?.latest || null;

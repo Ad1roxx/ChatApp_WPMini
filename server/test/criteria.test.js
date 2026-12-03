@@ -296,3 +296,17 @@ test('CriteriaSet keeps the text an extracted criterion was shown with (Entry 17
   assert.equal(doc.extracted.criteria[0].text, 'Documentation');
   assert.equal(doc.extracted.criteria[0].sourceText, 'Documen tation');
 });
+
+test('whether the rubric has a table is stored with the extraction, and only a real true counts (Entry 179)', async () => {
+  const { a } = await workWithRubric('Table');
+  for (const [sent, stored] of [[true, true], [false, false], [undefined, false], ['true', false]]) {
+    reply = { status: 200, body: { ...EXTRACTED, hasTable: sent } };
+    const set = await extract(USERS.mentor, a).then((r) => r.json());
+    assert.equal(set.extracted.hasTable, stored, `the service said ${JSON.stringify(sent)}`);
+  }
+  reply = { status: 200, body: { ...EXTRACTED, hasTable: true } };
+  await extract(USERS.mentor, a);
+  reply = { status: 200, body: EXTRACTED };
+  const { sets } = await list(USERS.mentor, a).then((r) => r.json());
+  assert.equal(sets[0].extracted.hasTable, true, 'the confirm screen gets it when it loads, not only just after reading');
+});

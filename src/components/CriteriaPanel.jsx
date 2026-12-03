@@ -21,6 +21,7 @@ import {
   problemWith,
   removeRow,
   rowsFrom,
+  TABLE_WARNING,
   toConfirmBody,
   updateRow
 } from '../lib/criteria';
@@ -240,6 +241,12 @@ export default function CriteriaPanel({ assignmentId }) {
 
       {set && (
         <>
+          {extracted?.hasTable === true && (
+            <div className={styles.warning} role="note">
+              <p>{TABLE_WARNING}</p>
+            </div>
+          )}
+
           {newerExtraction && (
             <div className={styles.row}>
               <span className={styles.hint}>There is a newer reading of the rubric.</span>

@@ -466,6 +466,7 @@ def extract_criteria(body: CriteriaRequest) -> JSONResponse:
         return unreadable
     with obslog.turn("/criteria/extract"):
         result = criteria.extract(sections, coverage_llm)
+    result["hasTable"] = criteria.has_table(data, rubric.get("contentType"))
     if not result["criteria"] and result["notRead"] and not result["rejected"]:
         return JSONResponse(status_code=502, content={"status": "error", "message": PLAIN[FAILED], **result})
     return JSONResponse(content={"status": "ok", **result})

@@ -72,6 +72,8 @@ const criteriaSetSchema = new mongoose.Schema(
     extracted: {
       at: { type: Date, default: null },
       promptVersion: { type: String, default: '' },
+      // Whether the rubric file has a table: the confirm screen then says how tables are often read (Entry 179).
+      hasTable: { type: Boolean, default: false },
       criteria: { type: [extractedSchema], default: [] },
       rejected: {
         type: [new mongoose.Schema({ sourceText: String, reason: String }, { _id: false })],

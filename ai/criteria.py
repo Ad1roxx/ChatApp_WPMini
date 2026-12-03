@@ -22,12 +22,14 @@ and the mentor confirms in the app before any assessment can run (Express,
 from __future__ import annotations
 
 import json
+import logging
 import re
 import secrets
 import unicodedata
 
 import jsonschema
 
+from ocr import DOCX
 from providers import DEFAULT_BUDGET_S, build_provider
 
 EXTRACT_PROMPT_VERSION = "criteria-v1"
@@ -161,6 +163,28 @@ def pdf_table_sections(data: bytes) -> list[dict]:
                     sections.append({"heading": f"Table on page {page_number}",
                                      "text": "\n".join(f"| {row} |" for row in rows)})
     return sections
+
+
+def has_table(data: bytes | None, content_type: str | None) -> bool:
+    """Whether the rubric file itself has a table with text in it, so the confirm screen can say how tables are often
+    read (the human, 2026-12-03; BUILD_NOTES Entry 179). A PDF's tables are the ones extraction reads
+    (pdf_table_sections); a Word file's are any in its body, a nested one included. It changes nothing that is
+    extracted, so a file it cannot open gives no warning rather than a failed reading, and says so in the log.
+    A table inside a scanned page or a picture is not seen."""
+    if not data:
+        return False
+    try:
+        if content_type == "application/pdf":
+            return bool(pdf_table_sections(data))
+        if content_type == DOCX:
+            import io
+
+            from docx import Document
+
+            return any((t.text or "").strip() for t in Document(io.BytesIO(data)).element.body.xpath(".//w:tbl//w:t"))
+    except Exception as err:  # noqa: BLE001 - a warning must not stop the criteria being read
+        logging.getLogger("copilot.criteria").warning("could not look for a table in the rubric (%s)", type(err).__name__)
+    return False
 
 
 def rubric_sections(chunks: list[dict], data: bytes | None, content_type: str | None) -> list[dict]:

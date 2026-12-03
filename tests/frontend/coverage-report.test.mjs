@@ -121,6 +121,7 @@ async function open({ user, startPath, world }) {
       return json(route, { _id: ASSIGNMENT, title: 'Design rate limiting', instructions: '', dueAt: due, attachments: world.files, submissions: [] });
     }
     if (p === `/api/assignments/${ASSIGNMENT}/files`) return json(route, { attachments: world.files });
+    if (p === `/api/assignments/${ASSIGNMENT}/criteria`) return json(route, { sets: world.criteriaSets || [] });
     if (p === `/api/assignments/${ASSIGNMENT}/files/${RUBRIC_FILE}` && method === 'PATCH') {
       const body = request.postDataJSON();
       const f = world.files[0];
@@ -343,4 +344,28 @@ test('each verdict shows the evidence it was offered, collapsed until the mentor
   assert.equal(await quote.isVisible(), true);
   assert.equal(await page.getByText('report.pdf, page 2').count() >= 1, true);
   await t.close();
+});
+
+test('the confirm screen warns above the criteria when the rubric has a table, and only then (Entry 179)', async () => {
+  const WARNING = 'This rubric has a table. Tables are often read as their row headings, so check each criterion below and edit or add the ones that are missing before running the check.';
+  for (const hasTable of [true, false, undefined]) {
+    const world = newWorld();
+    world.files[0].rubric = { isRubric: true, shared: false };
+    world.criteriaSets = [{
+      id: 'set1', source: { kind: 'rubric', fileId: RUBRIC_FILE, fileName: RUBRIC_NAME }, versions: [], latest: null,
+      extracted: { at: new Date().toISOString(), promptVersion: 'criteria-v1', hasTable, rejected: [], notRead: [],
+        criteria: [{ id: 'x1-c1', sourceText: 'Documen tation', text: 'Documentation', marks: null, weight: null }] }
+    }];
+    const t = await open({ user: mentorUser, startPath: '/assignments', world });
+    const { page } = t;
+    await page.getByRole('button', { name: 'See each student' }).click();
+    const criterion = page.getByLabel('Criterion wording');
+    await criterion.waitFor();
+    const warning = page.getByText(WARNING, { exact: true });
+    assert.equal(await warning.count(), hasTable === true ? 1 : 0, `hasTable ${hasTable}`);
+    if (hasTable === true) {
+      assert.ok((await warning.boundingBox()).y < (await criterion.boundingBox()).y, 'above the criteria');
+    }
+    await t.close();
+  }
 });
