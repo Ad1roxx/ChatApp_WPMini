@@ -38,7 +38,11 @@ const stub = http.createServer((req, res) => {
   req.on('data', (c) => (raw += c));
   req.on('end', () => {
     received.push({ path: req.url, body: raw ? JSON.parse(raw) : null });
-    const body = req.url === '/criteria/extract' ? EXTRACTED : ASSESSED;
+    let body = req.url === '/criteria/extract' ? EXTRACTED : ASSESSED;
+    // A checklist that says ECHO is answered for exactly the criteria sent.
+    if (raw.includes('ECHO')) {
+      body = { ...ASSESSED, verdicts: JSON.parse(raw).criteria.map((c) => ({ ...VERDICT, criterionId: c.id, criterion: c.text })) };
+    }
     const send = () => !res.destroyed && res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
     // A hand-in whose text says SLOW is answered after the route has given up.
     if (raw.includes('SLOW')) setTimeout(send, 1500);
@@ -262,4 +266,12 @@ test('a verdict the service sends for a criterion answered from the dates is not
   const body = await check(USERS.mentor, sub, set.id).then((r) => r.json());
   assert.deepEqual(body.verdicts.map((v) => v.criterionId), ['k1']);
   assert.equal(body.verdicts[0].evidence[0].where, 'Submission date');
+});
+
+test('the verdicts come back in the order of the checklist, wherever the one answered from the dates is', async () => {
+  const { sub, set } = await scene('Order', {
+    criteria: [{ text: 'ECHO first' }, { text: 'Submitted in time' }, { text: 'ECHO last' }]
+  });
+  const body = await check(USERS.mentor, sub, set.id).then((r) => r.json());
+  assert.deepEqual(body.verdicts.map((v) => v.criterion), ['ECHO first', 'Submitted in time', 'ECHO last']);
 });
