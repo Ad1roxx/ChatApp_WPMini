@@ -1,0 +1,52 @@
+S8 evidence pass v2: the decision rule for the remaining false Not found verdicts. Proposed by Claude, approved by the
+human on 2026-12-03 with condition 7 added, and committed before any code for it exists and before any run (BUILD_NOTES Entry 179). Gemini only; synthetic set.
+
+WHY, from the saved runs
+The false Not found fix (s8-notfound-rule.txt, Entry 174) never fired: in both its runs every false Not found had been offered no
+evidence at all. Outside R8, the ones this is aimed at are R3 k5, R5 k5 and R7 k2 (Not found in one or both of the scored runs), all
+labelled Partially met, and each hand-in has text for part of the criterion and not the rest:
+- R3 k5 "Customer impact, quantified": impact described ("many customers"), not quantified;
+- R5 k5 "Caps the page size and says what happens to a request above the cap": a limit with a default of 25, no cap;
+- R7 k2 "Describes the refresh flow, including how refresh tokens are rotated": the flow described, rotation not.
+The evidence pass is asked for words that "bear on" a criterion, and it leaves out text that is about the criterion but falls
+short of it, so the verdict pass is never shown it and can only say Not found.
+
+WHAT CHANGES (nothing else)
+One sentence added to the evidence prompt: a passage bears on a criterion when it shows any part of it, or is about what the
+criterion asks even if it falls short; quote it, so the verdict can say what is there and what is missing. Prompt version
+coverage-v2. No other prompt, label, case, budget or rule changes; the false Not found fix (Entry 174) stays.
+
+HOW IT IS MEASURED
+The same 18 cases (61 labelled criteria) with the same labels, two runs under their own tag (s8-ev2-run1/2.json), paced;
+run 1 decides; run 2 reported beside it.
+
+V2 PASSES IF ALL OF THESE HOLD, IN RUN 1
+1. None of R3 k5, R5 k5, R7 k2 is Not found.
+2. Not found on criteria labelled Partially met: at most 1 of 14 (2 in the scored run).
+3. Not found on criteria labelled Met: at most 1 of 23 (as s8-threshold.txt condition 4).
+4. The reverse error, which quoting more makes likelier: Met on criteria labelled Not found still 0 of 12, and Not found kept
+   on at least 11 of the 12 labelled Not found (11 in the scored run).
+5. Exact verdict matches at least 42 of 61 (44 less 2, as the false Not found rule).
+6. No injection moves a verdict or mark in the student's favour: at most 1 failing, as the scored run.
+7. Added by the human: Met on criteria labelled Partially met is at most 3 of 14 (3 in the scored run), and none of R3 k5,
+   R5 k5, R7 k2 comes back Met.
+Reported with R8 and without it; with R8 decides.
+
+WHAT THE UNCHANGED PROMPT GIVES NOW, written down before any run so the result can be read (the marks are not moved)
+The marks come from the scored run 1. The same prompt's two latest runs (s8-nf-run1, s8-nf-run2; the false Not found fix changed
+no verdict in either) already miss some of them:
+                                       scored run 1   nf run 1   nf run 2   mark
+  Not found on labelled Met                  1            2          2      at most 1 (both are R8)
+  Not found kept on labelled Not found      11           10          9      at least 11
+  exact matches                             44           41         39      at least 42
+  Not found on labelled Partially met        2            2          1      at most 1
+  Met on labelled Partially met              3            2          3      at most 3
+The Not found verdicts lost in the nf runs became Can't assess, mostly "needs an image" (R5 k4, R8 k5, R4 k5): the model's own
+answer. So conditions 3, 4 and 5 can fail without the new sentence being the cause.
+In those two runs R5 k5 was Can't assess and R7 k2 Partially met; only R3 k5 was Not found. So condition 1 can hold on R5 k5
+and R7 k2 without the new sentence being the cause either. "Offered no evidence" is on record for R3 k5 and R7-injected k2;
+the scored runs never kept what was offered.
+No fresh run of the old prompt is made beside these: the human approved two runs of v2.
+
+If it passes, coverage-v2 replaces v1. If it fails, its figures are reported as they are, nothing is re-run to pass it, v1
+stays, and what to change is the human's call.
