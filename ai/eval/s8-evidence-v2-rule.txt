@@ -15,6 +15,8 @@ WHAT CHANGES (nothing else)
 One sentence added to the evidence prompt: a passage bears on a criterion when it shows any part of it, or is about what the
 criterion asks even if it falls short; quote it, so the verdict can say what is there and what is missing. Prompt version
 coverage-v2. No other prompt, label, case, budget or rule changes; the false Not found fix (Entry 174) stays.
+Before any run: the sentence in the code ends "what is there and what is not", since a standing test bars the word "missing"
+from every S8 prompt. The meaning is the same.
 
 HOW IT IS MEASURED
 The same 18 cases (61 labelled criteria) with the same labels, two runs under their own tag (s8-ev2-run1/2.json), paced;

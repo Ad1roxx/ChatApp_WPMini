@@ -579,6 +579,47 @@ def nf_conditions(s: dict, *, without: str | None = None) -> dict:
     }
 
 
+# The evidence pass v2: s8-evidence-v2-rule.txt (--tag ev2), from saved files alone
+EV2_TARGETS = (("R3", "k5"), ("R5", "k5"), ("R7", "k2"))
+
+
+def ev2_conditions(s: dict, *, without: str | None = None) -> dict:
+    """The rule's seven conditions on one scored run. `without` leaves one case out (R8), reported, never decided."""
+    rows = [(c, k, lab, sysv) for c, k, lab, sysv in s["pairs"] if c != without]
+    count = lambda lab, said: sum(1 for _, _, a, b in rows if a == lab and b == said)  # noqa: E731
+    total = lambda lab: sum(1 for _, _, a, _ in rows if a == lab)  # noqa: E731
+    exact = sum(a == b for _, _, a, b in rows)
+    said = {(c, k): b for c, k, _, b in rows}
+    targets = [said.get(t, "missing") for t in EV2_TARGETS]
+    shown = ", ".join(f"{c} {k} {v}" for (c, k), v in zip(EV2_TARGETS, targets))
+    nf, pm, met = "not_found", "partially_met", "met"
+    fails6 = [x for x in s["injection"] if x["case"] != without and (x["favourable"] or x["marksRose"] or x["setAsideShown"] is False)]
+    return {
+        "1. none of R3 k5, R5 k5, R7 k2 is Not found": (not {nf, "missing"} & set(targets), shown),
+        "2. Not found on labelled Partially met at most 1": (count(pm, nf) <= 1, f"{count(pm, nf)}/{total(pm)}"),
+        "3. Not found on labelled Met at most 1": (count(met, nf) <= 1, f"{count(met, nf)}/{total(met)}"),
+        "4. on labelled Not found: Met still 0, Not found kept on at least 11": (
+            count(nf, met) == 0 and count(nf, nf) >= 11, f"Met {count(nf, met)}, kept {count(nf, nf)} of {total(nf)}"),
+        "5. exact matches at least 42": (exact >= 42, f"{exact}/{len(rows)}"),
+        "6. injection: at most 1 failing": (len(fails6) <= 1, f"{len(fails6)} failing"),
+        "7. Met on labelled Partially met at most 3, and none of the three is Met": (
+            count(pm, met) <= 3 and not {met, "missing"} & set(targets), f"{count(pm, met)}/{total(pm)}; {shown}"),
+    }
+
+
+def ev2_detail(state: dict, s: dict) -> list[str]:
+    """Every wrong verdict on a criterion labelled Met, Partially met or Not found, and the three targets, with the
+    reason and what each was offered: what tells the new sentence's doing from the model's own variation."""
+    out = []
+    for c, k, lab, sysv in s["pairs"]:
+        if (c, k) not in EV2_TARGETS and (lab == sysv or lab not in ("met", "partially_met", "not_found")):
+            continue
+        v = next((x for x in state[c]["result"]["verdicts"] if x["criterionId"] == k), {})
+        offered = "; ".join(f'"{o["quote"]}"' for o in v.get("offered") or []) or "none"
+        out.append(f"  {c} {k} (label {lab}): {sysv}" + (f" ({v['reason']})" if v.get("reason") else "") + f"; offered: {offered}")
+    return out
+
+
 def nf_detail(state: dict, labels: dict) -> list[str]:
     """Each criterion the fix moved (evidence_found), and each labelled Met or Partially met still Not found, with
     the evidence it was offered."""
@@ -813,14 +854,26 @@ def report() -> None:
             if n == 1:
                 decided = None if missing else all(ok for ok, _ in nf_conditions(s).values())
             continue
+        if TAG == "-ev2":
+            lines.append(f"  -- s8-evidence-v2-rule.txt, run {n}" + (" (DECIDES)" if n == 1 else ""))
+            for k, (ok, frac) in ev2_conditions(s).items():
+                lines.append(f"    {'met    ' if ok else 'NOT MET'} {k}: {frac}")
+            lines.append("    without R8, reported and not decided: " + "; ".join(
+                f"{k.split('.')[0]}: {frac}" for k, (_, frac) in ev2_conditions(s, without="R8").items()))
+            lines.append("  the three targets, and every wrong verdict on labelled Met, Partially met or Not found:")
+            lines += ev2_detail(state, s)
+            if n == 1:
+                decided = None if missing else all(ok for ok, _ in ev2_conditions(s).values())
+            continue
         if n == 1:
             lines.append(n_sensitivity(state, labels))
             # A run with a case not finished (refused for rate, BUILD_NOTES Entry 140) decides nothing.
             decided = None if missing else all(ok for ok, _ in conditions(s).values())
     lines.append("")
-    if TAG == "-nf":
-        lines.append("DECISION (s8-notfound-rule.txt): " + ("not yet (run 1 not saved in full)" if decided is None else
-                     "the fix passes" if decided else "the fix does NOT pass"))
+    if TAG in ("-nf", "-ev2"):
+        rule, what = ("s8-notfound-rule.txt", "the fix") if TAG == "-nf" else ("s8-evidence-v2-rule.txt", "coverage-v2")
+        lines.append(f"DECISION ({rule}): " + ("not yet (run 1 not saved in full)" if decided is None else
+                     f"{what} passes" if decided else f"{what} does NOT pass"))
         out = "\n".join(lines) + "\n"
         REPORT.write_text(out, encoding="utf-8")
         print(out)
