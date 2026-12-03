@@ -17,6 +17,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import useNow, { relative } from '../lib/useNow';
 import { FEATURES } from '../lib/features';
+import { addOnce } from '../lib/addOnce';
 import Card from './Card';
 import Button from './Button';
 import Badge from './Badge';
@@ -243,7 +244,7 @@ export default function Sessions({ mentorshipId, active, isMentor }) {
 
       if (res.ok) {
         const session = await res.json();
-        setSessions((prev) => [session, ...prev]);
+        setSessions((prev) => addOnce(prev, session));
         setTitle('');
         setAgenda('');
         setWhen(defaultWhen());

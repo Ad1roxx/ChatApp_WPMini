@@ -20,6 +20,7 @@
 import { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useScrollToHash } from '../lib/anchors';
+import { addOnce } from '../lib/addOnce';
 import { useAuth } from '../context/AuthContext';
 import AppShell from '../components/AppShell';
 import Card from '../components/Card';
@@ -196,7 +197,7 @@ export default function MentorshipDetailPage() {
 
       if (res.ok) {
         const goal = await res.json();
-        setGoals((prev) => [goal, ...prev]);
+        setGoals((prev) => addOnce(prev, goal));
         setTitle('');
         setDescription('');
         setMilestoneText('');

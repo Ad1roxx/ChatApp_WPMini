@@ -17,6 +17,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { addOnce } from '../lib/addOnce';
 import Card from './Card';
 import Button from './Button';
 import { Field, Input, Textarea } from './Field';
@@ -84,9 +85,7 @@ export default function Resources({ mentorshipId, active, isMentor }) {
 
     const handleAdded = (resource) => {
       if (String(resource.mentorship) !== mentorshipId) return;
-      setResources((prev) =>
-        prev.some((r) => r._id === resource._id) ? prev : [resource, ...prev]
-      );
+      setResources((prev) => addOnce(prev, resource));
     };
 
     const handleRemoved = ({ _id, mentorship }) => {
@@ -115,7 +114,7 @@ export default function Resources({ mentorshipId, active, isMentor }) {
 
       if (res.ok) {
         const resource = await res.json();
-        setResources((prev) => [resource, ...prev]);
+        setResources((prev) => addOnce(prev, resource));
         setTitle('');
         setUrl('');
         setNote('');
